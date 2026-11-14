@@ -170,3 +170,34 @@ fn a_noise_stroke_adding_detail_stays_within_the_noise_height() {
     let detailed = noise_height("brush-noise-detail", coarse, true);
     assert!(detailed <= cap, "adding detail, the same stroke reached {detailed} mm, past the {cap} mm the mode allows");
 }
+
+#[test]
+fn a_stroke_below_a_base_anchored_body_leaves_the_rest_of_it_where_it_was() {
+    // The stroke is drawn where the working copy is, but written back in the mesh's own frame. Base
+    // anchoring then lifts the new mesh by its new lowest point, so pushing the underside down made
+    // the whole body jump up by as much once the stroke ended: ten dabs under a 40 mm sphere took its
+    // top from 40 mm to 48 mm, though the brush never came near it.
+    let (mut app, id) = sphere("brush-base-anchor");
+    app.scene.get_mut(id).expect("the sphere").anchor = simple3d_core::scene::Anchor::Base;
+    app.reevaluate_for_test();
+    app.settings.last_brush = Brush { radius: 8.0, strength: 1.0, ..Brush::default() };
+    let top = app.evaluated.bounds.expect("evaluated").1.z;
+    assert!((top - 40.0).abs() < 1e-6, "the sphere does not sit on the ground: top at {top}");
+    assert!(app.begin_brush_stroke());
+    for _ in 0..10 {
+        app.brush_dab(Vec3::new(0.0, 0.0, -50.0), Vec3::new(0.0, 0.0, 1.0), Mode::Raise).expect("the dab landed");
+    }
+    let shown = app.sculpt.as_ref().expect("a session").renderable.mesh.bounds().expect("a copy");
+    assert!(shown.0.z < -1.0, "the stroke did not push the underside down: lowest at {}", shown.0.z);
+    assert!((shown.1.z - top).abs() < 1e-6, "the stroke moved the top while it ran");
+    app.end_brush_stroke();
+    app.reevaluate_for_test();
+    let after = app.evaluated.bounds.expect("evaluated");
+    assert!((after.1.z - top).abs() < 1e-6, "the top jumped from {top} to {} when the stroke ended", after.1.z);
+    assert!((after.0.z - shown.0.z).abs() < 1e-6, "the underside moved from where the stroke left it");
+    // The body's new place is part of the stroke's undo step.
+    app.run(Command::Undo);
+    app.reevaluate_for_test();
+    assert_eq!(app.scene.node(id).position, Vec3::ZERO);
+    assert!((app.evaluated.bounds.expect("evaluated").0.z).abs() < 1e-6, "undo left the sphere off the ground");
+}

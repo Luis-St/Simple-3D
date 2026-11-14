@@ -58,7 +58,11 @@ pub(crate) fn push_edges(
         if normal.dot(towards) >= -EDGE_ON {
             return 0.0;
         }
-        depth_slope(tri.map(|corner| screen[corner as usize]))
+        // With a section on nothing was projected beforehand (`frame.rs`), so the corners are here.
+        depth_slope(tri.map(|corner| {
+            let at = || to_vertex(view, view.to_view(item.mesh.positions[corner as usize]));
+            screen.get(corner as usize).copied().unwrap_or_else(at)
+        }))
     };
     extend_in_order(steps, item.edges.len(), |range, out| {
         for index in range {

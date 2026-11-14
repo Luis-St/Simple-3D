@@ -54,6 +54,8 @@ impl App {
             return;
         }
         let result = Arc::new(sculpt.result());
+        let lowest = |mesh: &MeshData| mesh.mesh.bounds().map_or(0.0, |(min, _)| min.z);
+        let dropped = lowest(&sculpt.base) - lowest(&result);
         // Welding the result may merge vertices a stroke pressed together; the copy then no longer
         // numbers them as the node does, and the next stroke starts afresh.
         let same = result.mesh.positions.len() == sculpt.renderable.mesh.positions.len();
@@ -64,8 +66,27 @@ impl App {
             self.sculpt = None;
         }
         self.edit(label, None);
-        self.scene.set_mesh(target, result);
+        self.keep_on_base(target, dropped);
+        self.scene.set_mesh(target, result.clone());
+        // The same placement as before, recomputed, so the next stroke carries on with the session.
+        if let Some(placement) = self.mesh_placement(target, &result) {
+            if let Some(sculpt) = self.sculpt.as_mut() {
+                sculpt.placement = placement;
+            }
+        }
         self.invalidate_image();
+    }
+
+    /// A base-anchored mesh is lifted by its lowest point, so a stroke that moved that point `dropped`
+    /// mm (in the mesh's own frame) would move the whole body once written back. Its position moves the
+    /// other way instead, leaving every vertex where the stroke left it.
+    fn keep_on_base(&mut self, id: NodeId, dropped: f64) {
+        let Some(node) = self.scene.get_mut(id).filter(|node| node.anchor == Anchor::Base) else { return };
+        if dropped == 0.0 {
+            return;
+        }
+        let frame = Xform::from_pos_rot_scale(Vec3::ZERO, node.rotation, Node::sane_scale(node.scale));
+        node.position = node.position - frame.vector(Vec3::new(0.0, 0.0, dropped));
     }
 
     /// Abandon the stroke, putting the copy back as it was before it.

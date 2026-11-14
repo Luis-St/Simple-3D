@@ -59,6 +59,21 @@ pub(crate) fn the_cut_is_capped_so_a_sectioned_solid_still_reads_as_solid() {
     );
 }
 
+/// A sectioned solid in the edges display mode still draws its edges. Pressing 4 with the default
+/// mode crashed the app: the frame projects no vertices when a section is on, and the edge pass read
+/// the depth slope of each edge's faces from those projections ("index out of bounds: the len is 0"
+/// in `push_marks.rs`).
+#[test]
+pub(crate) fn a_section_draws_the_edges_of_what_it_keeps() {
+    let mesh = primitives::box_mesh(40.0, 40.0, 40.0);
+    let prepared = Renderable::prepare(&mesh);
+    let mut req = request(vec![Item { renderable: &prepared, style: Style::Solid }], DisplayMode::ShadedWithEdges);
+    req.section = vec![section_at(2, 0.0)];
+    req.grid.axes = [false; 3];
+    let frame = render(&req);
+    assert!(pixels_of(&frame, Palette::dark().edge) > 50, "the kept half lost its edges");
+}
+
 #[test]
 pub(crate) fn a_wall_reads_as_a_wall_and_not_as_a_full_face() {
     // A cut tube shows a ring with a hole, so the cap covers less than a solid cylinder's.
