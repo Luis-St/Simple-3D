@@ -1,0 +1,20 @@
+# Hull of two shapes
+
+The hull is one of the four boolean operations and must give a closed, correctly shaded result.
+
+## Preconditions
+
+- The application is started with a new, empty project.
+- A plate of 40 x 40 x 4 mm and a cylinder of 10 mm diameter and 20 mm height overlap at the origin.
+
+## Steps
+
+1. Select both shapes and group them with Ctrl+G.
+2. Set Operation of the group to Hull in the properties panel.
+3. Orbit around the result and switch to shaded with edges with 9.
+
+## Expected result
+
+- The result is the convex hull, a shape wrapped around both like a stretched skin.
+- The result has no holes, no flickering faces and no stray edges across flat faces.
+- The status bar reports no boolean error.
