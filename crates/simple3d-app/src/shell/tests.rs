@@ -201,3 +201,6 @@ fn the_window_a_tab_came_from_does_not_claim_it() {
     assert!(shell.offer.is_some(), "the window it came from took it straight back");
     assert_eq!(shell.windows.len(), 1);
 }
+
+// The visual test failures that need the shell's private state; see `crate::known_failures`.
+mod known_failures;

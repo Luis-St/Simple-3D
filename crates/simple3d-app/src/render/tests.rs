@@ -13,6 +13,8 @@ mod selection_creases;
 mod selection_outline;
 mod shading;
 mod smooth;
+// The visual test failures about what is drawn; see `crate::known_failures`.
+mod known_failures;
 
 use super::*;
 use crate::raster::{Image, Rgba};

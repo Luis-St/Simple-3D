@@ -75,6 +75,9 @@ mod tests_tools;
 mod tests_variants;
 #[cfg(test)]
 mod tests_view;
+// The visual test failures that need the editor's private state; see `crate::known_failures`.
+#[cfg(test)]
+mod known_failures;
 mod window_list;
 mod window_tools;
 

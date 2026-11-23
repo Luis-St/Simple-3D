@@ -15,6 +15,9 @@ mod brush_tool;
 mod cut_tool;
 #[cfg(test)]
 mod gestures;
+// The visual test failures as code, ignored until fixed. Test-only.
+#[cfg(test)]
+mod known_failures;
 mod gizmo;
 mod gpu;
 mod icon;

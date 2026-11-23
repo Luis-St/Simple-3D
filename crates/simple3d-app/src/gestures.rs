@@ -89,41 +89,41 @@ fn harness_stepping(name: &str, step_dt: f32, setup: impl FnOnce(&mut App)) -> H
 
 /// Where a named widget was drawn in the last frame.
 #[track_caller]
-fn rect_of(harness: &Harness<'_, App>, id: egui::Id) -> egui::Rect {
+pub(crate) fn rect_of(harness: &Harness<'_, App>, id: egui::Id) -> egui::Rect {
     harness.ctx.read_response(id).unwrap_or_else(|| panic!("{id:?} was not drawn")).rect
 }
 
-fn event(harness: &mut Harness<'_, App>, event: egui::Event) {
+pub(crate) fn event(harness: &mut Harness<'_, App>, event: egui::Event) {
     harness.input_mut().events.push(event);
     harness.step();
 }
 
 /// Hold or release modifier keys for everything that follows.
-fn modifiers(harness: &mut Harness<'_, App>, modifiers: egui::Modifiers) {
+pub(crate) fn modifiers(harness: &mut Harness<'_, App>, modifiers: egui::Modifiers) {
     harness.input_mut().modifiers = modifiers;
 }
 
-fn move_to(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
+pub(crate) fn move_to(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
     event(harness, egui::Event::PointerMoved(pos));
 }
 
-fn button(harness: &mut Harness<'_, App>, pos: egui::Pos2, button: egui::PointerButton, pressed: bool) {
+pub(crate) fn button(harness: &mut Harness<'_, App>, pos: egui::Pos2, button: egui::PointerButton, pressed: bool) {
     let modifiers = harness.input().modifiers;
     event(harness, egui::Event::PointerButton { pos, button, pressed, modifiers });
 }
 
-fn press(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
+pub(crate) fn press(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
     move_to(harness, pos);
     button(harness, pos, egui::PointerButton::Primary, true);
 }
 
-fn release(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
+pub(crate) fn release(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
     button(harness, pos, egui::PointerButton::Primary, false);
     harness.step();
 }
 
 /// Press at `from`, move to `to` over several frames, release; egui only sees a drag after movement.
-fn drag(harness: &mut Harness<'_, App>, from: egui::Pos2, to: egui::Pos2, frames: usize) {
+pub(crate) fn drag(harness: &mut Harness<'_, App>, from: egui::Pos2, to: egui::Pos2, frames: usize) {
     press(harness, from);
     for frame in 1..=frames {
         let t = frame as f32 / frames as f32;
@@ -134,12 +134,12 @@ fn drag(harness: &mut Harness<'_, App>, from: egui::Pos2, to: egui::Pos2, frames
 
 // -- a value field: Enter takes it, Escape leaves it ---------------------------
 
-fn text(harness: &mut Harness<'_, App>, what: &str) {
+pub(crate) fn text(harness: &mut Harness<'_, App>, what: &str) {
     event(harness, egui::Event::Text(what.to_string()));
 }
 
 /// Click into a field, select its contents and type over them.
-fn replace_field(harness: &mut Harness<'_, App>, at: egui::Pos2, what: &str) {
+pub(crate) fn replace_field(harness: &mut Harness<'_, App>, at: egui::Pos2, what: &str) {
     press(harness, at);
     release(harness, at);
     modifiers(harness, egui::Modifiers::COMMAND);
@@ -149,13 +149,13 @@ fn replace_field(harness: &mut Harness<'_, App>, at: egui::Pos2, what: &str) {
 }
 
 /// Press or release one key and leave it so, for key combinations.
-fn hold_key(harness: &mut Harness<'_, App>, key: egui::Key, pressed: bool) {
+pub(crate) fn hold_key(harness: &mut Harness<'_, App>, key: egui::Key, pressed: bool) {
     let modifiers = harness.input().modifiers;
     event(harness, egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers });
     harness.step();
 }
 
-fn key(harness: &mut Harness<'_, App>, key: egui::Key) {
+pub(crate) fn key(harness: &mut Harness<'_, App>, key: egui::Key) {
     let modifiers = harness.input().modifiers;
     event(harness, egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers });
     event(harness, egui::Event::Key { key, physical_key: None, pressed: false, repeat: false, modifiers });
