@@ -27,9 +27,13 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         );
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(1.0, 0.0);
+            // Many tabs share the row rather than run off its end, each narrowed alike; the plus and a
+            // strip of the row's empty part stay.
+            let share = ((ui.available_width() - 2.0 * metric::TAB_BAR - 24.0) / summaries.len().max(1) as f32 - 1.0)
+                .max(MIN_SHARE);
             for (index, (name, unsaved)) in summaries.iter().enumerate() {
                 let carried = carrying.is_some_and(|drag| !drag.whole_window && drag.tab == index);
-                let (response, hit) = tab(ui, index, name, *unsaved, index == active, carried);
+                let (response, hit) = tab(ui, index, name, *unsaved, index == active, carried, share);
                 if hit.is_some() {
                     asked = hit;
                 }
@@ -72,6 +76,9 @@ enum Ask {
     MoveAll(u64),
 }
 
+/// The narrowest a tab gets when many share the row: room for its close cross and a few letters.
+const MIN_SHARE: f32 = 48.0;
+
 /// A tab's id, stable so tests can find it.
 pub(crate) fn tab_id(index: usize) -> egui::Id {
     egui::Id::new(("tab", index))
@@ -90,9 +97,11 @@ fn tab(
     unsaved: bool,
     active: bool,
     carried: bool,
+    share: f32,
 ) -> (egui::Response, Option<Ask>) {
     // Click to pick, drag to move between windows; egui tells them apart by travel.
-    let look = TabLook { min: 96.0, max: 220.0, closable: true, active, carried, sense: egui::Sense::click_and_drag() };
+    let (min, max) = (96.0_f32.min(share), 220.0_f32.min(share));
+    let look = TabLook { min, max, closable: true, active, carried, sense: egui::Sense::click_and_drag() };
     let (response, close) = paint_tab(ui, tab_id(index), name, unsaved, look);
     let closed = close.is_some_and(|close| close.clicked());
     let response =

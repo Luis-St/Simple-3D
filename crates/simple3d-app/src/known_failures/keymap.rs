@@ -5,7 +5,6 @@ use crate::app::Modal;
 use simple3d_core::keymap::{Chord, Command, Keymap, Preset};
 
 #[test]
-#[ignore = "known failure: tests/keymap/broken-keymap-file.md"]
 fn broken_keymap_file() {
     let dir = crate::app::tests::temp_config_dir("known-broken-keymap");
     std::fs::write(dir.join("keymap.json"), "{ this is not a keymap").unwrap();
@@ -17,7 +16,6 @@ fn broken_keymap_file() {
 }
 
 #[test]
-#[ignore = "known failure: tests/keymap/switch-preset-keeps-custom.md"]
 fn switch_preset_keeps_custom() {
     let mut app = empty_app("switch-preset-keeps-custom");
     let custom = Chord::combo(["Ctrl", "Alt", "E"]);

@@ -30,27 +30,32 @@ pub(crate) fn controls(app: &mut App, ui: &mut egui::Ui, tool: &mut SplitTool) {
                 if cuts > 1 && crate::popup::drop_button(ui, &format!("Drop cut {}", index + 1)) {
                     drop = Some(index);
                 }
-                // Reset the numbers a new cut starts with (stock size, no turn, offset or layers), keeping the
-                // cell shape and axis, which are choices rather than numbers.
-                if ui
-                    .button("Reset")
-                    .on_hover_text(
-                        "Put this cut's numbers back: no turn, no offset, no layers, and the cell size a new \
-                         cut opens on. The cell shape and the axis are left as they are.",
-                    )
-                    .clicked()
+                // One Reset, on the first cut, for the whole tool: the numbers a new cut starts with (stock
+                // size, no turn, offset or layers) and no further cuts, keeping the first cut's shape and
+                // axis, which are choices rather than numbers.
+                if index == 0
+                    && ui
+                        .button("Reset")
+                        .on_hover_text(
+                            "Put the tool back as it starts: one cut with no turn, no offset, no layers and the \
+                             cell size a new cut opens on. The cell shape and the axis are left as they are.",
+                        )
+                        .clicked()
                 {
                     *tiling = Tiling { kind: tiling.kind, axis: tiling.axis, ..Tiling::default() };
-                    reset = Some(index);
+                    reset = Some(cuts);
                 }
             });
         });
         pass(app, ui, index, tiling);
     }
     // A field being typed into holds its own text, which would overwrite the reset numbers.
-    if let Some(index) = reset {
-        for part in ["size", "depth", "angle", "layer", "offset-0", "offset-1"] {
-            app.fields.forget(egui::Id::new(("split-field", field_name(index, part))));
+    if let Some(cuts) = reset {
+        tool.plan.passes.truncate(1);
+        for index in 0..cuts {
+            for part in ["size", "depth", "angle", "layer", "offset-0", "offset-1"] {
+                app.fields.forget(egui::Id::new(("split-field", field_name(index, part))));
+            }
         }
     }
     if let Some(index) = drop {

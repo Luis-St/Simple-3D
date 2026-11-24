@@ -216,6 +216,7 @@ impl SketchTool {
         let newest_curve = self.sketch.curves.iter().map(|c| c.id).max().unwrap_or(0);
         self.inferred.extend(inferred);
         self.click(click);
+        self.note_joint(click, newest_curve);
         let inferred = std::mem::take(&mut self.inferred);
         let mut added = false;
         for infer in &inferred {

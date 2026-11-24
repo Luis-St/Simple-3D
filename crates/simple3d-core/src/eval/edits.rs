@@ -50,7 +50,9 @@ pub(super) fn with_edits(
         for (op, solids) in steps {
             let mut operands = vec![result];
             for mut solid in solids.into_iter().filter(|solid| solid.triangle_count() > 0) {
-                solid.set_tag(tag);
+                // A cutter is left unpainted, so the walls it opens are the body's own inside in the
+                // body's colour, where a painted cutter would keep its own.
+                solid.set_tag(if op == GroupOp::Difference { crate::scene::Colour::UNPAINTED } else { tag });
                 solid.set_source(source_of(stamped));
                 operands.push(solid);
             }

@@ -16,6 +16,7 @@ impl Resident {
             corners: None,
             edges: None,
             edge_faces: None,
+            wire: None,
             tables: None,
             outline: None,
             revision: 0,
@@ -69,6 +70,9 @@ impl Resident {
         if needs.edges && self.edges.is_none() {
             let vertices = vertices.expect("made above");
             self.edges = Some(indexed(gl, vertices, bytes_of(&item.edges), item.edges.len() as i32 * 2)?);
+            if !item.wire.is_empty() {
+                self.wire = Some(indexed(gl, vertices, bytes_of(&item.wire), item.wire.len() as i32 * 2)?);
+            }
             if !item.edges.is_empty() && item.edge_faces.len() == item.edges.len() {
                 let corners = far_corners(item, &positions);
                 self.edge_faces = Some(table(gl, width, Format::Vec4, bytes_of(&corners), corners.len())?);
@@ -95,7 +99,7 @@ impl Resident {
     }
 
     pub(in crate::gpu) unsafe fn destroy(&self, gl: &glow::Context) {
-        for batch in [&self.faces, &self.edges, &self.outline].into_iter().flatten() {
+        for batch in [&self.faces, &self.edges, &self.wire, &self.outline].into_iter().flatten() {
             gl.delete_vertex_array(batch.array);
             gl.delete_buffer(batch.buffer);
         }

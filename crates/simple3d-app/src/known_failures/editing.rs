@@ -6,7 +6,6 @@ use simple3d_core::keymap::Command;
 use simple3d_core::scene::GroupOp;
 
 #[test]
-#[ignore = "known failure: tests/editing/clipboard/paste-into-group.md"]
 fn paste_into_group() {
     let mut app = empty_app("paste-into-group");
     let root = app.scene.root();
@@ -34,7 +33,6 @@ fn paste_into_group() {
 }
 
 #[test]
-#[ignore = "known failure: tests/editing/undo-redo/long-chain.md"]
 fn long_chain() {
     // The end of the chain: a coloured box, then the section view turned on.
     let mut app = empty_app("long-chain");

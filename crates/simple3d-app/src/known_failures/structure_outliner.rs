@@ -6,7 +6,6 @@ use crate::gestures::{key, modifiers, press, release, text};
 use simple3d_core::scene::GroupOp;
 
 #[test]
-#[ignore = "known failure: tests/structure/outliner/drag-reparent.md"]
 fn drag_reparent() {
     let mut app = empty_app("drag-reparent");
     let root = app.scene.root();
@@ -48,7 +47,6 @@ fn rename_in_properties(harness: &mut Harness<'_, App>, old: &str, name: &str) {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/outliner/rename-empty-and-duplicate.md"]
 fn rename_empty_and_duplicate() {
     let mut app = empty_app("rename-empty-and-duplicate");
     let root = app.scene.root();
@@ -75,4 +73,32 @@ fn rename_empty_and_duplicate() {
     rename_in_properties(&mut harness, &old_second, &old_first);
     let app = harness.state();
     assert_ne!(app.scene.node(first).name, app.scene.node(second).name, "both rows read the same name");
+}
+
+#[test]
+fn delete_group_keep_children() {
+    let mut app = empty_app("delete-group-keep-children");
+    let root = app.scene.root();
+    let group = app.scene.add_group(GroupOp::Union, root, 0);
+    let first = add(&mut app, "box", group);
+    let second = add(&mut app, "box", group);
+    app.scene.get_mut(second).unwrap().position = Vec3::new(30.0, 0.0, 0.0);
+    // A moved and turned group, whose transform the kept children must take on.
+    let node = app.scene.get_mut(group).unwrap();
+    node.position = Vec3::new(0.0, 20.0, 0.0);
+    node.rotation = Vec3::new(0.0, 0.0, 30.0);
+    app.reevaluate_for_test();
+    let before = [centre_of(&app, first), centre_of(&app, second)];
+
+    app.select_only(group);
+    app.run(simple3d_core::keymap::Command::Delete);
+    app.confirm_delete(true);
+    app.reevaluate_for_test();
+
+    assert!(!app.scene.contains(group), "the group survived");
+    for (id, was) in [first, second].into_iter().zip(before) {
+        assert_eq!(app.scene.node(id).parent, Some(root), "a child was not kept at the scene level");
+        let now = centre_of(&app, id);
+        assert!((now - was).length() < 1e-6, "a kept child jumped: {was:?} -> {now:?}");
+    }
 }

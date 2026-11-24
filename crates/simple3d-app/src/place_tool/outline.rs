@@ -6,8 +6,17 @@ use simple3d_geom::Vec3;
 use std::collections::HashMap;
 
 /// Whether `at` is inside `outline`, in its plane, by counting the edges a ray from it crosses;
-/// holes in a face are outline too, so a point in one is outside.
+/// holes in a face are outline too, so a point in one is outside. A point on the outline itself
+/// counts as inside, since a pointer on a face's corner or edge is on that face.
 pub(super) fn encloses(outline: &[(Vec3, Vec3)], at: Vec3, normal: Vec3) -> bool {
+    let on_outline = outline.iter().any(|&(a, b)| {
+        let along = b - a;
+        let t = ((at - a).dot(along) / along.dot(along).max(1e-18)).clamp(0.0, 1.0);
+        (a + along * t - at).length() <= 1e-6 * (1.0 + at.length())
+    });
+    if on_outline {
+        return true;
+    }
     let helper = if normal.x.abs() < 0.9 { Vec3::new(1.0, 0.0, 0.0) } else { Vec3::new(0.0, 1.0, 0.0) };
     let u = normal.cross(helper).normalized();
     let v = normal.cross(u);

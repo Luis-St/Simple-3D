@@ -1,4 +1,4 @@
-//! Visibility, sibling order, and a node's group operation.
+//! Visibility, sibling order, a node's group operation, and its name.
 
 use super::*;
 use simple3d_core::scene::{GroupOp, NodeId};
@@ -140,5 +140,29 @@ impl App {
             },
             None => end_of_root,
         }
+    }
+}
+
+impl App {
+    /// Rename `id` to `wanted`, from the outliner or the properties: an empty name is refused and
+    /// the old one kept, and a name another node has is numbered, so no two rows read the same.
+    pub(crate) fn rename_node(&mut self, id: NodeId, wanted: &str) {
+        let Some(old) = self.scene.get(id).map(|node| node.name.clone()) else { return };
+        let Some(name) = self.scene.free_name_for(id, wanted) else {
+            self.status = Status::Info(format!("A name cannot be empty, so {old} keeps its name"));
+            return;
+        };
+        if name == old {
+            return;
+        }
+        self.edit("Rename", None);
+        if let Some(node) = self.scene.get_mut(id) {
+            node.name = name.clone();
+        }
+        self.status = Status::Info(if name == wanted.trim() {
+            format!("Renamed {old} to {name}")
+        } else {
+            format!("Renamed {old} to {name}, since another object is called {}", wanted.trim())
+        });
     }
 }

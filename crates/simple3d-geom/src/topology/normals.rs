@@ -91,7 +91,7 @@ struct Corners<'a> {
 
 impl<'a> Corners<'a> {
     fn new(mesh: &'a Mesh, edges: &'a EdgeTable, faces: &'a Rows<u32>, crease_deg: f64, smooth: &'a [bool]) -> Self {
-        let cos_limit = crease_deg.to_radians().cos();
+        let cos_limit = super::crease_cos(crease_deg);
         Corners { mesh, edges, faces, cos_limit, smooth, ring: Vec::new(), parent: Vec::new(), sums: Vec::new() }
     }
 

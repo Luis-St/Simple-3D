@@ -24,7 +24,9 @@ impl App {
             if mesh.triangle_count() == 0 {
                 continue;
             }
-            baked.push((id, simple3d_core::mesh_data::MeshData::new(mesh)));
+            // Flat as the shape was, unless part of it was a smooth-shaded mesh already.
+            let smooth = (0..mesh.triangle_count()).any(|t| self.evaluated.smooth.contains(&mesh.source(t)));
+            baked.push((id, simple3d_core::mesh_data::MeshData::new(mesh).shaded(!smooth)));
         }
         if baked.is_empty() {
             self.status = Status::Warning("There is no geometry there to convert".into());

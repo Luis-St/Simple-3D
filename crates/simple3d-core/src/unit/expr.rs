@@ -29,6 +29,8 @@ pub(crate) fn suffix_mm_per(name: &str) -> Option<Option<f64>> {
         "mm" => Some(Some(1.0)),
         "cm" => Some(Some(10.0)),
         "m" => Some(Some(1000.0)),
+        "in" | "inch" | "inches" | "\"" => Some(Some(25.4)),
+        "ft" | "foot" | "feet" | "'" => Some(Some(304.8)),
         "deg" | "\u{00B0}" => Some(None),
         _ => None,
     }
@@ -61,9 +63,14 @@ pub(crate) fn tokenize(text: &str) -> Option<Vec<Token>> {
             tokens.push(Token::Number(raw.parse::<f64>().ok()?));
             continue;
         }
-        if c.is_alphabetic() || c == '\u{00B0}' {
+        if c.is_alphabetic() || matches!(c, '\u{00B0}' | '"' | '\'') {
             let start = i;
-            while i < chars.len() && (chars[i].is_alphabetic() || chars[i] == '\u{00B0}') {
+            if c.is_alphabetic() {
+                while i < chars.len() && chars[i].is_alphabetic() {
+                    i += 1;
+                }
+            } else {
+                // A degree sign or quote mark stands alone: 2' is two feet and 3" three inches.
                 i += 1;
             }
             let name: String = chars[start..i].iter().collect();
@@ -73,6 +80,8 @@ pub(crate) fn tokenize(text: &str) -> Option<Vec<Token>> {
                 "mm" => "mm",
                 "cm" => "cm",
                 "m" => "m",
+                "in" | "inch" | "inches" | "\"" => "in",
+                "ft" | "foot" | "feet" | "'" => "ft",
                 "deg" => "deg",
                 _ => "\u{00B0}",
             }));

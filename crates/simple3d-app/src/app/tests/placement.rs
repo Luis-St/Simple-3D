@@ -96,8 +96,9 @@ pub(crate) fn a_shape_added_into_a_rotated_group_still_lands_where_the_placement
 
     app.reevaluate_for_test();
     let world = app.evaluated.node_meshes[&added].bounds().expect("the sphere has bounds");
-    let centre = (world.0 + world.1) * 0.5;
-    assert!((centre - Vec3::new(10.0, 0.0, 0.0)).length() < 1e-6, "the sphere landed at {centre:?}");
+    // A new shape stands on where it lands, so its bottom middle is at the cursor.
+    let bottom = Vec3::new((world.0.x + world.1.x) * 0.5, (world.0.y + world.1.y) * 0.5, world.0.z);
+    assert!((bottom - Vec3::new(10.0, 0.0, 0.0)).length() < 1e-6, "the sphere landed at {bottom:?}");
 }
 
 /// Regression: with a moved group selected, the hint named the origin in the group's own frame

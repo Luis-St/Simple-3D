@@ -207,6 +207,7 @@ impl App {
                     {
                         self.worker.abandon();
                         self.status = Status::Warning("Evaluation stopped -- the viewport is out of date".into());
+                        self.take_back_landed_import();
                     }
                 } else {
                     let colour = match &self.status {

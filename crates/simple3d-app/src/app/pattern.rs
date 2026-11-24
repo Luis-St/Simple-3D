@@ -142,7 +142,7 @@ impl App {
             Some(self.scene.add_pattern(parent, index))
         } else {
             // Gather the top-level selection under a new node, then make it a pattern rather than a union.
-            let group = self.scene.group_selection(&self.selection.clone());
+            let group = self.group_keeping_world(&self.selection.clone());
             if let Some(group) = group {
                 // Measured before the node becomes a pattern, which would measure the repetition.
                 let size = simple3d_core::eval::subtree_bounds(&self.scene, group)

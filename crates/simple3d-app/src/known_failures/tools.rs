@@ -19,7 +19,6 @@ fn two_boxes(app: &mut App, gap: f64) -> (NodeId, NodeId) {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/measure/measure-two-features.md"]
 fn measure_two_features() {
     let mut app = empty_app("measure-two-features");
     two_boxes(&mut app, 30.0);
@@ -50,7 +49,6 @@ fn measure_two_features() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/measure/measure-window.md"]
 fn measure_window() {
     let mut app = empty_app("measure-window");
     app.run(Command::MeasureTool);
@@ -65,7 +63,6 @@ fn measure_window() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/mirror/mirror-axis-copy.md"]
 fn mirror_axis_copy() {
     let mut app = empty_app("mirror-axis-copy");
     let root = app.scene.root();
@@ -107,7 +104,6 @@ fn drag_top(tag: &str, pixels: f32) -> Harness<'static, App> {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/push-pull/pull-face.md"]
 fn pull_face() {
     let harness = drag_top("pull-face", 60.0);
     let said = harness.state().status_text();
@@ -116,7 +112,6 @@ fn pull_face() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/push-pull/push-face-cut.md"]
 fn push_face_cut() {
     let harness = drag_top("push-face-cut", -20.0);
     let said = harness.state().status_text();

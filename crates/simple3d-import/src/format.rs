@@ -38,7 +38,7 @@ impl Format {
         Format::ALL.into_iter().find(|format| format.extensions().contains(&extension.as_str()))
     }
 
-    /// The format the content is, for formats with a signature; OBJ has none and is only named.
+    /// The format the content is, for formats with a signature, and OBJ by its vertex and face lines.
     /// Content wins over the name, since renamed files are common and harmless.
     pub fn sniff(bytes: &[u8]) -> Option<Format> {
         if bytes.starts_with(b"PK\x03\x04") {
@@ -49,6 +49,11 @@ impl Format {
         }
         if crate::stl::looks_like_stl(bytes) {
             return Some(Format::Stl);
+        }
+        // OBJ has no signature, but its vertex and face lines are distinctive enough to find it
+        // under another name.
+        if crate::obj::looks_like_obj(bytes) {
+            return Some(Format::Obj);
         }
         None
     }

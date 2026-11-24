@@ -64,14 +64,14 @@ pub fn cube_zone_at(yaw_deg: f64, pitch_deg: f64, offset: egui::Vec2, reach: f32
     best.map(|(zone, _)| zone)
 }
 
-/// The view a zone asks for: a face's preset, or the angles towards the zone. `current_yaw` is
-/// kept at the poles, where yaw is invisible.
+/// The view a zone asks for: a face's preset, or the angles towards the zone. At the poles,
+/// `current_yaw` is turned to the nearest quarter turn, so the view is square without spinning far.
 pub fn cube_zone_angles(zone: [i32; 3], current_yaw: f64) -> (f64, f64) {
     if let Some(preset) = cube_zone_preset(zone) {
         let (yaw, pitch) = preset.angles();
         return match preset {
-            // Straight up or down: keep the camera's yaw.
-            ViewPreset::Top | ViewPreset::Bottom => (current_yaw, pitch),
+            // Straight up or down: the side heading nearest the camera's, square like key 7.
+            ViewPreset::Top | ViewPreset::Bottom => (yaw + ((current_yaw - yaw) / 90.0).round() * 90.0, pitch),
             _ => (yaw, pitch),
         };
     }

@@ -16,5 +16,6 @@ The orientation cube turns the camera to a face and stays in step with the viewp
 ## Expected result
 
 - The view turns to the clicked face and the cube shows that face towards the viewer.
+- The top view is square, like the one of key 7, and not turned by the heading of the view before.
 - The cube labels are readable and in step with the view.
 - The centre dot returns to the isometric view.

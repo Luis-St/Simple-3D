@@ -92,6 +92,9 @@ impl App {
             // A command bound to the press itself still wins.
             if self.holding(Command::AddWithSettings, |key| down(key.name()), modifiers) {
                 let shape = match &action {
+                    // Bound with the hold key in it, as Shift+Y is: the shape's own shortcut, which adds it
+                    // straight away.
+                    Some(Action::Primitive(type_id)) if self.hold_is_part_of_primitive(type_id) => None,
                     Some(Action::Primitive(type_id)) => {
                         simple3d_core::primitive::lookup(type_id).map(|spec| spec.type_id)
                     }

@@ -6,7 +6,7 @@ A dimension on an already held size becomes a reference that only reads.
 
 - The application is started with a new, empty project.
 - A sketch is open on the ground (XY origin plane).
-- A fully dimensioned rectangle exists.
+- A rectangle with a width and a height dimension exists, not fixed in place.
 
 ## Steps
 
@@ -14,4 +14,6 @@ A dimension on an already held size becomes a reference that only reads.
 
 ## Expected result
 
-- The new dimension is shown as a reference and cannot be typed.
+- The new dimension is shown as a reference and cannot be typed,
+  because the width and the height already decide the diagonal.
+- The degrees of freedom stay the same, since only the position is left free.

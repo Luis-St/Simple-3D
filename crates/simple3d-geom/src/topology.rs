@@ -29,6 +29,13 @@ use crate::mesh::Mesh;
 /// auto-smooth: a 32-segment cylinder (11.25 degree facets) is round, a box sharp.
 pub const SMOOTH_CREASE: f64 = 30.0;
 
+/// The cosine two normals' dot product must reach for a turn of up to `angle_deg` to count as
+/// smooth. A turn of exactly the limit is smooth, with a little room, since a regular 12-gon's
+/// 30 degree corners come out a hair either side of it and shaded some corners split and others not.
+pub fn crease_cos(angle_deg: f64) -> f64 {
+    (angle_deg + 1e-4).to_radians().cos()
+}
+
 /// The triangles touching each vertex, in ascending order.
 pub fn vertex_faces(mesh: &Mesh) -> Rows<u32> {
     let mut rows = RowsBuilder::new(mesh.positions.len());

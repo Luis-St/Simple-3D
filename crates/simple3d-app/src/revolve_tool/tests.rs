@@ -82,6 +82,23 @@ fn a_sketch_region_on_a_face_pushed_in_cuts_the_object_under_it() {
 }
 
 #[test]
+fn a_sketch_region_reaching_past_its_face_still_belongs_to_the_object_when_clicked_outside() {
+    // Revolve-cut: a strip wider than the box's top face, clicked where it hangs over the edge.
+    let (mut app, a, _) = two_boxes("revolve-overhang", Vec3::new(400.0, 0.0, 0.0));
+    app.reevaluate_for_test();
+    let (lo, hi) = app.evaluated.node_world_bounds[&a];
+    let plane = Xform::from_translation(Vec3::new(lo.x, lo.y, hi.z));
+    let wide = hi.x - lo.x;
+    app.scene.add_sketch("Sketch", rectangle([-5.0, 1.0], [wide + 5.0, 4.0]), &plane);
+    app.reevaluate_for_test();
+    let view = View::new(app.scene.camera, app.viewport_rect);
+    let cursor = screen(&view, Vec3::new(lo.x - 3.0, lo.y + 2.5, hi.z));
+    let (target, _) = app.push_target_under(&view, cursor).expect("nothing under the pointer");
+    let Ok(crate::push_pull_tool::Target::Region(_, owner)) = target else { panic!("the strip was not picked") };
+    assert_eq!(owner, Some(a), "the strip lost the box it lies on");
+}
+
+#[test]
 fn a_sketch_region_revolves_about_a_line_of_its_own_sketch() {
     // On the ground, from 10 to 20 off the line x = 10 ... with its own left edge as the axis.
     let plane = Xform::from_translation(Vec3::new(-200.0, 0.0, 0.0));

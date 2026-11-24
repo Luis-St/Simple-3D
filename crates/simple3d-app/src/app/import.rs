@@ -90,10 +90,25 @@ impl App {
             }
             group
         };
+        self.import_landing = Some((self.history.undo_len(), self.evaluation_generation));
         self.select_only(landed);
         // Frame the view on it, since imported models are often far from the origin.
         self.frame_when_evaluated = true;
         self.status = Status::Info(import_summary(&model, triangles));
+    }
+}
+
+impl App {
+    /// Undo an import whose first evaluation was stopped, so Stop adds nothing to the document. Only
+    /// while the import is still the last step and nothing has been evaluated since it landed.
+    pub(crate) fn take_back_landed_import(&mut self) {
+        let Some((depth, generation)) = self.import_landing.take() else { return };
+        if self.history.undo_len() != depth || self.evaluation_generation != generation {
+            return;
+        }
+        if self.history.undo(&mut self.scene).is_some() {
+            self.after_history("Import stopped. Nothing was added.");
+        }
     }
 }
 

@@ -15,7 +15,7 @@ type Moving = (Arc<Renderable>, Option<Xform>);
 /// The planes the viewport cuts with this frame: one per section, minus those crossing no body.
 ///
 /// Empty while the tool is off. A plane clear of the model is dropped, since with the camera-side
-/// rule (issue 109) the whole model would otherwise vanish. Each section is checked on its own. A
+/// rule (issue 109) the whole model would otherwise vanish; with Above or Below chosen it stays. Each section is checked on its own. A
 /// dragged body is checked where it is drawn, since the trailing evaluation made the cut flicker.
 pub fn cut(app: &mut App, forward: Vec3) -> Vec<Plane> {
     if !app.scene.settings.section.enabled {
@@ -55,7 +55,11 @@ pub fn cut(app: &mut App, forward: Vec3) -> Vec<Plane> {
             || moving
                 .iter()
                 .any(|(body, moved)| touches(body.mesh.indices.iter(), &body.mesh.positions, *moved, &plane));
-        if crossing {
+        // A side kept by choice is kept as chosen, even with the plane clear of the model: Above with
+        // the plane over everything removes everything.
+        let chosen =
+            matches!(section.keep, simple3d_core::scene::SectionKeep::Below | simple3d_core::scene::SectionKeep::Above);
+        if crossing || chosen {
             planes.push(plane);
         }
     }

@@ -102,6 +102,17 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
         crate::noise_popup::builder(app, ui, id, crate::panel_properties::PATTERN_TOOL_ROW);
         keep_noise(app, ui, id);
     });
+    // In a narrow window the buttons leave no room for the name beside them, so it is asked here.
+    if crate::pattern_tool::name_in_body(app) {
+        ui.add_space(6.0);
+        crate::panel_properties::field_row(ui, "Rule name", "The name Save keeps this rule under", |ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut app.pattern_tool_name)
+                    .desired_width(ui.available_width())
+                    .hint_text("Name this rule"),
+            );
+        });
+    }
 }
 
 /// The six fixed kinds and a blank sheet as starting points (issue 79). Each fixed kind converts

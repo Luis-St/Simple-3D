@@ -76,12 +76,16 @@ impl App {
 
     /// The frame a child of `parent` lives in: the parent's own placement in its frame.
     pub(crate) fn child_frame(&self, parent: NodeId) -> Xform {
+        if parent == self.scene.root() {
+            return Xform::IDENTITY;
+        }
+        let Some(node) = self.scene.get(parent) else { return Xform::IDENTITY };
+        let own = Xform::from_pos_rot_scale(node.position, node.rotation, Node::sane_scale(node.scale));
         match self.evaluated.node_frames.get(&parent) {
-            Some(frame) => {
-                let node = self.scene.node(parent);
-                frame.compose(&Xform::from_pos_rot_scale(node.position, node.rotation, Node::sane_scale(node.scale)))
-            }
-            None => Xform::IDENTITY,
+            Some(frame) => frame.compose(&own),
+            // Not evaluated yet, as a group grouped or moved this frame: its parents' placements,
+            // or a shape added into it would land as if the group stood at the origin.
+            None => self.child_frame(node.parent.unwrap_or(self.scene.root())).compose(&own),
         }
     }
 }

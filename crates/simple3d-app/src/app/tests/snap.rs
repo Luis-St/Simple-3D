@@ -140,3 +140,21 @@ pub(crate) fn a_snap_marks_the_whole_face_two_bodies_meet_on() {
     let mark = app.snap_mark(b, &target, &moved);
     assert_eq!((mark.corners, mark.edges.len()), (vec![target.point], 0));
 }
+
+#[test]
+pub(crate) fn a_snap_does_not_mark_a_smaller_face_that_only_shares_a_centre() {
+    // Snap-many-targets: a 20 mm box flush against a 5 mm one has its face centre on the small
+    // box's, but the faces do not lie together, so the small face is not outlined.
+    let (mut app, a, b) = two_boxes("snap-mark-centre", Vec3::new(43.0, 0.0, 0.0));
+    for key in ["width", "depth", "height"] {
+        app.scene.get_mut(b).unwrap().set_param(key, simple3d_core::primitive::ParamValue::Length(5.0));
+    }
+    app.scene.get_mut(a).unwrap().position = Vec3::new(43.0 - 2.5 - 10.0, 0.0, 0.0);
+    app.reevaluate_for_test();
+    let (lo, hi) = app.evaluated.node_meshes[&b].bounds().unwrap();
+    assert!((hi.x - lo.x - 5.0).abs() < 1e-9, "the small box is {} wide", hi.x - lo.x);
+    let moved: Vec<Vec3> = crate::snap::features_of(&app.evaluated.node_meshes[&a]).iter().map(|f| f.point).collect();
+    let target = crate::snap::Feature::point(Vec3::new(lo.x, 0.0, 0.0), crate::snap::FeatureKind::FaceCentre);
+    let mark = app.snap_mark(b, &target, &moved);
+    assert!(mark.edges.is_empty(), "the small face is outlined as met: {:?}", mark.edges);
+}

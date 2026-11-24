@@ -174,10 +174,29 @@ impl SketchTool {
                 }
             }
         }
+        // A rule the solver can meet only by shrinking a line to nothing, as vertical on a line
+        // already horizontal, contradicts the line rather than shapes it: refused, nothing changed.
+        if let Some(name) = collapsed_line(&before, &self.sketch) {
+            self.sketch = before;
+            self.refresh();
+            return Err(format!("{} conflicts with what holds {name}: it would shrink it to nothing", rule.label()));
+        }
         self.remember(before);
         self.refresh();
         Ok(added)
     }
+}
+
+/// The first line that had a length in `before` and has none in `after`, by its name in messages.
+fn collapsed_line(before: &simple3d_sketch::Sketch, after: &simple3d_sketch::Sketch) -> Option<String> {
+    let length = |sketch: &simple3d_sketch::Sketch, id| match sketch.curve(id).map(|c| &c.shape) {
+        Some(Shape::Line { a, b }) => Some(gap(sketch.at(*a), sketch.at(*b))),
+        _ => None,
+    };
+    before.curves.iter().find_map(|curve| {
+        let (was, now) = (length(before, curve.id)?, length(after, curve.id)?);
+        (was > 1e-6 && now <= 1e-6).then(|| "the line".to_string())
+    })
 }
 
 pub(crate) fn gap(a: [f64; 2], b: [f64; 2]) -> f64 {

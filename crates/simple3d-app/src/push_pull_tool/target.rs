@@ -88,12 +88,20 @@ impl App {
     }
 
     /// The object whose face the region lies on: the model met straight behind it, right at the
-    /// sketch plane.
+    /// sketch plane, where it was clicked or else at its middle, so a region reaching past the face
+    /// still has the face's object when clicked on the part hanging over.
     pub(crate) fn object_under_region(&self, hit: &RegionHit) -> Option<NodeId> {
-        let normal = hit.frame.axis(2).normalized();
+        let outer = &hit.outline.outer;
+        let sum = outer.iter().fold([0.0; 2], |s, p| [s[0] + p[0], s[1] + p[1]]);
+        let n = outer.len().max(1) as f64;
+        let middle = hit.frame.point(Vec3::new(sum[0] / n, sum[1] / n, 0.0));
+        [hit.at, middle].into_iter().find_map(|at| self.object_behind(hit.frame.axis(2).normalized(), at))
+    }
+
+    /// The object whose surface lies right behind `at`, against `normal`.
+    fn object_behind(&self, normal: Vec3, at: Vec3) -> Option<NodeId> {
         let reach = 1e-3;
-        let from = hit.at + normal * reach;
-        let (t, triangle) = crate::pick::ray_mesh_triangle(&self.evaluated.mesh, from, -normal)?;
+        let (t, triangle) = crate::pick::ray_mesh_triangle(&self.evaluated.mesh, at + normal * reach, -normal)?;
         let owner = NodeId::from(self.evaluated.mesh.source(triangle));
         (t < 2.0 * reach && owner != 0 && self.scene.contains(owner)).then_some(owner)
     }

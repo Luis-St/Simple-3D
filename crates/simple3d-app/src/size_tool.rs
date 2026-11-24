@@ -74,10 +74,35 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
     ui.add_space(4.0);
     let hint = "Hold Ctrl while pulling a face to hold the centre. A typed size grows about the centre.";
     ui.add(egui::Label::new(theme::hint(hint)).selectable(false));
-    if app.top_level_selection().len() > 1 {
+    let selected = app.top_level_selection();
+    if selected.len() > 1 {
         let hint = "A typed size applies to every selected object.";
         ui.add(egui::Label::new(theme::hint(hint)).selectable(false));
+        // Which of them a resize leaves alone, by name, since nothing on screen says so otherwise.
+        if app.mode == Mode::Resize {
+            for id in selected {
+                if let Some(why) = unresizable(app, id) {
+                    let line = format!("{} cannot be resized: {why}", app.scene.node(id).name);
+                    ui.add(egui::Label::new(egui::RichText::new(line).color(theme::token::ACCENT)).selectable(false));
+                }
+            }
+        }
     }
+}
+
+/// Why the resize tool cannot size `id` on any axis, or `None` when it can on one.
+fn unresizable(app: &App, id: NodeId) -> Option<&'static str> {
+    if app.gizmo_for(id).is_some_and(|gizmo| gizmo.drivers.iter().any(Option::is_some)) {
+        return None;
+    }
+    let node = app.scene.node(id);
+    Some(if node.is_group() || node.is_split() {
+        "a group has no dimensions of its own. The scale tool can stretch it."
+    } else if node.is_mesh() {
+        "a mesh has no dimensions. The scale tool can stretch it."
+    } else {
+        "no dimension governs its size. The scale tool can stretch it."
+    })
 }
 
 fn actions(app: &mut App, ui: &mut egui::Ui) {

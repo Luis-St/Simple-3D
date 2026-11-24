@@ -93,9 +93,10 @@ pub(crate) fn a_corner_of_the_cube_asks_for_the_view_from_that_corner() {
     assert!((yaw + 45.0).abs() < 1e-6, "yaw was {yaw}");
     assert_eq!(pitch, 0.0);
 
-    // Faces are still the presets, and the poles keep the camera's yaw rather than spinning.
+    // Faces are still the presets, and the poles square the camera's yaw rather than spinning.
     assert_eq!(cube_zone_angles([0, -1, 0], 17.0), ViewPreset::Front.angles());
-    assert_eq!(cube_zone_angles([0, 0, 1], 17.0), (17.0, ViewPreset::Top.angles().1));
+    assert_eq!(cube_zone_angles([0, 0, 1], 17.0), (0.0, ViewPreset::Top.angles().1));
+    assert_eq!(cube_zone_angles([0, 0, 1], ViewPreset::Isometric.angles().0), ViewPreset::Top.angles());
 }
 
 #[test]

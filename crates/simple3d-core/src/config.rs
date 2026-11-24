@@ -18,8 +18,8 @@ mod paths;
 pub use paths::{config_dir, portable_mode};
 mod io;
 pub use io::{
-    load_keymap, load_keymap_from, load_settings, load_settings_from, save_keymap, save_keymap_to, save_settings,
-    save_settings_to,
+    load_keymap, load_keymap_from, load_settings, load_settings_from, read_keymap_from, save_keymap, save_keymap_to,
+    save_settings, save_settings_to,
 };
 #[cfg(test)]
 mod tests;

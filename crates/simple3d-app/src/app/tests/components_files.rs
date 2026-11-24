@@ -16,6 +16,10 @@ pub(crate) fn a_project_with_components_saves_and_opens_whole() {
     assert!(std::fs::read_to_string(&plain).unwrap().contains(&format!("\"format\": {}", project::PLAIN_FORMAT)));
 
     app.run(Command::MakeComponent);
+
+    // Its tab opens; back to the project's own, where the test goes on.
+
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
     // Saving from the component's own tab must not matter.
     app.activate_component(component);
@@ -63,6 +67,8 @@ pub(crate) fn every_placed_primitive_is_a_component_of_its_own() {
 pub(crate) fn a_pasted_integration_links_here_and_copies_elsewhere() {
     let (mut app, group) = app_with_group("components-paste");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
     app.select_only(group);
     app.run(Command::Copy);
@@ -86,6 +92,8 @@ pub(crate) fn a_pasted_integration_links_here_and_copies_elsewhere() {
 pub(crate) fn undoing_a_placed_primitive_takes_the_components_inside_it_too() {
     let (mut app, group) = app_with_group("components-primitive-nested");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     app.select_only(group);
     app.save_selection_as_primitive();
     app.confirm_save_primitive();
@@ -112,6 +120,8 @@ pub(crate) fn undoing_a_placed_primitive_takes_the_components_inside_it_too() {
 pub(crate) fn undoing_a_paste_from_another_project_takes_its_components_away() {
     let (mut app, group) = app_with_group("components-paste-undo");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     app.select_only(group);
     app.run(Command::Copy);
     app.run(Command::New);

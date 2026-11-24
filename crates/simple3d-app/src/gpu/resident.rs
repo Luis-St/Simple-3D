@@ -71,6 +71,8 @@ pub(crate) struct Resident {
     /// Per feature edge, the far corner of each triangle beside it, for the edge's slope bias
     /// (`line_geometry`, issue 115). `None` for lines without faces.
     pub(super) edge_faces: Option<glow::Texture>,
+    /// A smooth surface's triangle edges (`Renderable::wire`), drawn in wireframe only.
+    pub(super) wire: Option<Batch>,
     tables: Option<Tables>,
     outline: Option<Batch>,
     /// The [`crate::render::Edits`] revision of a renderable edited in place that the card holds.
@@ -147,17 +149,19 @@ pub(super) struct LineDraw {
     tag_base: Option<u16>,
     /// Whether lines lying on a dragged cutter are left out: the model's edges (issue 129).
     quiet: bool,
+    /// Whether a smooth surface's own triangle edges are drawn too: in wireframe.
+    wire: bool,
 }
 
 impl LineDraw {
     /// A tool's preview loops, biased towards the eye like `push_preview`.
     pub(super) fn preview(id: u64, colour: Rgba) -> LineDraw {
-        LineDraw { id, placing: Placing::NONE, colour, bias: PREVIEW_BIAS, tag_base: None, quiet: false }
+        LineDraw { id, placing: Placing::NONE, colour, bias: PREVIEW_BIAS, tag_base: None, quiet: false, wire: false }
     }
 
     /// A tool template's edges, biased like `preview` since they may lie on a body's face.
     pub(super) fn template(id: u64, placing: Placing, colour: Rgba) -> LineDraw {
-        LineDraw { id, placing, colour, bias: PREVIEW_BIAS, tag_base: None, quiet: false }
+        LineDraw { id, placing, colour, bias: PREVIEW_BIAS, tag_base: None, quiet: false, wire: false }
     }
 }
 

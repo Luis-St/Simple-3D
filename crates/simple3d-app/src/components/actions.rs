@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::app::{App, Modal, Status};
-use simple3d_core::scene::{free_name, is_default_name, reaches, SceneSettings};
+use simple3d_core::scene::{is_default_name, reaches, SceneSettings};
 
 /// A component question waiting on a dialog.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +42,7 @@ impl App {
 
     /// Turn the selected group into a component with an integration in its place
     /// (`Command::MakeComponent`). The model looks the same; the contents are now edited in the
-    /// component's tab, opened beside this one while the view stays here.
+    /// component's tab, which opens.
     pub fn make_component(&mut self) {
         let Some(id) = self.primary().filter(|&id| id != self.scene.root() && self.scene.node(id).is_group()) else {
             self.status = Status::Warning("Select a group to make a component of it".into());
@@ -77,7 +77,9 @@ impl App {
         self.relink_components();
         self.collapsed.remove(&id);
         self.select_only(id);
-        self.status = Status::Info(format!("Made {name} a component; open it to edit what is inside"));
+        // Its tab opens, since what is inside is now edited there.
+        self.activate_component(component);
+        self.status = Status::Info(format!("Made {name} a component; its tab is open to edit what is inside"));
     }
 
     /// A new component's settings: the same units and detail, but no view state such as sections or
@@ -91,7 +93,8 @@ impl App {
         settings
     }
 
-    /// `Component`, `Component 2`, ...: the first name no component uses.
+    /// `Component 1`, `Component 2`, ...: the first numbered name no component uses, numbered from
+    /// the start so the first one already reads as one of several.
     fn free_component_name(&self) -> String {
         let taken: std::collections::HashSet<String> = self
             .project
@@ -99,7 +102,7 @@ impl App {
             .iter()
             .map(|c| self.component_scene(c.id).map(component_name).unwrap_or_default())
             .collect();
-        free_name(&taken, "Component")
+        (1..).map(|n| format!("Component {n}")).find(|name| !taken.contains(name)).expect("a free number")
     }
 
     /// A new component (`Command::NewComponent`): from the selected group if any, else empty and

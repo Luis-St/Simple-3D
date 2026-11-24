@@ -150,8 +150,9 @@ pub(crate) fn with_the_snap_key_near_the_middle_of_a_face_a_new_shape_sits_on_it
 }
 
 #[test]
-pub(crate) fn with_the_snap_key_near_a_corner_of_a_face_a_new_shape_puts_its_middle_on_it() {
-    // Issue 128: the shape's middle on the corner, not the shape flush inside it.
+pub(crate) fn with_the_snap_key_near_a_corner_of_a_face_a_new_shape_sits_flush_inside_it() {
+    // The shape flush with both edges inside the face, not its middle on the corner (issue 128 had
+    // the middle there, which left three quarters of it hanging off).
     let mut app = headless_app();
     let (base, new, view, top) = box_on_a_box(&mut app, 0.0);
     let (blo, bhi) = app.evaluated.node_world_bounds[&base];
@@ -160,8 +161,14 @@ pub(crate) fn with_the_snap_key_near_a_corner_of_a_face_a_new_shape_puts_its_mid
     let over = view.project(corner + Vec3::new(-0.5, 0.5, 0.0)).unwrap().0;
     app.follow_pointer(&view, over, false);
     app.reevaluate_for_test();
-    let middle = bottom_middle(&app, new);
-    assert!((middle - corner).length() < 1e-6, "rests at {middle:?}, not on the corner {corner:?}");
+    assert_flush_in_corner(&app, new, corner);
+}
+
+/// Whether `id` stands on the face with its +X and -Y sides on the corner's two edges.
+fn assert_flush_in_corner(app: &App, id: NodeId, corner: Vec3) {
+    let (lo, hi) = app.evaluated.node_world_bounds[&id];
+    let flush = Vec3::new(hi.x, lo.y, lo.z);
+    assert!((flush - corner).length() < 1e-6, "spans {lo:?}..{hi:?}, not flush in the corner {corner:?}");
 }
 
 #[test]
@@ -214,8 +221,7 @@ pub(crate) fn a_caught_corner_holds_with_the_pointer_just_past_it() {
     let outward = view.project(corner + Vec3::new(1.0, -1.0, 0.0)).unwrap().0 - at;
     app.follow_pointer(&view, at + outward.normalized() * 25.0, false);
     app.reevaluate_for_test();
-    let middle = bottom_middle(&app, new);
-    assert!((middle - corner).length() < 1e-6, "let go of the corner: {middle:?}");
+    assert_flush_in_corner(&app, new, corner);
 }
 
 #[test]

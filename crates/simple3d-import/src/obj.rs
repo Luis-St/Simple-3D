@@ -10,6 +10,27 @@ use simple3d_geom::Vec3;
 /// A face as the file names it: indices into the file's vertex list.
 type Face = Vec<usize>;
 
+/// Whether `bytes` read as OBJ text: no control bytes, and both vertex and face lines near the start.
+pub(crate) fn looks_like_obj(bytes: &[u8]) -> bool {
+    let head = &bytes[..bytes.len().min(64 * 1024)];
+    if !looks_like_text(head) {
+        return false;
+    }
+    let text = text(head);
+    let starts = |keyword: &str| {
+        text.lines()
+            .any(|line| line.trim_start().strip_prefix(keyword).is_some_and(|rest| rest.starts_with([' ', '\t'])))
+    };
+    starts("v") && starts("f")
+}
+
+/// Whether `bytes` could be text at all: no NUL and few other control bytes, as a picture or other
+/// binary file has many.
+pub(crate) fn looks_like_text(bytes: &[u8]) -> bool {
+    let control = bytes.iter().filter(|&&b| b < 0x20 && !matches!(b, b'\n' | b'\r' | b'\t' | 0x0C)).count();
+    !bytes.contains(&0) && control * 100 <= bytes.len()
+}
+
 pub(crate) fn read(bytes: &[u8], mut progress: Progress<'_>) -> Result<Model, ImportError> {
     let text = text(bytes);
     let lines = text.lines().count().max(1);

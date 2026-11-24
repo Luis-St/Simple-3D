@@ -55,7 +55,9 @@ impl ReassembleTool {
         self.target.hash(hasher);
         self.generation.hash(hasher);
         self.outlines.hash(hasher);
-        self.found.is_some().hash(hasher);
+        // Which answer is drawn, not only whether there is one: a new answer replaces the last one
+        // while the numbers stay the same, and the outline must follow it.
+        self.found.as_ref().map(|found| Arc::as_ptr(&found.assembly) as usize).hash(hasher);
         self.plan.recognise.hash(hasher);
         self.plan.group_touching.hash(hasher);
         self.plan.max_objects.hash(hasher);
@@ -87,7 +89,7 @@ const FIELD_WIDTH: f32 = 90.0;
 const TOLERANCE: ParamKind = ParamKind::Length { min: 0.0 };
 
 /// The object cap's range; the maximum only stops absurd typed numbers.
-const OBJECTS: ParamKind = ParamKind::Count { min: 1, max: 10_000 };
+const OBJECTS: ParamKind = ParamKind::Count { min: 2, max: 10_000 };
 
 /// The most line loops the preview draws per frame; past this nothing is drawn and the window
 /// says so, since a partial picture would mislead.

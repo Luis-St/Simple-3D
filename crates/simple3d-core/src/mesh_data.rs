@@ -19,6 +19,9 @@ use simple3d_geom::{Mesh, Vec3};
 #[derive(Clone, Debug)]
 pub struct MeshData {
     pub mesh: Mesh,
+    /// Drawn with flat facets, as the shape it was converted from was, rather than smooth-shaded as
+    /// a scanned or imported surface is.
+    pub flat: bool,
 }
 
 /// Equal when describing the same surface. Written by hand since `Mesh` deliberately has no
@@ -28,13 +31,20 @@ impl PartialEq for MeshData {
         self.mesh.indices == other.mesh.indices
             && self.mesh.tags == other.mesh.tags
             && self.mesh.positions == other.mesh.positions
+            && self.flat == other.flat
     }
 }
 
 impl MeshData {
     pub fn new(mesh: Mesh) -> MeshData {
         // Welded on the way in: stored once, read many times.
-        MeshData { mesh: mesh.weld() }
+        MeshData { mesh: mesh.weld(), flat: false }
+    }
+
+    /// The same, drawn with flat facets when `flat`.
+    pub fn shaded(mut self, flat: bool) -> MeshData {
+        self.flat = flat;
+        self
     }
 
     pub fn triangle_count(&self) -> usize {
@@ -60,6 +70,7 @@ impl MeshData {
             positions: encode(&positions),
             indices: encode(&indices),
             tags: encode_tags(&self.mesh.tags, self.mesh.indices.len()),
+            flat: self.flat,
         }
     }
 
@@ -90,6 +101,6 @@ impl MeshData {
             indices.push(tri);
         }
         let tags = decode_tags(&blob.tags, indices.len())?;
-        Some(MeshData { mesh: Mesh { positions, indices, tags, sources: Vec::new() } })
+        Some(MeshData { mesh: Mesh { positions, indices, tags, sources: Vec::new() }, flat: blob.flat })
     }
 }

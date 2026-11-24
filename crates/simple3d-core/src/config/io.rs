@@ -40,10 +40,18 @@ pub fn save_keymap(keymap: &Keymap) -> std::io::Result<()> {
 
 /// `load_keymap` from an explicit directory (acceptance criterion 28); unreadable gives the default.
 pub fn load_keymap_from(dir: &Path) -> Keymap {
-    std::fs::read_to_string(dir.join(KEYMAP_FILE))
-        .ok()
-        .and_then(|text| Keymap::from_text(&text).ok())
-        .unwrap_or_default()
+    read_keymap_from(dir).unwrap_or_default()
+}
+
+/// The keymap in `dir`: the default when there is no file, and why not when there is one that
+/// cannot be read, so the caller can say so while it goes on with the default.
+pub fn read_keymap_from(dir: &Path) -> Result<Keymap, String> {
+    let path = dir.join(KEYMAP_FILE);
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Keymap::from_text(&text).map_err(|why| format!("{why} ({})", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Keymap::default()),
+        Err(e) => Err(format!("{e} ({})", path.display())),
+    }
 }
 
 pub fn save_keymap_to(dir: &Path, keymap: &Keymap) -> std::io::Result<()> {

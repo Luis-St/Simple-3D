@@ -77,6 +77,11 @@ pub struct ParamSpec {
     pub shown_when: Option<(&'static str, u32)>,
 }
 
+/// The smallest size a shape's dimension takes: a hundredth of a millimetre, a tenth of what the
+/// finest printer lays down, so a typed 0 or a negative size never makes a flat or inside-out shape
+/// and never one drawn as a sheet.
+pub const SMALLEST_SIZE: f64 = 0.01;
+
 impl ParamSpec {
     pub(super) const fn length(key: &'static str, label: &'static str, default: f64) -> ParamSpec {
         ParamSpec {
@@ -103,7 +108,7 @@ impl ParamSpec {
     }
 
     pub(super) const fn positive_length(key: &'static str, label: &'static str, default: f64) -> ParamSpec {
-        ParamSpec { kind: ParamKind::Length { min: 1e-3 }, ..ParamSpec::length(key, label, default) }
+        ParamSpec { kind: ParamKind::Length { min: SMALLEST_SIZE }, ..ParamSpec::length(key, label, default) }
     }
 
     pub(super) const fn sides(default: u32) -> ParamSpec {

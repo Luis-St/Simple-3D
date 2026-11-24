@@ -54,8 +54,8 @@ mod snap_resize;
 mod split;
 pub(crate) use split::*;
 mod pieces;
-mod repeat_duplicate;
 mod preview;
+mod repeat_duplicate;
 
 use super::*;
 use simple3d_core::eval::{Cancel, Evaluator};

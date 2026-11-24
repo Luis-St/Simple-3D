@@ -25,13 +25,7 @@ impl App {
 
     fn open_workplane_tool(&mut self, tool: WorkplaneTool) {
         // These take the viewport's clicks too, so only one is out.
-        if self.measure.active {
-            self.toggle_measure();
-        }
-        self.arrange_tool = None;
-        self.mirror_tool = None;
-        self.cut_tool = None;
-        self.sketch_tool = None;
+        self.put_click_tools_away();
         self.workplane_tool = Some(tool);
     }
 
@@ -83,8 +77,13 @@ impl App {
         if self.workplane_tool.as_ref().is_some_and(|tool| tool.editing == Some(id)) {
             self.close_workplane_tool();
         }
+        let was_active = self.scene.settings.active_workplane == Some(id);
         self.edit("Delete workplane", None);
         self.scene.settings.remove_workplane(id);
-        self.status = Status::Info(format!("Deleted {name}"));
+        // Where new work goes now, when it went on the deleted plane.
+        self.status = Status::Info(match (was_active, self.workplane()) {
+            (true, None) => format!("Deleted {name}; work is on the scene's ground again"),
+            _ => format!("Deleted {name}"),
+        });
     }
 }

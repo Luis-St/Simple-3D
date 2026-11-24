@@ -18,7 +18,11 @@ pub(crate) fn actions(app: &mut App, ui: &mut egui::Ui) {
     {
         app.save_current_kind();
     }
-    // The rest of the row goes to the name field (its hint says what it is), as tall as the buttons.
+    // The rest of the row goes to the name field (its hint says what it is), as tall as the buttons;
+    // in a narrow window it is in the body instead.
+    if crate::pattern_tool::name_in_body(app) {
+        return;
+    }
     let field = ui.available_width().clamp(60.0, 220.0);
     ui.add(
         egui::TextEdit::singleline(&mut app.pattern_tool_name)

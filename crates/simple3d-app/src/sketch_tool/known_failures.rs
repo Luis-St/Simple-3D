@@ -73,7 +73,6 @@ fn click_at(harness: &mut Harness<'_, App>, at: egui::Pos2) {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/constraints/conflict-refused.md"]
 fn conflict_refused() {
     let mut harness = sketching("conflict-refused");
     let id = line(harness.state_mut(), [0.0, 0.0], [30.0, 0.3]);
@@ -97,21 +96,25 @@ fn conflict_refused() {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/constraints/inferred-while-drawing.md"]
 fn inferred_while_drawing() {
     let mut harness = sketching("inferred-while-drawing");
     let app = harness.state_mut();
     line(app, [0.0, 0.0], [30.0, 0.3]);
     line(app, [30.0, 0.0], [30.0, 20.0]);
+    // The sketch holds a shared end as one point rather than as a coincident constraint, so the
+    // mark is drawn for the joint the second line made.
     let tool = app.sketch_tool.as_ref().unwrap();
-    let joined = tool.sketch.constraints.iter().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. }));
-    assert!(joined, "the shared end is not marked coincident");
+    let shared = |point: &simple3d_sketch::PointId| {
+        tool.sketch.curves.iter().filter(|c| c.shape.points().contains(point)).count() >= 2
+    };
+    assert!(tool.joined.iter().any(shared), "the shared end is not marked coincident");
 
     // Ctrl held: free drawing, but a start on an existing end still joins, and the status says so.
     app.sketch_tool.as_mut().unwrap().free = true;
     app.status = crate::app::Status::Info(String::new());
     line(app, [30.0, 20.0], [10.0, 25.0]);
-    let said = app.status_text();
+    harness.step();
+    let said = harness.state().status_text();
     assert!(!said.trim().is_empty(), "the status does not say that Ctrl still inferred the joined end");
 }
 
@@ -130,7 +133,6 @@ fn dimensioned(harness: &mut Harness<'_, App>) -> (CurveId, ConstraintId) {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/dimensions/place-dimension.md"]
 fn place_dimension() {
     let mut harness = sketching("place-dimension");
     let id = line(harness.state_mut(), [0.0, 0.0], [40.0, 12.0]);
@@ -152,7 +154,6 @@ fn place_dimension() {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/dimensions/edit-dimension.md"]
 fn edit_dimension() {
     let mut harness = sketching("edit-dimension");
     let (id, dimension) = dimensioned(&mut harness);
@@ -172,7 +173,6 @@ fn edit_dimension() {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/selection/select-through-dimension.md"]
 fn select_through_dimension() {
     let mut harness = sketching("select-through-dimension");
     let (id, dimension) = dimensioned(&mut harness);

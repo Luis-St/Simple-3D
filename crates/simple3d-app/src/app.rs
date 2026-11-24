@@ -3,6 +3,8 @@
 
 mod state;
 pub use state::{App, CubeSpin};
+mod shared_clip;
+pub use shared_clip::SharedClip;
 mod drag;
 pub use drag::{Carried, DropTarget};
 mod status;

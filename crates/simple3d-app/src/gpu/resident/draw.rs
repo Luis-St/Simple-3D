@@ -89,8 +89,10 @@ impl Gpu {
         set2(gl, program, "u_depth", depth);
         for draw in draws {
             let Some(resident) = self.resident.get(&draw.id) else { continue };
-            let Some(edges) = &resident.edges else { continue };
-            if edges.count == 0 {
+            // The creases, and in wireframe a smooth surface's triangle edges as well.
+            let wire = resident.wire.as_ref().filter(|_| draw.wire);
+            let batches: Vec<&Batch> = resident.edges.iter().chain(wire).filter(|batch| batch.count > 0).collect();
+            if batches.is_empty() {
                 continue;
             }
             set_projection(gl, program, resident, view, section, &draw.placing);
@@ -101,8 +103,10 @@ impl Gpu {
             set_i32(gl, program, "u_tagged", draw.tag_base.is_some() as i32);
             set_u32(gl, program, "u_tag_base", draw.tag_base.unwrap_or(0) as u32);
             self.set_quiet(gl, program, resident, &draw.placing, draw.quiet);
-            gl.bind_vertex_array(Some(edges.array));
-            gl.draw_elements(glow::LINES, edges.count, glow::UNSIGNED_INT, 0);
+            for batch in batches {
+                gl.bind_vertex_array(Some(batch.array));
+                gl.draw_elements(glow::LINES, batch.count, glow::UNSIGNED_INT, 0);
+            }
         }
         gl.disable(glow::CLIP_DISTANCE0);
         for unit in [glow::TEXTURE1, glow::TEXTURE2] {

@@ -23,8 +23,14 @@ pub(crate) fn measure_interact(app: &mut App, ui: &mut egui::Ui, response: &egui
     }
     if response.clicked_by(egui::PointerButton::Primary) {
         if let Some(cursor) = ui.input(|i| i.pointer.interact_pos()) {
-            if let Some((point, _)) = app.pick_position(view, cursor, &[]) {
-                app.measure_click(point);
+            match app.pick_position(view, cursor, &[]) {
+                Some((point, _)) => app.measure_click(point),
+                // Empty space, with nothing to measure to: the span is cleared.
+                None if !app.measure.points.is_empty() => {
+                    app.measure.clear();
+                    app.status = Status::Info("Measurement cleared".into());
+                }
+                None => {}
             }
         }
     }

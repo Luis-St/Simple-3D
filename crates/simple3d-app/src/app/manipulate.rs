@@ -61,6 +61,11 @@ impl App {
                 self.snap_indicator = None;
             }
             gizmo::DragPhase::Finish => {
+                // The pointer may have moved in the release frame itself, as a quick flick does: the drag
+                // follows it there first, so it ends where the button came up.
+                if cursor.is_some() && self.drag.is_some() {
+                    self.manipulate_step(gizmo, view, id, gizmo::DragPhase::Continue, handle, cursor, mods);
+                }
                 // Still drawn where released until that is evaluated.
                 let drawn = self.live_drag().is_some() || self.live_csg().is_some();
                 self.settling = self.drag.as_ref().filter(|_| drawn).map(|drag| drag.node);
@@ -74,12 +79,10 @@ impl App {
                 let Some(cursor) = cursor else { return };
                 let rotate_snap = self.settings.rotate_snap_deg;
                 let unit = self.scene.settings.unit;
-                // Ctrl held for face snapping is not also a symmetric resize request.
-                let mut mods = mods;
+                // Ctrl on a face pull holds the centre, as the popup says, and so is not also a request to
+                // snap when Ctrl is the snap key: one key, one meaning.
                 let pulling_face = matches!(self.drag.as_ref().map(|d| d.handle), Some(Handle::ResizeFace(..)));
-                if pulling_face && self.snap_requested && self.snap_holds_ctrl() {
-                    mods.symmetric = false;
-                }
+                let snap_requested = self.snap_requested && !(pulling_face && mods.symmetric && self.snap_holds_ctrl());
                 let handle = match self.drag.as_mut() {
                     Some(drag) => {
                         drag.update(&mut self.scene, view, cursor, mods, snap, rotate_snap, unit);
@@ -89,7 +92,7 @@ impl App {
                 };
                 // Geometry snapping (issue 68) on top of the grid drag: moves and face resizes only, since an
                 // angle or a corner has no single feature to land on.
-                if self.snap_requested && matches!(handle, Handle::ResizeFace(..)) {
+                if snap_requested && matches!(handle, Handle::ResizeFace(..)) {
                     let caught = self.apply_resize_snap(id, view, cursor, mods);
                     let extent = caught.as_ref().map(|&(_, extent)| extent);
                     self.snap_indicator = caught.map(|(mark, _)| mark);
@@ -104,8 +107,11 @@ impl App {
                             );
                         }
                     }
-                } else if self.snap_requested && matches!(handle, Handle::MoveAxis(_) | Handle::MovePlane(_)) {
-                    self.snap_indicator = self.apply_geometry_snap(id, gizmo, handle, view, cursor);
+                } else if snap_requested && matches!(handle, Handle::MoveAxis(_) | Handle::MovePlane(_)) {
+                    // Near nothing to catch, the snap key steps the move from grid line to grid line.
+                    self.snap_indicator = self
+                        .apply_geometry_snap(id, gizmo, handle, view, cursor)
+                        .or_else(|| self.apply_grid_snap(id, gizmo, handle));
                     // Restate the readout from the snapped move, which the grid drag's text no longer describes.
                     if self.snap_indicator.is_some() {
                         let unit = self.scene.settings.unit;

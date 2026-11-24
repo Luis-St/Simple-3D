@@ -29,6 +29,11 @@ impl Palette {
         Mesh { positions: mesh.positions.clone(), indices: mesh.indices.clone(), tags, sources: Vec::new() }
     }
 
+    /// Whether the numbered tag `tag` stands for a painted surface.
+    pub(super) fn painted(&self, tag: u32) -> bool {
+        self.pairs.get(tag as usize).is_some_and(|&(tag, _)| crate::mesh::tag_colour(tag).is_some())
+    }
+
     /// The numbered tags turned back into tags and sources.
     pub(super) fn decode(&self, mut mesh: Mesh) -> Mesh {
         let pair = |i: usize| self.pairs.get(mesh.tag(i) as usize).copied().unwrap_or((0, 0));

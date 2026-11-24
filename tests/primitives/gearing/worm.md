@@ -16,4 +16,4 @@ A worm is a screw shaped gear with one or more starts.
 
 - The worm thread runs along the length.
 - Two starts show two interleaved threads.
-- Left-handed reverses the helix.
+- Left-handed reverses the helix, and its flanks shade as smoothly as the right-handed ones.

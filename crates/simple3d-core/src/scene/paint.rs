@@ -31,15 +31,20 @@ impl Scene {
         false
     }
 
-    /// Paint a node and everything under it. Clearing the descendants' own
-    /// colours is the point: "paint this group red" means the whole group turns
-    /// red, not that the shapes which were painted individually keep their own.
-    /// Passing `None` strips the colour from the subtree entirely.
+    /// Paint a node, and with it everything under it that has no colour of its own: a shape
+    /// painted on its own keeps its colour, so the outliner and properties can show which colour
+    /// each child shows. Passing `None` strips the colour from the subtree entirely.
     pub fn paint_subtree(&mut self, id: NodeId, colour: Option<Colour>) {
+        if colour.is_some() {
+            if let Some(node) = self.nodes.get_mut(&id) {
+                node.colour = colour;
+            }
+            return;
+        }
         let mut stack = vec![id];
         while let Some(at) = stack.pop() {
             let Some(node) = self.nodes.get_mut(&at) else { continue };
-            node.colour = if at == id { colour } else { None };
+            node.colour = None;
             stack.extend(node.children.iter().copied());
         }
     }

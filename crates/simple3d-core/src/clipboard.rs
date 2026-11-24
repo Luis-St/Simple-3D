@@ -4,7 +4,7 @@
 //! the same parent applies no offset, so copy, move, repeat works; only the name gets a suffix.
 
 mod ops;
-pub use ops::{carried_components, copy, insert, paste};
+pub use ops::{carried_components, copied_tops, copy, insert, paste};
 #[cfg(test)]
 mod tests;
 

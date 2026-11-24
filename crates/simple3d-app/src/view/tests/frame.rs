@@ -20,6 +20,18 @@ pub(crate) fn framing_bounds_centres_and_fits_them() {
 }
 
 #[test]
+pub(crate) fn framing_a_tenth_of_a_millimetre_fills_the_view() {
+    let mut camera = Camera::default();
+    let (lo, hi) = (Vec3::new(-0.05, -0.05, -0.05), Vec3::new(0.05, 0.05, 0.05));
+    frame_bounds(&mut camera, lo, hi, 800.0 / 600.0);
+    let v = View::new(camera, egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0)));
+    let (a, _) = v.project(lo).expect("corner behind the camera");
+    let (b, _) = v.project(hi).expect("corner behind the camera");
+    // Not a speck in the middle: the box spans a good part of the narrower side.
+    assert!((a - b).length() > 200.0, "the framed box is {} px across", (a - b).length());
+}
+
+#[test]
 pub(crate) fn a_turn_takes_the_short_way_round() {
     assert_eq!(shortest_turn(170.0, -170.0), 20.0);
     assert_eq!(shortest_turn(-170.0, 170.0), -20.0);

@@ -3,6 +3,11 @@
 use super::*;
 
 impl FieldBuffers {
+    /// The text being typed into field `id`, while it is being typed.
+    pub fn typing_text(&self, id: egui::Id) -> Option<&str> {
+        self.editing.contains(&id).then(|| self.buffers.get(&id)).flatten().map(String::as_str)
+    }
+
     /// The field took the value: drop any mark.
     pub fn accept(&mut self, id: egui::Id) {
         self.errors.remove(&id);
@@ -42,8 +47,11 @@ impl FieldBuffers {
     pub(super) fn drawn_in_order(&mut self, ui: &egui::Ui, id: egui::Id) {
         let pass = ui.ctx().cumulative_pass_nr();
         if pass != self.pass {
-            // A field opened but not drawn since (its window closed) is never going to take the keyboard.
-            self.opening.retain(|opening| self.drawn.contains(opening));
+            // A field opened but not drawn since (its window closed) is never going to take the keyboard;
+            // one opened in the pass just ended, as a popup opened with it, is drawn for the first time now.
+            let ended = self.pass;
+            let opened_in = std::mem::take(&mut self.opened_in);
+            self.opening.retain(|opening| self.drawn.contains(opening) || opened_in.get(opening) == Some(&ended));
             self.pass = pass;
             self.drawn_before = std::mem::take(&mut self.drawn);
         }

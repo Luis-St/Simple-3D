@@ -46,3 +46,51 @@ impl Node {
         }
     }
 }
+
+impl Node {
+    /// The placement that keeps this node where it stands in the world when its parent's world frame
+    /// changes from `from` to `to`, as a paste into a moved group or a drag to another parent needs.
+    /// The node's own scale signs are kept, so a mirrored node stays mirrored.
+    pub fn rebased(&self, from: Xform, to: Xform) -> Mirrored {
+        rebased_placement(self.position, self.rotation, self.scale, from, to)
+    }
+
+    /// Apply [`Node::rebased`] to this node.
+    pub fn rebase(&mut self, from: Xform, to: Xform) {
+        let placed = self.rebased(from, to);
+        self.position = placed.position;
+        self.rotation = placed.rotation;
+        self.scale = placed.scale;
+    }
+}
+
+/// [`Node::rebased`] for a placement held elsewhere, as a clip's stored node holds it.
+pub fn rebased_placement(position: Vec3, rotation: Vec3, scale: Vec3, from: Xform, to: Xform) -> Mirrored {
+    if from == to {
+        return Mirrored { position, rotation, scale };
+    }
+    let scale = Node::sane_scale(scale);
+    let own = Xform::from_pos_rot_scale(position, rotation, scale);
+    let local = to.inverse().compose(&from).compose(&own);
+    let mut sizes = Vec3::ZERO;
+    let mut axes = [Vec3::ZERO; 3];
+    for (axis, turned) in axes.iter_mut().enumerate() {
+        let column = local.axis_vector(axis);
+        let was = scale.get(axis);
+        let size = if (column.length() - was.abs()).abs() < 1e-9 { was.abs() } else { column.length() };
+        let sign = if was < 0.0 { -1.0 } else { 1.0 };
+        sizes.set(axis, sign * size);
+        *turned = column * (1.0 / (sign * size));
+    }
+    let rotation = Xform::rotation_of_axes(axes[0], axes[1], axes[2]);
+    let tidy = |value: f64| (value * 1e9).round() / 1e9;
+    Mirrored {
+        position: Vec3::new(tidy(local.t.x), tidy(local.t.y), tidy(local.t.z)),
+        rotation: Vec3::new(
+            wrap_degrees(tidy(rotation.x)),
+            wrap_degrees(tidy(rotation.y)),
+            wrap_degrees(tidy(rotation.z)),
+        ),
+        scale: Node::sane_scale(sizes),
+    }
+}

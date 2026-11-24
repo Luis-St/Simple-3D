@@ -8,7 +8,6 @@ use simple3d_core::keymap::Command;
 use simple3d_core::scene::GroupOp;
 
 #[test]
-#[ignore = "known failure: tests/viewport/bounding-box/bounding-box.md"]
 fn bounding_box() {
     let mut app = empty_app("bounding-box");
     let root = app.scene.root();
@@ -32,7 +31,6 @@ fn bounding_box() {
 }
 
 #[test]
-#[ignore = "known failure: tests/snapping/snap-grid.md"]
 fn snap_grid() {
     let mut app = empty_app("snap-grid");
     let root = app.scene.root();
@@ -63,7 +61,6 @@ fn snap_grid() {
 }
 
 #[test]
-#[ignore = "known failure: tests/value-fields/units.md"]
 fn units() {
     let mut app = empty_app("units");
     app.add_node(Some("box"), GroupOp::Union);

@@ -3,7 +3,6 @@
 use super::*;
 
 #[test]
-#[ignore = "known failure: tests/sketch/editing/edit-copied-edges.md"]
 fn edit_copied_edges() {
     let mut harness = sketching("edit-copied-edges");
     tool(&mut harness).change(|sketch| sketch.add_reference_line([0.0, 0.0], [20.0, 0.0], true));
@@ -19,7 +18,6 @@ fn edit_copied_edges() {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/planes/keep-and-leave.md"]
 fn keep_and_leave() {
     let mut harness = sketching("keep-and-leave");
     line(harness.state_mut(), [0.0, 0.0], [10.0, 5.0]);
@@ -37,7 +35,6 @@ fn keep_and_leave() {
 }
 
 #[test]
-#[ignore = "known failure: tests/sketch/planes/delete-sketch-face-owner.md"]
 fn delete_sketch_face_owner() {
     let mut app = empty_app("delete-sketch-face-owner");
     let root = app.scene.root();
@@ -59,7 +56,6 @@ fn delete_sketch_face_owner() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/origin-planes/hover-each-plane.md"]
 fn hover_each_plane() {
     let mut harness = harness_of(empty_app("hover-each-plane"), WINDOW);
     harness.state_mut().toggle_sketch_tool();

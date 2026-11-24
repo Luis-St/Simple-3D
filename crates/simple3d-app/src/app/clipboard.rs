@@ -21,13 +21,26 @@ impl App {
             return;
         };
         clip.origin = Some(self.project.origin);
+        // Held in world terms, so a paste into a moved group keeps where the copy stood.
+        let tops = clipboard::copied_tops(&self.scene, &self.selection);
+        for (data, id) in clip.nodes.iter_mut().zip(tops) {
+            let parent = self.scene.node(id).parent.unwrap_or(self.scene.root());
+            let world = simple3d_core::scene::rebased_placement(
+                data.position,
+                data.rotation,
+                data.scale,
+                self.child_frame(parent),
+                simple3d_core::xform::Xform::IDENTITY,
+            );
+            (data.position, data.rotation, data.scale) = (world.position, world.rotation, world.scale);
+        }
         let count = clip.nodes.len();
         let what = match clip.nodes.as_slice() {
             [only] => only.name.clone(),
             nodes => format!("{} nodes", nodes.len()),
         };
         self.clipboard_text = Some(format!("Simple 3D: {what}"));
-        self.clipboard = Some(clip);
+        self.clipboard.set(clip);
         if cut {
             // Cut is its own undoable step, so nothing is lost without a paste (spec section 8.1).
             self.edit("Cut", None);
@@ -43,7 +56,7 @@ impl App {
     }
 
     pub(super) fn paste(&mut self) {
-        let Some(clip) = self.clipboard.clone() else {
+        let Some(clip) = self.clipboard.get() else {
             self.status = Status::Info("The clipboard is empty".into());
             return;
         };
@@ -63,6 +76,14 @@ impl App {
         if created.is_empty() {
             self.status = Status::Warning("Nothing could be pasted".into());
             return;
+        }
+        // The clip is in world terms: each copy keeps its world place under its new parent.
+        for &id in &created {
+            let parent = self.scene.node(id).parent.unwrap_or(self.scene.root());
+            let frame = self.child_frame(parent);
+            if let Some(node) = self.scene.get_mut(id) {
+                node.rebase(simple3d_core::xform::Xform::IDENTITY, frame);
+            }
         }
         // A pattern pasted into can now be sized (issue 67).
         self.size_fresh_patterns();
@@ -158,8 +179,13 @@ impl App {
                 let children = node.children.clone();
                 if let Some(parent) = node.parent {
                     let at = self.scene.node(parent).children.iter().position(|c| c == id).unwrap_or(0);
+                    // The group's own transform goes with it, so each child takes it on to stay put.
+                    let (from, to) = (self.child_frame(*id), self.child_frame(parent));
                     for (offset, child) in children.iter().enumerate() {
                         if self.scene.reparent(*child, parent, at + offset).is_ok() {
+                            if let Some(node) = self.scene.get_mut(*child) {
+                                node.rebase(from, to);
+                            }
                             promoted += 1;
                         }
                     }
@@ -182,12 +208,33 @@ impl App {
             return;
         }
         self.edit("Group", None);
-        match self.scene.group_selection(&self.selection.clone()) {
+        match self.group_keeping_world(&self.selection.clone()) {
             Some(group) => {
                 self.select_only(group);
                 self.status = Status::Info("Grouped".into());
             }
             None => self.status = Status::Warning("That selection cannot be grouped".into()),
         }
+    }
+
+    /// [`Scene::group_selection`], with every node moved from another level rebased so it stays
+    /// where it stands in the world.
+    ///
+    /// [`Scene::group_selection`]: simple3d_core::scene::Scene::group_selection
+    pub(crate) fn group_keeping_world(&mut self, selection: &[NodeId]) -> Option<NodeId> {
+        let frames: Vec<(NodeId, simple3d_core::xform::Xform)> =
+            selection.iter().filter_map(|&id| Some((id, self.child_frame(self.scene.get(id)?.parent?)))).collect();
+        let group = self.scene.group_selection(selection)?;
+        // The new group stands at its parent's origin, and has not been evaluated yet.
+        let parent = self.scene.node(group).parent.unwrap_or(self.scene.root());
+        let inside = self.child_frame(parent);
+        for (id, from) in frames {
+            if self.scene.get(id).and_then(|node| node.parent) == Some(group) {
+                if let Some(node) = self.scene.get_mut(id) {
+                    node.rebase(from, inside);
+                }
+            }
+        }
+        Some(group)
     }
 }

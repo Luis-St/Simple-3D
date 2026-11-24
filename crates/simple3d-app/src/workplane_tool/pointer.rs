@@ -24,7 +24,20 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
             if let Some(tool) = app.workplane_tool.as_mut() {
                 tool.pick(face);
             }
+            // On a curved surface the plane only touches it at the click, which is worth saying.
+            if curved_under(app, view, cursor) {
+                app.status = Status::Info(
+                    "Workplane: the surface is curved, so the plane is laid tangent to it at the click".into(),
+                );
+            }
         }
         None => app.status = Status::Info("Click a face of the model to put the workplane on".into()),
     }
+}
+
+/// Whether the surface under `cursor` is curved rather than a flat face.
+fn curved_under(app: &App, view: &View, cursor: egui::Pos2) -> bool {
+    app.surface_hit_under(view, cursor, &[]).is_some_and(|(_, triangle, _)| {
+        simple3d_geom::push_pull::flat_face(&app.evaluated.mesh, triangle).is_none_or(|face| face.curved)
+    })
 }

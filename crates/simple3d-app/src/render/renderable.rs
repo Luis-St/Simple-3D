@@ -45,6 +45,9 @@ pub struct Renderable {
     /// The two triangles beside each of `edges`, whose depth slope its bias follows (issue 115).
     /// Empty where there are no faces, as for a tool's preview lines.
     pub edge_faces: Vec<[u32; 2]>,
+    /// The edges between smooth-shaded triangles that are no crease, drawn only in wireframe: a smooth
+    /// surface has no creases, and without them a ball vanished in wireframe.
+    pub wire: Vec<[u32; 2]>,
     /// Every surface edge with its neighbours, for the per-frame silhouette. Empty unless the item
     /// may be drawn as a selection, since this can be millions of entries.
     pub outline: Vec<BorderEdge>,
@@ -142,6 +145,7 @@ impl Renderable {
                 corners.join().expect("the corner normals panicked"),
             )
         });
+        let wire = smooth::wire_edges(&welded, flags);
         let body_count = bodies.iter().max().map_or(0, |last| last + 1);
         let reach = welded.positions.iter().map(|p| p.length()).fold(0.0, f64::max);
         Renderable {
@@ -150,6 +154,7 @@ impl Renderable {
             corner_normals,
             edges,
             edge_faces,
+            wire,
             outline,
             bodies,
             body_count,
@@ -207,6 +212,7 @@ impl Renderable {
             normals,
             edges: self.edges.clone(),
             edge_faces: self.edge_faces.clone(),
+            wire: self.wire.clone(),
             bodies: self.bodies.clone(),
             ..Renderable::empty()
         }
@@ -219,6 +225,7 @@ impl Renderable {
             corner_normals: Vec::new(),
             edges: Vec::new(),
             edge_faces: Vec::new(),
+            wire: Vec::new(),
             outline: Vec::new(),
             bodies: Vec::new(),
             body_count: 0,

@@ -35,7 +35,35 @@ pub(crate) fn read(bytes: &[u8], mut progress: Progress<'_>) -> Result<Model, Im
             }
         }
     }
-    Ok(Model { format: Format::Ply, unit: None, parts: vec![Part { name: String::new(), mesh }] })
+    Ok(Model { format: Format::Ply, unit: None, parts: shells(mesh) })
+}
+
+/// The separate bodies of `mesh`, one part each. PLY has no records of its bodies, so the shells
+/// not joined by any triangle are the only way to tell them apart.
+fn shells(mesh: Mesh) -> Vec<Part> {
+    let bodies = simple3d_geom::topology::connected_bodies(&mesh);
+    let count = mesh.indices.iter().map(|tri| bodies[tri[0] as usize] + 1).max().unwrap_or(0) as usize;
+    if count <= 1 {
+        return vec![Part { name: String::new(), mesh }];
+    }
+    let mut parts: Vec<Mesh> = vec![Mesh::new(); count];
+    let mut moved = vec![(u32::MAX, u32::MAX); mesh.positions.len()];
+    for (index, tri) in mesh.indices.iter().enumerate() {
+        let body = bodies[tri[0] as usize];
+        let part = &mut parts[body as usize];
+        let carried = tri.map(|vertex| {
+            let slot = &mut moved[vertex as usize];
+            if slot.0 != body {
+                *slot = (body, part.positions.len() as u32);
+                part.positions.push(mesh.positions[vertex as usize]);
+            }
+            slot.1
+        });
+        part.indices.push(carried);
+        part.tags.push(mesh.tag(index));
+    }
+    // Bodies are numbered by vertex, so one only holding loose vertices comes out empty.
+    parts.into_iter().filter(|part| !part.indices.is_empty()).map(|mesh| Part { name: String::new(), mesh }).collect()
 }
 
 fn binary_body(

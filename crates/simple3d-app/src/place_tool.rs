@@ -19,7 +19,7 @@ use simple3d_core::xform::Xform;
 use simple3d_geom::Vec3;
 
 mod face;
-use face::Face;
+use face::{Caught, Face};
 mod outline;
 
 /// The shape being put down.
@@ -160,9 +160,8 @@ fn resting(app: &App, placing: &Placing, view: &View, cursor: egui::Pos2, free: 
     let work = app.workplane().cloned();
     let ground = work.as_ref().map_or_else(|| GridPlane::ground(1.0), GridPlane::of);
     let surface = app.surface_hit_under(view, cursor, &[id]);
-    let hit = surface
-        .map(|(at, _, normal)| (at, normal))
-        .or_else(|| Some((ground.under(view, cursor)?, ground.normal())))?;
+    let hit =
+        surface.map(|(at, _, normal)| (at, normal)).or_else(|| Some((ground.under(view, cursor)?, ground.normal())))?;
     let face = surface.filter(|_| !free).and_then(|(at, triangle, normal)| app.face_at(at, triangle, normal, &[id]));
     let snapping = app.snap_requested && !free;
     let held = placing.held.as_ref().filter(|_| snapping);
@@ -198,6 +197,18 @@ fn resting(app: &App, placing: &Placing, view: &View, cursor: egui::Pos2, free: 
                 _ => (on_grid(hit.0, Some(hit.1), step), None),
             }
         }
+    };
+    // At a face's corner the shape sits flush with both edges, inside the face, rather than with its
+    // middle on the corner hanging three quarters off.
+    let at = match &on_face {
+        Some(((_, Caught::Corner(edges)), _)) => {
+            let size = (hi - lo) * 0.5;
+            let half = |edge: Vec3| {
+                (0..3).map(|axis| edge.dot(turn.axis(axis)).abs() * size.get(axis) * scale.get(axis).abs()).sum::<f64>()
+            };
+            at + edges[0] * half(edges[0]) + edges[1] * half(edges[1])
+        }
+        _ => at,
     };
     // From the point on the surface back to the origin: under the middle, down to the bottom.
     let centre = (lo + hi) * 0.5;

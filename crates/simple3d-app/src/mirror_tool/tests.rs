@@ -12,11 +12,11 @@ fn close(a: Vec3, b: Vec3) -> bool {
 }
 
 #[test]
-fn across_the_x_axis_the_plane_stands_upright_and_flips_y() {
+fn across_the_x_axis_the_plane_flips_x() {
     let tool = MirrorTool::on(vec![1]);
     let (point, normal) = tool.plane().unwrap();
     assert_eq!(point, Vec3::ZERO);
-    assert!(close(normal.cross(v(0.0, 1.0, 0.0)), Vec3::ZERO), "{normal:?}");
+    assert!(close(normal.cross(v(1.0, 0.0, 0.0)), Vec3::ZERO), "{normal:?}");
 }
 
 #[test]
@@ -88,8 +88,7 @@ fn without_keeping_the_originals_the_object_itself_is_mirrored() {
     {
         let tool = app.mirror_tool.as_mut().unwrap();
         tool.keep = false;
-        tool.axis = 1;
-        tool.upright = 2;
+        tool.axis = 0;
     }
     let before = app.scene.depth_first().len();
     app.apply_mirror();

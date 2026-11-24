@@ -34,8 +34,9 @@ pub struct Reassemble {
     pub recognise: bool,
     /// Whether touching bodies are grouped as an assembly.
     pub group_touching: bool,
-    /// The most objects to place. Past this the biggest bodies become objects and the rest stay
-    /// together in one mesh, so a lattice of thousands of bodies stays workable.
+    /// The most objects to place, at least two. Past this the biggest bodies become objects and the
+    /// rest stay together in one mesh, which counts as one of them, so a lattice of thousands of bodies
+    /// stays workable.
     pub max_objects: u32,
 }
 
@@ -91,7 +92,9 @@ pub fn reassemble_until(mesh: &Mesh, plan: &Reassemble, give_up: Abandon<'_>) ->
     let welded = mesh.weld();
     let mut bodies = shells::shells(&welded, give_up)?;
     bodies.sort_by(|a, b| span(b).total_cmp(&span(a)));
-    let cap = (plan.max_objects.max(1) as usize).min(bodies.len());
+    // The remainder mesh is an object too, so it takes one of the places when there is one.
+    let most = plan.max_objects.max(2) as usize;
+    let cap = if bodies.len() > most { most - 1 } else { bodies.len() };
     let mut parts = Vec::with_capacity(cap);
     for body in bodies.iter().take(cap) {
         if give_up() {

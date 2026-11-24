@@ -70,6 +70,10 @@ impl App {
     }
 
     pub fn clear_selection(&mut self) {
+        // Nothing changes when nothing was selected, so a field just opened for typing stays open.
+        if self.selection.is_empty() {
+            return;
+        }
         self.selection.clear();
         self.on_selection_changed();
     }

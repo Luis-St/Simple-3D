@@ -68,13 +68,7 @@ impl App {
             return;
         }
         // These take the viewport's clicks too, so only one is out.
-        if self.measure.active {
-            self.toggle_measure();
-        }
-        self.mirror_tool = None;
-        self.cut_tool = None;
-        self.workplane_tool = None;
-        self.sketch_tool = None;
+        self.put_click_tools_away();
         let key = self.primary().filter(|id| targets.contains(id));
         let mut tool = ArrangeTool::on(targets, key);
         // A lone group is most likely meant as what it holds, which is what lining up needs.

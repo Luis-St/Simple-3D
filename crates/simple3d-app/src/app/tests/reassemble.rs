@@ -161,7 +161,14 @@ fn bodies_that_touch_are_grouped_only_when_asked() {
 #[test]
 fn the_cap_holds_and_the_rest_is_kept_as_one_mesh() {
     let (mut app, id) = app_with_an_assembly("reassemble-cap");
-    open_with(&mut app, Reassemble { max_objects: 1, group_touching: false, ..Reassemble::default() });
+    // A third body, so two objects are one and the remainder holding the other two.
+    let mut mesh = app.scene.node(id).mesh().expect("a mesh").mesh.clone();
+    mesh.append(
+        &simple3d_geom::primitives::box_mesh(4.0, 4.0, 4.0).translated(simple3d_geom::Vec3::new(60.0, 0.0, 2.0)),
+    );
+    app.scene.set_mesh(id, std::sync::Arc::new(simple3d_core::mesh_data::MeshData::new(mesh)));
+    app.reevaluate_for_test();
+    open_with(&mut app, Reassemble { max_objects: 2, group_touching: false, ..Reassemble::default() });
     app.apply_reassemble();
 
     let children = app.scene.node(id).children.clone();

@@ -27,7 +27,6 @@ fn type_into(harness: &mut Harness<'_, App>, grip: &str, what: &str, enter: bool
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/adding/add-from-palette-tile.md"]
 fn add_from_palette_tile() {
     let mut app = empty_app("add-from-palette-tile");
     app.settings.placement = Placement::Origin;
@@ -40,7 +39,6 @@ fn add_from_palette_tile() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/placement/add-at-origin.md"]
 fn add_at_origin() {
     let mut app = empty_app("add-at-origin");
     app.settings.placement = Placement::Origin;
@@ -52,7 +50,6 @@ fn add_at_origin() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/basic-shapes/box-exact-dimensions.md"]
 fn box_exact_dimensions() {
     let mut app = empty_app("box-exact-dimensions");
     app.add_node(Some("box"), GroupOp::Union);
@@ -70,7 +67,6 @@ fn box_exact_dimensions() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/basic-shapes/zero-and-negative-size.md"]
 fn zero_and_negative_size() {
     // "Never flat": the smallest width is taken as a hundredth of a millimetre, a tenth of what
     // the finest printer can lay down; the run found 0.001 mm, drawn as a flat sheet.
@@ -86,7 +82,6 @@ fn zero_and_negative_size() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/add-with-settings/open-from-tile-menu.md"]
 fn open_from_tile_menu() {
     let mut harness = harness_of(empty_app("open-from-tile-menu"), WINDOW);
     harness.state_mut().open_add_popup("box");
@@ -103,7 +98,6 @@ fn open_from_tile_menu() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/add-with-settings/cancel-by-deselect.md"]
 fn cancel_by_deselect() {
     let mut app = empty_app("cancel-by-deselect");
     let root = app.scene.root();
@@ -126,7 +120,6 @@ fn cancel_by_deselect() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/add-with-settings/edit-and-add.md"]
 fn edit_and_add() {
     let mut harness = harness_of(empty_app("edit-and-add"), WINDOW);
     harness.state_mut().open_add_popup("box");
@@ -152,7 +145,6 @@ fn edit_and_add() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/adding/primitive-shortcut.md"]
 fn primitive_shortcut() {
     let mut app = empty_app("primitive-shortcut");
     app.keymap.set_primitive("cylinder", Chord::shift("Y"), true).unwrap();
@@ -177,7 +169,6 @@ fn primitive_shortcut() {
 }
 
 #[test]
-#[ignore = "known failure: tests/primitives/placement/surface-snap-centre-corner.md"]
 fn surface_snap_centre_corner() {
     let mut app = empty_app("surface-snap-centre-corner");
     let root = app.scene.root();

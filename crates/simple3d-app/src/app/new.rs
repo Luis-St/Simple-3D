@@ -23,7 +23,10 @@ impl App {
     pub fn with_config_dir(ctx: &egui::Context, open: Option<PathBuf>, config_dir: PathBuf) -> App {
         crate::theme::apply(ctx);
         let settings = config::load_settings_from(&config_dir);
-        let keymap = config::load_keymap_from(&config_dir);
+        let (keymap, keymap_error) = match config::read_keymap_from(&config_dir) {
+            Ok(keymap) => (keymap, None),
+            Err(why) => (Default::default(), Some(why)),
+        };
         let mut app = App {
             scene: Scene::new(),
             history: History::new(),
@@ -49,7 +52,7 @@ impl App {
             piece_ticks: std::collections::BTreeSet::new(),
             selection_anchor: None,
             outliner_last_click: None,
-            clipboard: None,
+            clipboard: SharedClip::default(),
             clipboard_text: None,
             file_prompt: None,
             worker: EvalWorker::spawn(),
@@ -111,6 +114,7 @@ impl App {
             dock_rects: Vec::new(),
             export_job: None,
             import_job: None,
+            import_landing: None,
             split_tool: None,
             arrange_tool: None,
             mirror_tool: None,
@@ -182,6 +186,11 @@ impl App {
             // A path on the command line, for file associations (spec section 10).
             Some(path) => app.open_path(&path),
             None => app.starter_scene(),
+        }
+        // A broken keymap file must not stop startup, but it must not pass in silence either.
+        if let Some(why) = keymap_error {
+            app.status =
+                Status::Warning(format!("The keymap file could not be read, so the default keymap is used: {why}"));
         }
         app
     }

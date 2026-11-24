@@ -13,7 +13,7 @@ mod node;
 pub use node::{Node, Visibility};
 mod mirror;
 mod node_read;
-pub use mirror::Mirrored;
+pub use mirror::{rebased_placement, Mirrored};
 mod view_settings;
 pub use view_settings::{AxisStyle, PreviewViewport, SectionKeep, SectionView};
 mod settings;

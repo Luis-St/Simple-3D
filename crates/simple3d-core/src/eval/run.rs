@@ -69,7 +69,7 @@ impl Evaluator {
         let smooth = collected
             .meshes
             .keys()
-            .filter(|&&id| matches!(scene.node(id).body, crate::scene::Body::Mesh { .. }))
+            .filter(|&&id| matches!(&scene.node(id).body, crate::scene::Body::Mesh { mesh } if !mesh.flat))
             .map(|&id| source_of(id))
             .collect();
         Evaluated {

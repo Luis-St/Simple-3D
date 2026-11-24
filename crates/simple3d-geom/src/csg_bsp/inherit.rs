@@ -1,20 +1,27 @@
 //! The colour of the walls a subtraction opens (issue 114).
 //!
-//! A cutter's faces left inside the base become the walls of the cut, but they are the base's
-//! exposed inside, so they take the base's tag rather than the cutter's.
+//! A cutter's faces left inside the base become the walls of the cut. A painted cutter keeps its
+//! own colour there, which shows which body made which face. An unpainted one leaves the walls the
+//! base's exposed inside, in the base's tag, so painting only the base paints the whole result.
 
 use super::*;
 use crate::mesh::Mesh;
 use crate::vec3::Vec3;
 
-/// `walls` retagged as the part of `base` each lies in: the base's own tag when it has one, else
-/// that of the base face nearest each wall.
-pub(super) fn inherit_tags(base: &Mesh, walls: impl Iterator<Item = Polygon>) -> Vec<Polygon> {
+/// `walls` retagged as the part of `base` each lies in, unless `painted` says the wall's own tag
+/// is a colour: the base's own tag when it has one, else that of the base face nearest each wall.
+pub(super) fn inherit_tags(
+    base: &Mesh,
+    walls: impl Iterator<Item = Polygon>,
+    painted: impl Fn(u32) -> bool,
+) -> Vec<Polygon> {
     let first = base.tag(0);
     let uniform = (0..base.indices.len()).all(|t| base.tag(t) == first);
     walls
         .map(|mut wall| {
-            wall.tag = if uniform { first } else { nearest_tag(base, wall.centroid()) };
+            if !painted(wall.tag) {
+                wall.tag = if uniform { first } else { nearest_tag(base, wall.centroid()) };
+            }
             wall
         })
         .collect()

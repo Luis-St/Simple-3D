@@ -151,6 +151,46 @@ pub(crate) fn number_field(
     }
     if let Some(text) = outcome.committed {
         set_shared_param(app, targets, param, kind, unit, field_id, text);
+    } else if style.grip_scope == ADD_POPUP_ROW.grip_scope {
+        // A shape being set up follows the value while it is typed, so the template shows it at once.
+        follow_typing(app, targets, param, unit, field_id);
+    }
+}
+
+/// Apply the number half-typed into `field_id` to `targets`, leaving the field open.
+fn follow_typing(
+    app: &mut App,
+    targets: &[NodeId],
+    param: &simple3d_core::primitive::ParamSpec,
+    unit: Unit,
+    field_id: egui::Id,
+) {
+    let Some(text) = app.fields.typing_text(field_id).map(str::to_owned) else { return };
+    // A delta (`+5`) is only taken on Enter, since applying it every frame would keep adding it.
+    let entry = match param.kind {
+        ParamKind::Length { .. } => simple3d_core::unit::parse_entry(&text, unit),
+        _ => simple3d_core::unit::parse_entry_plain(&text),
+    };
+    if entry.is_none_or(|entry| entry.relative) {
+        return;
+    }
+    let mut changed: Vec<(NodeId, ParamValue)> = Vec::new();
+    for &target in targets {
+        let current = param_value(app, target, param.key, param.default);
+        if let ui::Commit::Value(value) = ui::commit_param(&text, param.kind, unit, ui::param_number(current)) {
+            if value != current {
+                changed.push((target, value));
+            }
+        }
+    }
+    if changed.is_empty() {
+        return;
+    }
+    let coalesce = format!("param:{:?}:{}", targets.last(), param.key);
+    app.edit(&format!("Set {}", param.label), Some(&coalesce));
+    for (target, value) in changed {
+        set_param(app, target, param.key, value);
+        apply_lock(app, target, param.lock_group, param.key, value);
     }
 }
 

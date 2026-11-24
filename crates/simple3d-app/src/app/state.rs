@@ -69,7 +69,8 @@ pub struct App {
     /// The row the last outliner click landed on. egui detects double clicks by timing alone, so
     /// a rename checks both clicks were on the same row (issue 59).
     pub(crate) outliner_last_click: Option<NodeId>,
-    pub clipboard: Option<Clip>,
+    /// What was copied, shared by every window of the process, so a copy in one pastes in another.
+    pub clipboard: SharedClip,
     /// Text for the desktop clipboard on the next frame. `egui-winit` only reports Ctrl+V when the
     /// system clipboard holds text, so copying must write something there.
     pub(crate) clipboard_text: Option<String>,
@@ -192,6 +193,9 @@ pub struct App {
     pub export_job: Option<ExportJob>,
     /// The file being imported on its own thread (issue 105), with the tab it is for.
     pub import_job: Option<ImportJob>,
+    /// The undo depth and evaluation count when an import landed, while its first evaluation runs:
+    /// Stop then takes the import back, so stopping it adds nothing.
+    pub import_landing: Option<(usize, u64)>,
     /// The split tool's window and its cutting job (issue 82); see [`crate::split_tool`].
     pub split_tool: Option<crate::split_tool::SplitTool>,
     /// The align and distribute tool's window (issue 70); see [`crate::arrange_tool`].

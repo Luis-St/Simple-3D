@@ -1,10 +1,9 @@
 //! The visual test cases that failed in the run recorded in `tests/RESULTS.md`, as code.
 //!
-//! Each test is named after its case in `tests/` and asserts that case's expected result, so it
-//! fails until the application is fixed. They are `#[ignore]`d, because the release workflow runs
-//! `cargo test --workspace` and a known failure must not stop a release. Run them with
-//! `cargo test -p simple3d-app known_failures -- --ignored`, and drop the `#[ignore]` of a test once
-//! it passes.
+//! Each test is named after its case in `tests/` and asserts that case's expected result. They
+//! were `#[ignore]`d while the failures stood, since the release workflow runs `cargo test
+//! --workspace`; all of them pass now and run with the rest. A new confirmed failure gets an
+//! ignored test here again, run with `cargo test -p simple3d-app known_failures -- --ignored`.
 //!
 //! A case that needs private state of another module has its test there, in a module also named
 //! `known_failures`, so the filter above still finds every one of them: the sketch cases and the

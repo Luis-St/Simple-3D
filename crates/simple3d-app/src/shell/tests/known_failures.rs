@@ -5,7 +5,6 @@ use simple3d_core::keymap::Command;
 use simple3d_core::scene::{Colour, GroupOp};
 
 #[test]
-#[ignore = "known failure: tests/editing/clipboard/paste-between-windows.md"]
 fn paste_between_windows() {
     let dir = temp_config_dir("known-paste-between-windows");
     let ctx = egui::Context::default();

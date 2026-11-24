@@ -18,6 +18,14 @@ impl App {
                 });
                 return;
             };
+            if summary.triangles == 0 {
+                // Said before Export is pressed, which then stays disabled.
+                ui.label(
+                    "Nothing to export, so there are no bodies to group. Each body is verified as watertight \
+                     before anything is written.",
+                );
+                return;
+            }
             let bodies = match summary.bodies {
                 1 => "one body".to_string(),
                 n => format!("{n} bodies"),

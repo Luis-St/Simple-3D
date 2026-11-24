@@ -22,7 +22,6 @@ fn converted(app: &mut App, type_id: &str) -> NodeId {
 }
 
 #[test]
-#[ignore = "known failure: tests/mesh/brush/size-limits.md"]
 fn size_limits() {
     let mut app = empty_app("brush-size-limits");
     let id = converted(&mut app, "sphere");
@@ -82,7 +81,6 @@ fn many_cubes(app: &mut App, count: usize) -> NodeId {
 }
 
 #[test]
-#[ignore = "known failure: tests/mesh/reassemble/many-bodies.md"]
 fn many_bodies() {
     let mut app = empty_app("many-bodies");
     let id = many_cubes(&mut app, 600);
@@ -94,7 +92,6 @@ fn many_bodies() {
 }
 
 #[test]
-#[ignore = "known failure: tests/mesh/reassemble/reassemble-objects.md"]
 fn reassemble_objects() {
     // Two stacked touching boxes, a separate box and a separate cylinder.
     use simple3d_geom::primitives as gen;
@@ -124,7 +121,6 @@ fn reassemble_objects() {
 }
 
 #[test]
-#[ignore = "known failure: tests/mesh/smooth-shading/threshold-edge.md"]
 fn threshold_edge() {
     let mut app = empty_app("threshold-edge");
     let root = app.scene.root();

@@ -2,6 +2,9 @@
 
 use std::path::PathBuf;
 
+/// The settings folder's name beside a portable executable.
+pub const PORTABLE_FOLDER: &str = "Simple3D settings";
+
 /// True when a marker file sits by the executable; settings then live there and nothing goes to home.
 pub fn portable_mode() -> bool {
     executable_dir().is_some_and(|dir| dir.join("portable").exists() || dir.join("portable.txt").exists())
@@ -12,9 +15,10 @@ pub(crate) fn executable_dir() -> Option<PathBuf> {
 }
 
 pub fn config_dir() -> PathBuf {
+    // A folder of its own beside the executable, so the settings files do not mix with the program's.
     if portable_mode() {
         if let Some(dir) = executable_dir() {
-            return dir;
+            return dir.join(PORTABLE_FOLDER);
         }
     }
     if cfg!(windows) {

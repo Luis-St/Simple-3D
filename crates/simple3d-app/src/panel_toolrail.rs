@@ -35,8 +35,16 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let frame =
         egui::Frame::NONE.fill(token::SURFACE_2).inner_margin(egui::Margin { left: 4, right: 4, top: 6, bottom: 6 });
     egui::SidePanel::left("tool-rail").frame(frame).resizable(false).exact_width(metric::RAIL).show(ctx, |ui| {
-        ui.spacing_mut().item_spacing = egui::vec2(0.0, 3.0);
-        let size = metric::RAIL - 8.0;
+        // In a short window every button shrinks alike, so none slides under the status bar: by how
+        // much the rail overflowed at full size, measured last frame.
+        let fit = egui::Id::new("tool-rail-fit");
+        let room = ui.available_height();
+        let full: f32 = ctx.data(|data| data.get_temp(fit)).unwrap_or(0.0);
+        let scale = if full > room && full > 0.0 { ((room - 8.0) / full).clamp(0.5, 1.0) } else { 1.0 };
+        let gap = 3.0 * scale;
+        ui.spacing_mut().item_spacing = egui::vec2(0.0, gap);
+        let size = (metric::RAIL - 8.0) * scale;
+        let top = ui.cursor().top();
 
         // Transform tools; exactly one is in force.
         for mode in Mode::ALL {
@@ -51,7 +59,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             }
         }
 
-        separator(ui);
+        separator(ui, gap);
 
         // The section plane, in the old handle-frame slot (issue 100): used like a tool, placed and
         // dragged in the viewport. It only cuts the picture (issue 71).
@@ -114,7 +122,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             app.run(Command::RoundEdges);
         }
 
-        separator(ui);
+        separator(ui, gap);
 
         // Booleans are actions, not modes: dimmed with a reason when the selection cannot be combined.
         let blocked = combine_blocked(app.selection.len());
@@ -133,7 +141,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             }
         }
 
-        separator(ui);
+        separator(ui, gap);
 
         let has_selection = !app.selection.is_empty();
         if icon::button(ui, Glyph::Group, size, false, has_selection)
@@ -160,9 +168,10 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             app.run(Command::Delete);
         }
 
+        let tools = ui.cursor().top() - top;
         // View state sits at the foot, away from the tools: it changes the drawing, not the document.
-        ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
-            ui.spacing_mut().item_spacing = egui::vec2(0.0, 3.0);
+        let foot = ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(0.0, gap);
             let grid = app.scene.settings.grid_visible;
             if icon::button(ui, Glyph::Grid, size, grid, true)
                 .on_hover_text(format!("Ground grid  {}", app.keymap.shortcut_text(Command::ToggleGrid)))
@@ -170,7 +179,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             {
                 app.run(Command::ToggleGrid);
             }
-            separator(ui);
+            separator(ui, gap);
             for (mode, glyph, command) in [
                 (DisplayMode::Wireframe, Glyph::Wireframe, Command::DisplayWireframe),
                 (DisplayMode::ShadedWithEdges, Glyph::ShadedEdges, Command::DisplayShadedEdges),
@@ -184,7 +193,11 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     app.run(command);
                 }
             }
+            ui.min_rect().height()
         });
+        // What the rail needs at full size, everything in it having been drawn at `scale`.
+        let used = tools + foot.inner + gap;
+        ctx.data_mut(|data| data.insert_temp(fit, used / scale));
     });
 }
 
@@ -196,7 +209,7 @@ fn combine(app: &mut App, op: GroupOp) {
     }
     app.edit(op.label(), None);
     let selection = app.selection.clone();
-    match app.scene.group_selection(&selection) {
+    match app.group_keeping_world(&selection) {
         Some(group) => {
             if let Some(node) = app.scene.get_mut(group) {
                 node.body = simple3d_core::scene::Body::Group { op };
@@ -208,12 +221,12 @@ fn combine(app: &mut App, op: GroupOp) {
     }
 }
 
-fn separator(ui: &mut egui::Ui) {
-    ui.add_space(3.0);
+fn separator(ui: &mut egui::Ui, gap: f32) {
+    ui.add_space(gap);
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 1.0), egui::Sense::hover());
     ui.painter().hline(rect.x_range().shrink(3.0_f32), rect.center().y, egui::Stroke::new(1.0_f32, token::SURFACE_3));
-    ui.add_space(3.0);
+    ui.add_space(gap);
 }
 
 #[cfg(test)]

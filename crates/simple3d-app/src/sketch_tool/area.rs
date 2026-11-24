@@ -38,7 +38,9 @@ impl SketchTool {
         cursor: Option<egui::Pos2>,
         (origin, shift): (Option<egui::Pos2>, bool),
     ) -> bool {
-        let empty = !matches!(self.hover, Some(Pick::Point(_) | Pick::Curve(_)));
+        // Empty where the press was, not where the pointer has got to by the time the drag starts.
+        let under = origin.and_then(|at| self.pick_at(view, at)).or(self.hover);
+        let empty = !matches!(under, Some(Pick::Point(_) | Pick::Curve(_)));
         if self.area.is_none() && empty && response.drag_started_by(egui::PointerButton::Primary) {
             if let Some(start) = origin {
                 self.area = Some(Area { start, end: cursor.unwrap_or(start) });

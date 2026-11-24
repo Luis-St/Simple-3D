@@ -67,20 +67,41 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
         app.status = Status::Info("Click on an edge or a corner of the model".into());
         return;
     };
+    let Some(features) = app.round_features() else { return };
     let Some(tool) = app.round_tool.as_mut() else { return };
     match pick {
-        Pick::Edge(edge) => match tool.edges.iter().position(|e| same_edge(e, &edge)) {
-            Some(at) => {
-                tool.edges.remove(at);
+        // A curved edge, such as a cylinder's rim, is picked whole: every facet edge it runs on through.
+        Pick::Edge(edge) => {
+            let chain = tangent_chain(&features.edges, &edge);
+            match tool.edges.iter().any(|e| same_edge(e, &edge)) {
+                true => tool.edges.retain(|e| !chain.iter().any(|c| same_edge(c, e))),
+                false => {
+                    for link in chain {
+                        if !tool.edges.iter().any(|e| same_edge(e, &link)) {
+                            tool.edges.push(link);
+                        }
+                    }
+                }
             }
-            None => tool.edges.push(edge),
-        },
-        Pick::Corner(corner) => match tool.corners.iter().position(|c| near(c.at, corner.at)) {
-            Some(at) => {
-                tool.corners.remove(at);
+        }
+        // A corner brings the edges meeting at it, so they are rounded and blend into it.
+        Pick::Corner(corner) => {
+            let edges = corner_edges(&features.edges, &corner);
+            match tool.corners.iter().position(|c| near(c.at, corner.at)) {
+                Some(at) => {
+                    tool.corners.remove(at);
+                    tool.edges.retain(|e| !edges.iter().any(|c| same_edge(c, e)));
+                }
+                None => {
+                    tool.corners.push(corner);
+                    for edge in edges {
+                        if !tool.edges.iter().any(|e| same_edge(e, &edge)) {
+                            tool.edges.push(edge);
+                        }
+                    }
+                }
             }
-            None => tool.corners.push(corner),
-        },
+        }
         Pick::Joint(at) => match tool.joints.iter().position(|&j| near(j, at)) {
             Some(index) => {
                 tool.joints.remove(index);
@@ -88,6 +109,45 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
             None => tool.joints.push(at),
         },
     }
+}
+
+/// The most an edge may turn from the next and still run on as one curved edge, in degrees.
+const RUNS_ON_DEG: f64 = 30.0;
+
+/// The cosine below which two edges meet at a bend rather than run straight on.
+const STRAIGHT: f64 = 0.99996;
+
+/// `edge` and every edge it bends on into smoothly, end to end, where no other edge meets: the whole
+/// rim of a cylinder from one of its facet edges, and just `edge` at a box's corner.
+fn tangent_chain(edges: &[FeatureEdge], edge: &FeatureEdge) -> Vec<FeatureEdge> {
+    let mut chain = vec![*edge];
+    let runs_on = RUNS_ON_DEG.to_radians().cos();
+    for (start, from) in [(edge.b, edge.a), (edge.a, edge.b)] {
+        let (mut at, mut heading) = (start, (start - from).normalized());
+        // Bounded by the edge count, so a loop ends when it comes round.
+        for _ in 0..edges.len() {
+            let meeting: Vec<&FeatureEdge> = edges.iter().filter(|e| near(e.a, at) || near(e.b, at)).collect();
+            if meeting.len() != 2 {
+                break;
+            }
+            let Some(next) = meeting.into_iter().find(|e| !chain.iter().any(|c| same_edge(c, e))) else { break };
+            let far = if near(next.a, at) { next.b } else { next.a };
+            let turned = (far - at).normalized();
+            // Only round a bend: a straight run on is a piece kept apart on purpose, as with merging off.
+            let bends = turned.dot(heading) < STRAIGHT;
+            if turned.dot(heading) < runs_on || !bends || next.convex != edge.convex {
+                break;
+            }
+            chain.push(*next);
+            (at, heading) = (far, turned);
+        }
+    }
+    chain
+}
+
+/// The edges that meet at `corner`.
+fn corner_edges(edges: &[FeatureEdge], corner: &Corner) -> Vec<FeatureEdge> {
+    edges.iter().filter(|e| near(e.a, corner.at) || near(e.b, corner.at)).copied().collect()
 }
 
 pub(crate) fn near(a: Vec3, b: Vec3) -> bool {

@@ -5,7 +5,6 @@ use super::*;
 use simple3d_core::keymap::Command;
 
 #[test]
-#[ignore = "known failure: tests/files/export/3mf-colours.md"]
 fn three_mf_colours() {
     let mut app = empty_app("3mf-colours");
     drilled_plate(&mut app);
@@ -28,7 +27,6 @@ fn three_mf_colours() {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/export/export-empty-scene.md"]
 fn export_empty_scene() {
     let mut harness = harness_of(empty_app("export-empty-scene"), WINDOW);
     harness.state_mut().run(Command::Export);
@@ -51,7 +49,6 @@ impl Drop for Marker {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/project/portable-mode.md"]
 fn portable_mode() {
     let exe_dir = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
     let marker = Marker(exe_dir.join("portable"));

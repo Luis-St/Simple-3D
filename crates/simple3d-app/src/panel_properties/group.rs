@@ -38,6 +38,9 @@ pub(crate) fn group(app: &mut App, ui: &mut egui::Ui, id: NodeId, current: Group
                 ui.colored_label(token::ACCENT, "No visible child, so there is nothing to cut.");
             }
         }
+    } else if !children.is_empty() && !children.iter().any(|&child| app.scene.node(child).adds()) {
+        // Hidden or negative children all, as in a difference: say why the group has no solid.
+        ui.colored_label(token::ACCENT, "No visible child to use as the base, so the group makes no solid.");
     }
 
     for (index, child) in children.iter().enumerate() {

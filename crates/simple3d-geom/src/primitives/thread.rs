@@ -49,7 +49,7 @@ impl ThreadProfile {
 
     /// How deep the thread is cut a share `u` of a pitch along, 0 at the crest and 1 at the root.
     fn depth_at(&self, u: f64) -> f64 {
-        let flank = self.flank.max(1e-12);
+        let flank = self.flank.max(1e-9);
         match u {
             u if u < self.crest => 0.0,
             u if u < self.crest + self.flank => (u - self.crest) / flank,
@@ -116,8 +116,19 @@ pub(super) fn helix_mesh(
     for pair in grid.windows(2) {
         for k in 0..columns {
             let l = (k + 1) % columns;
-            mesh.push_triangle(pair[0][k], pair[0][l], pair[1][l]);
-            mesh.push_triangle(pair[0][k], pair[1][l], pair[1][k]);
+            let (a, b, c, d) = (pair[0][k], pair[0][l], pair[1][l], pair[1][k]);
+            // Split along the diagonal that runs with the thread, where the radius changes least,
+            // or a left-handed thread's flanks fold into a sawtooth across it.
+            let across = |p: Vec3, q: Vec3| (p.x.hypot(p.y) - q.x.hypot(q.y)).abs();
+            // A tie, on the crest or the root, goes the way the thread winds.
+            let lean = across(a, c) - across(b, d);
+            if lean < -1e-9 || (lean.abs() <= 1e-9 && !left_hand) {
+                mesh.push_triangle(a, b, c);
+                mesh.push_triangle(a, c, d);
+            } else {
+                mesh.push_triangle(a, b, d);
+                mesh.push_triangle(b, c, d);
+            }
         }
     }
     for (ring, z, up) in [(&grid[0], -length / 2.0, false), (&grid[rows], length / 2.0, true)] {

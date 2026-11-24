@@ -38,6 +38,10 @@ pub(crate) fn making_a_component_leaves_one_node_and_the_same_model() {
     assert!(!app.project.uses_components());
 
     app.run(Command::MakeComponent);
+
+    // Its tab opens; back to the project's own, where the test goes on.
+
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     app.reevaluate_for_test();
 
     let node = app.scene.node(group);
@@ -56,6 +60,8 @@ pub(crate) fn making_a_component_leaves_one_node_and_the_same_model() {
 pub(crate) fn an_edit_in_the_component_shows_up_everywhere_it_is_placed() {
     let (mut app, group) = app_with_group("components-edit");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     app.run(Command::Duplicate);
     let copy = app.primary().unwrap();
     assert_ne!(copy, group);
@@ -91,6 +97,8 @@ pub(crate) fn an_edit_in_the_component_shows_up_everywhere_it_is_placed() {
 pub(crate) fn a_component_cannot_be_placed_inside_itself() {
     let (mut app, group) = app_with_group("components-cycle");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let wheel = app.scene.component_of(group).unwrap();
     app.activate_component(wheel);
     assert!(app.can_integrate(wheel).is_err(), "a component was offered to itself");
@@ -118,6 +126,8 @@ pub(crate) fn a_component_cannot_be_placed_inside_itself() {
 pub(crate) fn deleting_a_component_removes_every_integration_of_it() {
     let (mut app, group) = app_with_group("components-delete");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let wheel = app.scene.component_of(group).unwrap();
     app.new_component();
     let axle = app.project.active;
@@ -143,6 +153,8 @@ pub(crate) fn the_window_draws_with_components() {
     let (mut app, group) = app_with_group("components-draw");
     draw_one_frame(&mut app);
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     app.select_only(group);
     draw_one_frame(&mut app);
     let component = app.scene.component_of(group).unwrap();
@@ -155,13 +167,14 @@ pub(crate) fn the_window_draws_with_components() {
 }
 
 /// A new component with a group selected takes that group, leaves an integration in its place,
-/// and opens its tab while the view stays on the integration.
+/// and opens its tab on screen.
 #[test]
 pub(crate) fn a_new_component_with_a_group_selected_takes_the_group() {
     let (mut app, group) = app_with_group("components-new-from-group");
     app.run(Command::NewComponent);
 
-    assert_eq!(app.project.active, ROOT_COMPONENT, "the view left the integration");
+    assert_ne!(app.project.active, ROOT_COMPONENT, "the component's tab is not on screen");
+    app.activate_component(ROOT_COMPONENT);
     let node = app.scene.node(group);
     assert!(node.is_component(), "the group was not taken into the component");
     assert!(node.children.is_empty());
@@ -174,6 +187,8 @@ pub(crate) fn a_new_component_with_a_group_selected_takes_the_group() {
 pub(crate) fn a_component_placed_on_a_group_row_goes_inside_it() {
     let (mut app, group) = app_with_group("components-place-on-row");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
     let root = app.scene.root();
     let holder = app.scene.add_group(GroupOp::Union, root, 0);
@@ -202,6 +217,8 @@ pub(crate) fn a_group_with_its_given_name_becomes_a_numbered_component() {
         app.scene.add_primitive("box", group, 0).unwrap();
         app.select_only(group);
         app.run(Command::MakeComponent);
+        // Its tab opens; back to the project's own, where the test goes on.
+        app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
         made.push(group);
     }
 

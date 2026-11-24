@@ -124,7 +124,7 @@ impl EdgeTable {
     /// Real creases, where `normals` (one per triangle) turn by more than `angle_deg`, plus every
     /// boundary and junction: every triangle edge would just be noise.
     pub fn feature_edges(&self, normals: &[Vec3], angle_deg: f64) -> (Vec<[u32; 2]>, Vec<[u32; 2]>) {
-        let cos_limit = angle_deg.to_radians().cos();
+        let cos_limit = super::crease_cos(angle_deg);
         self.feature_edges_by(normals, |_, _| cos_limit)
     }
 

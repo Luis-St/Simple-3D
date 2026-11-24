@@ -15,6 +15,12 @@ pub(crate) fn sketch_body(app: &mut App, ui: &mut egui::Ui, id: NodeId, command:
     field_row(ui, "Drawn", "What the sketch is made of.", |ui| {
         ui.add(egui::Label::new(theme::value(summary)).selectable(false));
     });
+    // Where its plane came from, which stays true when that body changes or is deleted.
+    if let Some(from) = &sketch.plane_from {
+        field_row(ui, "Plane", "Where the sketch plane was taken from. It stays where it was put.", |ui| {
+            ui.add(egui::Label::new(theme::value(format!("Drawn on {from}"))).selectable(false));
+        });
+    }
     let made = app.scene.features_of(sketch.link).len();
     let used = match made {
         0 => "No solid yet".to_string(),

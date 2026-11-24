@@ -13,7 +13,10 @@ pub fn show(
     spec: PopupSpec<'_>,
     contents: impl FnOnce(&mut egui::Ui),
 ) -> PopupEvent {
-    let pos = settle(placement, spec.width, bounds);
+    // No wider than the viewport, as a narrow window leaves it, so it never spreads past it.
+    let width = fitted_width(spec.width, bounds);
+    // Clamped with the frame's stroke, which lies outside the width.
+    let pos = settle(placement, width + 2.0, bounds);
     placement.pos = Some(pos);
 
     let mut event = PopupEvent::Nothing;
@@ -36,11 +39,12 @@ pub fn show(
         });
 
     let response = area.show(ctx, |ui| {
+        ui.ctx().data_mut(|d| d.insert_temp(ui.layer_id().id.with(NARROWED), width < spec.width));
         frame.show(ui, |ui| {
-            ui.set_width(spec.width);
+            ui.set_width(width);
             let drag = title_bar(ui, spec.key, spec.title, &mut placement.collapsed, &mut event);
             if drag != egui::Vec2::ZERO {
-                let moved = clamp_into(pos + drag, egui::vec2(spec.width, TITLE_BAR), bounds);
+                let moved = clamp_into(pos + drag, egui::vec2(width, TITLE_BAR), bounds);
                 placement.pos = Some(moved);
             }
             if placement.collapsed {
@@ -50,7 +54,7 @@ pub fn show(
             egui::Frame::NONE
                 .inner_margin(egui::Margin { left: PAD as i8, right: PAD as i8, top: 0, bottom: PAD as i8 })
                 .show(ui, |ui| {
-                    ui.set_width(spec.width - PAD * 2.0);
+                    ui.set_width(width - PAD * 2.0);
                     contents(ui);
                 });
         });
@@ -67,6 +71,9 @@ pub fn show(
     }
     event
 }
+
+/// Where [`show`] says the window is narrower than asked, under the popup's layer.
+const NARROWED: &str = "popup-narrowed";
 
 /// Where [`scrolling_body`] and [`show`] store the body and chrome heights, under the popup's layer.
 const BODY_HEIGHT: &str = "popup-body-height";
@@ -95,9 +102,12 @@ pub fn scrolling_body(ui: &mut egui::Ui, bounds: egui::Rect, body: impl FnOnce(&
     scroll.bar_inner_margin = 2.0;
     scroll.bar_width = PAD - 4.0;
     scroll.bar_outer_margin = 2.0;
-    area.auto_shrink([false, true]).max_height(max_height).show(&mut child, |ui| {
+    // Sideways too when the window was narrowed to fit the viewport, so it never spreads past it.
+    let narrowed = ui.ctx().data(|d| d.get_temp::<bool>(ui.layer_id().id.with(NARROWED))).unwrap_or(false);
+    area.scroll([narrowed, true]).auto_shrink([false, true]).max_height(max_height).show(&mut child, |ui| {
         ui.set_style(restore);
-        // Never wider than given, since the room briefly shrinks while the bar slides in.
+        // Never wider than given, since the room briefly shrinks while the bar slides in; rows wider
+        // still scroll sideways.
         ui.set_max_width(ui.available_width().min(width));
         body(ui);
     });

@@ -11,13 +11,7 @@ impl App {
             return;
         }
         // These take the viewport's clicks too, so only one is out.
-        if self.measure.active {
-            self.toggle_measure();
-        }
-        self.arrange_tool = None;
-        self.mirror_tool = None;
-        self.workplane_tool = None;
-        self.sketch_tool = None;
+        self.put_click_tools_away();
         self.cut_tool = Some(CutTool::new());
         self.status = Status::Info("Cut on a face: click the face to cut along; nothing changes until Cut".into());
     }

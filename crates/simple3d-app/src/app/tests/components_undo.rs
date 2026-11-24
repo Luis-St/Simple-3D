@@ -11,6 +11,8 @@ use simple3d_geom::Vec3;
 pub(crate) fn undoing_the_making_takes_the_component_away_and_redo_brings_it_back() {
     let (mut app, group) = app_with_group("components-undo");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
 
     app.run(Command::Undo);
@@ -32,6 +34,8 @@ pub(crate) fn undoing_the_making_takes_the_component_away_and_redo_brings_it_bac
 pub(crate) fn undoing_the_making_of_an_edited_component_asks_first() {
     let (mut app, group) = app_with_group("components-undo-edited");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
     app.activate_component(component);
     let root = app.scene.root();
@@ -57,6 +61,8 @@ pub(crate) fn undoing_the_making_of_an_edited_component_asks_first() {
 pub(crate) fn an_undo_keeps_the_components_as_they_are_now() {
     let (mut app, group) = app_with_group("components-undo-current");
     app.run(Command::MakeComponent);
+    // Its tab opens; back to the project's own, where the test goes on.
+    app.activate_component(simple3d_core::scene::ROOT_COMPONENT);
     let component = app.scene.component_of(group).unwrap();
     app.select_only(group);
     app.run(Command::Duplicate);

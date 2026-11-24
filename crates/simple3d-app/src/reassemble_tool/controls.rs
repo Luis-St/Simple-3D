@@ -55,7 +55,7 @@ pub(crate) fn controls(app: &mut App, ui: &mut egui::Ui, tool: &mut ReassembleTo
         );
         let mut objects = f64::from(tool.plan.max_objects);
         number(app, ui, (SCOPE, "objects"), FIELD_WIDTH, OBJECTS, &mut objects);
-        tool.plan.max_objects = objects.round().clamp(1.0, 10_000.0) as u32;
+        tool.plan.max_objects = objects.round().clamp(2.0, 10_000.0) as u32;
         ui.end_row();
 
         label(

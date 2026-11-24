@@ -18,6 +18,10 @@ pub struct Sketch {
     pub curves: Vec<Curve>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub constraints: Vec<Constraint>,
+    /// Where the plane came from when it was drawn on a face, as "a face of Box": said in its
+    /// properties, also once that body has changed or gone, since the plane stays where it was put.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plane_from: Option<String>,
     /// The regions an older sketch picked to extrude or revolve, read from files before the solids
     /// moved out of the sketch; never written, and emptied once the file is read.
     #[serde(default, skip_serializing)]

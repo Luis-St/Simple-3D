@@ -144,10 +144,27 @@ impl App {
         cursor: egui::Pos2,
         exclude: &[NodeId],
     ) -> Option<(Vec3, usize, Vec3)> {
-        let (origin, dir) = view.ray(cursor);
-        crate::pick::surface_hit(&self.evaluated.mesh, origin, dir, |source| {
+        let skip = |source: u32| {
             let owner = NodeId::from(source);
             exclude.iter().any(|&id| id == owner || self.scene.is_ancestor_of(id, owner))
-        })
+        };
+        let cast = |at: egui::Pos2| {
+            let (origin, dir) = view.ray(at);
+            crate::pick::surface_hit(&self.evaluated.mesh, origin, dir, skip).map(|hit| (hit, dir))
+        };
+        let ((at, triangle, normal), dir) = cast(cursor)?;
+        // A face met at a glancing angle on an edge, as a box's side is from above at its top corner,
+        // gives way to a face a pixel or two beside the pointer that faces the eye: the edge belongs to
+        // both, and the side face had a shape put there stand on its side.
+        if normal.dot(dir).abs() > 0.5 {
+            return Some((at, triangle, normal));
+        }
+        let nudges = [egui::vec2(1.5, 0.0), egui::vec2(-1.5, 0.0), egui::vec2(0.0, 1.5), egui::vec2(0.0, -1.5)];
+        let better = nudges
+            .into_iter()
+            .filter_map(|nudge| cast(cursor + nudge))
+            .filter(|((_, _, other), _)| other.dot(dir).abs() > normal.dot(dir).abs() + 1e-6)
+            .max_by(|(a, _), (b, _)| a.2.dot(dir).abs().total_cmp(&b.2.dot(dir).abs()));
+        Some(better.map_or((at, triangle, normal), |(hit, _)| hit))
     }
 }

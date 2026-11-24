@@ -24,4 +24,20 @@ impl App {
         self.popups.insert(key, placement);
         event
     }
+
+    /// Put away every tool that takes the viewport's clicks, before another one opens: one tool popup
+    /// is out at a time. Round and bevel's draft is taken back as its Cancel would.
+    pub(crate) fn put_click_tools_away(&mut self) {
+        if self.measure.active {
+            self.toggle_measure();
+        }
+        if self.round_tool.is_some() {
+            self.cancel_round_tool();
+        }
+        self.arrange_tool = None;
+        self.mirror_tool = None;
+        self.cut_tool = None;
+        self.workplane_tool = None;
+        self.sketch_tool = None;
+    }
 }

@@ -10,7 +10,6 @@ use simple3d_core::scene::GroupOp;
 const GREEN: Colour = Colour([0x30, 0xA0, 0x40]);
 
 #[test]
-#[ignore = "known failure: tests/structure/colour/colour-group.md"]
 fn colour_group() {
     let mut app = empty_app("colour-group");
     let root = app.scene.root();
@@ -30,7 +29,6 @@ fn colour_group() {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/colour/colour-survives-convert.md"]
 fn colour_survives_convert() {
     let mut app = empty_app("colour-survives-convert");
     let group = drilled_plate(&mut app);
@@ -57,7 +55,6 @@ fn shading(app: &App) -> (usize, usize) {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/convert-to-mesh/convert-shape.md"]
 fn convert_shape() {
     let mut app = empty_app("convert-shape");
     let root = app.scene.root();
@@ -77,7 +74,6 @@ fn convert_shape() {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/components/group-to-component.md"]
 fn group_to_component() {
     let mut app = empty_app("group-to-component");
     let root = app.scene.root();
@@ -88,7 +84,12 @@ fn group_to_component() {
     app.select_only(group);
     app.run(Command::MakeComponent);
 
-    let component = app.scene.component_of(group).expect("the group did not become a component");
+    // Read from the project's own scene, since the component's tab is on screen once it opens.
+    let root = simple3d_core::scene::ROOT_COMPONENT;
+    let component = app
+        .component_scene(root)
+        .and_then(|scene| scene.component_of(group))
+        .expect("the group did not become a component");
     assert_eq!(app.project.active, component, "the component's tab was not opened");
     assert_eq!(
         app.component_label(component).as_deref(),
@@ -98,7 +99,6 @@ fn group_to_component() {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/components/new-component.md"]
 fn new_component() {
     let mut app = empty_app("new-component");
     app.run(Command::NewComponent);
@@ -112,7 +112,6 @@ fn new_component() {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/groups/group-across-levels.md"]
 fn group_across_levels() {
     let mut app = empty_app("group-across-levels");
     let root = app.scene.root();
@@ -147,7 +146,6 @@ fn group_across_levels() {
 }
 
 #[test]
-#[ignore = "known failure: tests/structure/split-pieces/split-layers-and-turn.md"]
 fn split_layers_and_turn() {
     let mut app = empty_app("split-layers-and-turn");
     let root = app.scene.root();

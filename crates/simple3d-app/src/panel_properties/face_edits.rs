@@ -17,8 +17,9 @@ enum Action {
 fn describe(edit: &ObjectEdit) -> (&'static str, &'static str, &'static str) {
     match edit {
         ObjectEdit::Push(edit) => match edit.placing {
-            Placing::Add => ("Added", "How far the face was pushed out.", "push / pull"),
-            Placing::Cut => ("Cut", "How far the face was pulled in.", "push / pull"),
+            // Named as the gesture made them: a face pulled out adds, one pushed in cuts.
+            Placing::Add => ("Pulled", "How far the face was pulled out, adding to the object.", "push / pull"),
+            Placing::Cut => ("Pushed", "How far the face was pushed in, cutting into the object.", "push / pull"),
         },
         ObjectEdit::Round(edit) => match edit.kind {
             RoundKind::Round => ("Rounded", "The radius the edges and corners were rounded to.", "rounding"),

@@ -77,17 +77,13 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
                         .wrap(),
                 );
             });
+            // Each part on its own, in its axis's colour, as the axis chips are.
             field_row(ui, "\u{0394}", "The span, axis by axis", |ui| {
-                ui.add(
-                    egui::Label::new(theme::numeric(format!(
-                        "{}, {}, {} {suffix}",
-                        format_length(m.delta.x, unit),
-                        format_length(m.delta.y, unit),
-                        format_length(m.delta.z, unit)
-                    )))
-                    .selectable(false)
-                    .wrap(),
-                );
+                for axis in 0..3 {
+                    let text = format!("{} {}", crate::gizmo::axis_name(axis), format_length(m.delta.get(axis), unit));
+                    ui.add(egui::Label::new(theme::numeric(text).color(theme::axis_colour(axis))).selectable(false));
+                }
+                ui.add(egui::Label::new(theme::numeric(suffix)).selectable(false));
             });
             // One row per angle, since two on one line are wider than the popup.
             for (label, hover, angle) in [

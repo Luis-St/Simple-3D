@@ -68,6 +68,12 @@ impl App {
             self.status = Status::Warning("That shape is not in the palette".into());
             return;
         };
+        // A new shape stands on the ground, as one added from the palette does.
+        if type_id.is_some() {
+            if let Some(node) = self.scene.get_mut(id) {
+                node.anchor = simple3d_core::scene::Anchor::Base;
+            }
+        }
         // A pattern that has just gained its first child can now be measured.
         self.size_fresh_patterns();
         self.collapsed.remove(&parent);

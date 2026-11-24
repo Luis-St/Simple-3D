@@ -13,13 +13,7 @@ impl App {
             return;
         }
         // These take the viewport's clicks too, so only one is out.
-        if self.measure.active {
-            self.toggle_measure();
-        }
-        self.arrange_tool = None;
-        self.cut_tool = None;
-        self.workplane_tool = None;
-        self.sketch_tool = None;
+        self.put_click_tools_away();
         let tool = MirrorTool::on(self.mirror_targets());
         self.status = Status::Info(match tool.choosing {
             true => "Mirror: select the objects to mirror, then choose what to mirror them across".into(),

@@ -18,7 +18,6 @@ fn one_box(tag: &str) -> App {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/docks/window-resize.md"]
 fn window_resize() {
     let harness = harness_of(one_box("window-resize"), SMALLEST);
     // The status bar's top: where its grid readout is drawn.
@@ -46,7 +45,6 @@ fn window_resize() {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/popups/popup-and-resize.md"]
 fn popup_and_resize() {
     let mut harness = harness_of(one_box("popup-and-resize"), WINDOW);
     harness.state_mut().run(Command::ToggleSection);
@@ -66,7 +64,6 @@ fn popup_and_resize() {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/popups/in-place-popups.md"]
 fn in_place_popups() {
     let mut app = one_box("in-place-popups");
     app.run(Command::Pattern);
@@ -84,7 +81,6 @@ fn in_place_popups() {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/popups/two-tools.md"]
 fn two_tools() {
     let mut harness = harness_of(one_box("two-tools"), WINDOW);
     harness.state_mut().run(Command::RoundEdges);
@@ -99,7 +95,6 @@ fn two_tools() {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/status-bar/snap-name.md"]
 fn snap_name() {
     let mut app = empty_app("snap-name");
     let root = app.scene.root();
@@ -129,7 +124,6 @@ fn snap_name() {
 }
 
 #[test]
-#[ignore = "known failure: tests/window/tabs/many-tabs.md"]
 fn many_tabs() {
     let mut harness = harness_of(empty_app("many-tabs"), WINDOW);
     for _ in 0..20 {

@@ -143,6 +143,13 @@ pub(crate) fn draw(tool: &SketchTool, painter: &egui::Painter, view: &View) {
             }
         }
     }
+    // Ends curves share, where one was drawn on to another: coincident by the shared point.
+    for &point in &tool.joined {
+        let shared = tool.sketch.curves.iter().filter(|c| c.shape.points().contains(&point)).count() >= 2;
+        if let (true, Some(at)) = (shared, tool.sketch.point(point).and_then(|p| tool.screen(view, p.at))) {
+            painter.circle_stroke(at, 5.0, egui::Stroke::new(1.5_f32, token::TEXT_LO));
+        }
+    }
     for (id, shape) in dimension_draw::all(tool, view) {
         let driven = tool.sketch.constraint(id).is_some_and(|c| c.driven);
         shape.paint(painter, colour(tool, id, true, driven));

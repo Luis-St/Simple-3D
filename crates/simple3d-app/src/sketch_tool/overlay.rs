@@ -17,6 +17,15 @@ pub(crate) const DRAWN_SEGMENTS: u32 = 96;
 pub(crate) fn draw(app: &mut App, ui: &egui::Ui, painter: &egui::Painter, view: &View) {
     let unit = app.unit();
     let hover = ui.input(|i| i.pointer.hover_pos()).filter(|at| painter.clip_rect().contains(*at));
+    // The origin plane under the pointer is named, since the three squares look alike.
+    if app.sketch_tool.as_ref().is_some_and(|tool| tool.frame.is_none()) {
+        if let Some(plane) = hover.and_then(|cursor| super::origin::plane_at(view, cursor)) {
+            let said = format!("{plane:?} plane: click to sketch on it");
+            if app.status_text() != said {
+                app.status = crate::app::Status::Info(said);
+            }
+        }
+    }
     let Some(tool) = app.sketch_tool.as_ref() else { return };
     if tool.frame.is_none() {
         // The origin planes, and the face a click would put the sketch on when it is on none of them.

@@ -149,3 +149,29 @@ fn a_line_ending_on_a_circle_stays_on_it_and_one_square_to_the_last_is_held_squa
     assert!(has(tool, |k| matches!(k, ConstraintKind::Perpendicular { .. })), "no perpendicular inferred");
     assert!(tool.sketch.curve(onto).is_some());
 }
+
+#[test]
+fn a_diagonal_of_a_sized_rectangle_is_a_reference_even_while_it_can_still_slide() {
+    let (mut app, view) = sketching();
+    let tool = app.sketch_tool.as_mut().unwrap();
+    tool.set_draw(Draw::Rectangle);
+    press(tool, &view, [0.0, 0.0]);
+    press(tool, &view, [40.0, 30.0]);
+    tool.set_draw(Draw::Dimension);
+    let click = |tool: &mut SketchTool, at: [f64; 2]| {
+        let at = tool.screen(&view, at).unwrap();
+        super::dimension::dimension_at(tool, &view, at)
+    };
+    click(tool, [20.0, 0.0]);
+    click(tool, [20.0, -8.0]).1.expect("the width was not placed");
+    click(tool, [0.0, 15.0]);
+    click(tool, [-8.0, 15.0]).1.expect("the height was not placed");
+    let dof = tool.analysis.dof;
+    // Only the position is left free; the diagonal is already decided.
+    click(tool, [0.0, 0.0]);
+    click(tool, [40.0, 30.0]);
+    let (said, placed) = click(tool, [10.0, 25.0]);
+    let diagonal = placed.unwrap_or_else(|| panic!("the diagonal was not placed: {said:?}"));
+    assert!(tool.sketch.constraint(diagonal).unwrap().driven, "the diagonal drives: {said:?}");
+    assert_eq!(tool.analysis.dof, dof, "the diagonal took a degree of freedom");
+}

@@ -6,8 +6,8 @@ use simple3d_geom::Vec3;
 
 #[test]
 pub(crate) fn a_colour_follows_each_surface_through_a_difference() {
-    // After a painted cutter drills a painted plate, the hole wall is the plate's exposed inside, so
-    // it is the plate's colour too (issue 114; it used to take the cutter's).
+    // After a painted cutter drills a painted plate, the hole wall keeps the cutter's colour, which
+    // shows which body made which face (an unpainted cutter leaves it the plate's, issue 114).
     let mut scene = Scene::new();
     let root = scene.root();
     let group = scene.add_group(GroupOp::Difference, root, 0);
@@ -20,7 +20,7 @@ pub(crate) fn a_colour_follows_each_surface_through_a_difference() {
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     let counts = painted(&result.mesh);
     assert!(counts.contains_key(&Some([0x10, 0x20, 0x30])), "the plate lost its colour: {counts:?}");
-    assert!(!counts.contains_key(&Some([0xF0, 0xE0, 0xD0])), "the hole wall kept the cutter's colour: {counts:?}");
+    assert!(counts.contains_key(&Some([0xF0, 0xE0, 0xD0])), "the hole wall lost the cutter's colour: {counts:?}");
     assert!(!counts.contains_key(&None), "some surface came out unpainted: {counts:?}");
 }
 
@@ -44,9 +44,13 @@ pub(crate) fn painting_a_group_paints_everything_in_it_and_a_shape_can_still_dif
     assert!(counts.contains_key(&Some([1, 2, 3])), "{counts:?}");
     assert!(counts.contains_key(&Some([9, 9, 9])), "{counts:?}");
 
-    // Repainting the group reclaims the separately painted shape too.
+    // Repainting the group leaves the separately painted shape its own colour, and clearing the
+    // group clears it too.
     scene.paint_subtree(group, Some(crate::scene::Colour([4, 5, 6])));
-    assert_eq!(scene.effective_colour(b).map(|c| c.0), Some([4, 5, 6]));
+    assert_eq!(scene.effective_colour(a).map(|c| c.0), Some([4, 5, 6]));
+    assert_eq!(scene.effective_colour(b).map(|c| c.0), Some([9, 9, 9]));
+    scene.paint_subtree(group, None);
+    assert_eq!(scene.effective_colour(b), None);
 }
 
 #[test]

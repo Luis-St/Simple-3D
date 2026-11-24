@@ -119,6 +119,12 @@ impl MirrorTool {
 
     /// The mirror's plane as a point on it and its unit normal.
     pub fn plane(&self) -> Result<(Vec3, Vec3), String> {
+        // Across an axis, the axis is what flips: Axis X mirrors X, through the origin.
+        if self.by == MirrorBy::Axis {
+            let mut normal = Vec3::ZERO;
+            normal.set(self.axis, 1.0);
+            return Ok((Vec3::ZERO, normal));
+        }
         let (point, along) = self.line()?;
         let mut holds = Vec3::ZERO;
         holds.set(self.holds(), 1.0);

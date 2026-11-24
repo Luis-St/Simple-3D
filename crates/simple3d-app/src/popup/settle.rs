@@ -11,10 +11,20 @@ pub(crate) fn settle(placement: &Placement, width: f32, bounds: egui::Rect) -> e
     clamp_into(pos, egui::vec2(width, tall), bounds)
 }
 
+/// How far a never-moved popup opens in from the viewport's top right corner.
+const MARGIN: f32 = 16.0;
+
+/// The narrowest a popup is made to fit a narrow viewport, below which its rows cannot be read.
+const NARROWEST: f32 = 200.0;
+
 /// Where a never-moved popup opens: its top right a margin in from the viewport's.
 pub(crate) fn default_pos(width: f32, bounds: egui::Rect) -> egui::Pos2 {
-    const MARGIN: f32 = 16.0;
     bounds.right_top() + egui::vec2(-width - MARGIN, MARGIN)
+}
+
+/// A popup's width in `bounds`: as asked, or the viewport's less its margins when that is narrower.
+pub(crate) fn fitted_width(width: f32, bounds: egui::Rect) -> f32 {
+    width.min((bounds.width() - 2.0 * MARGIN).max(NARROWEST))
 }
 
 /// Keep a window's title bar inside `bounds`, so it can be grabbed again; only the bar, or tall

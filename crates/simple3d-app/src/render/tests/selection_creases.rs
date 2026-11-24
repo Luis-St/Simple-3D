@@ -127,7 +127,8 @@ pub(crate) fn a_seam_between_two_touching_bodies_is_not_part_of_the_outline() {
     assert!(last - first > 60, "the two boxes were not outlined as one shape");
 }
 
-/// A buried body is filled with a glow that nothing in front hides (issue 82).
+/// A buried body is filled with a glow that nothing in front hides (issue 82), and a selected one
+/// shows faintly through it.
 #[test]
 pub(crate) fn a_glowing_body_is_seen_through_whatever_is_in_front_of_it() {
     let outer = Renderable::prepare(&primitives::box_mesh(40.0, 40.0, 40.0));
@@ -142,8 +143,14 @@ pub(crate) fn a_glowing_body_is_seen_through_whatever_is_in_front_of_it() {
             .filter(|&i| frame.color[i * 4..i * 4 + 3] != plain.color[i * 4..i * 4 + 3])
             .count()
     };
-    // Outlined alone it is invisible, behind 15 mm of solid.
-    assert_eq!(changed(Style::Selected), 0, "the buried body showed through without being asked to");
+    // Selected, it shows faintly through 15 mm of solid; glowing, plainly.
+    let faint = |style: Style| {
+        let frame =
+            frame_with(vec![Item { renderable: &outer, style: Style::Solid }, Item { renderable: &inner, style }]);
+        (0..frame.width * frame.height * 4).map(|i| frame.color[i].abs_diff(plain.color[i]) as u64).sum::<u64>()
+    };
+    assert!(changed(Style::Selected) > 100, "the selected buried body does not show through");
+    assert!(faint(Style::Selected) < faint(Style::Glow), "the selection shows through as strongly as a glow");
     assert!(changed(Style::Glow) > 100, "the glow of the buried body did not reach the frame");
 }
 

@@ -3,7 +3,7 @@
 
 use super::picks::*;
 use super::*;
-use crate::app::App;
+use crate::app::{App, Status};
 use crate::view::View;
 use simple3d_core::keymap::Command;
 
@@ -55,6 +55,9 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
             .is_some();
     let origin = ui.input(|i| i.pointer.press_origin()).filter(|_| !camera_drag);
     let Some(tool) = app.sketch_tool.as_mut() else { return };
+    if let Some(note) = tool.note.take() {
+        app.status = Status::Info(note);
+    }
     tool.free = mods.command;
     if tool.drag.is_none() && tool.label_drag.is_none() {
         tool.hover = cursor.and_then(|cursor| tool.hover_at(view, cursor, shift));
@@ -67,7 +70,12 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
     match tool.draw {
         Draw::Select => {
             if !tool.area_select(response, view, cursor, (origin, shift)) {
-                select(tool, response, view, cursor, (shift, spacing));
+                if let Some(said) = select(tool, response, view, (cursor, origin), (shift, spacing)) {
+                    app.status = said;
+                }
+                if let Some(id) = tool.type_into.take() {
+                    app.fields.open_typing(super::inspect_constraint::value_field(id));
+                }
             }
         }
         draw if !draw.draws() => {
@@ -124,22 +132,27 @@ fn select(
     tool: &mut SketchTool,
     response: &egui::Response,
     view: &View,
-    cursor: Option<egui::Pos2>,
+    (cursor, origin): (Option<egui::Pos2>, Option<egui::Pos2>),
     (shift, step): (bool, Option<f64>),
-) {
-    let Some(cursor) = cursor else { return };
+) -> Option<Status> {
+    let cursor = cursor?;
     if super::label_drag::drag_label(tool, response, view, cursor) {
-        return;
+        return None;
     }
+    let mut said = None;
     if response.drag_started_by(egui::PointerButton::Primary) {
-        if let Some(pick @ (Pick::Point(_) | Pick::Curve(_))) = tool.hover {
+        // What was under the press, since by the time the drag starts the pointer has left it.
+        let pressed = origin.and_then(|at| tool.pick_at(view, at)).or(tool.hover);
+        if let Some(pick @ (Pick::Point(_) | Pick::Curve(_))) = pressed {
             if !tool.selection.contains(&pick) {
                 if !shift {
                     tool.selection.clear();
                 }
                 tool.selection.push(pick);
             }
-            start_drag(tool, view, cursor);
+            if !start_drag(tool, view, cursor) && copied(tool) {
+                said = Some(Status::Info(COPIED.into()));
+            }
         }
     }
     if let Some(drag) = tool.drag.as_ref() {
@@ -156,7 +169,7 @@ fn select(
                 tool.refresh();
             }
         }
-        return;
+        return said;
     }
     if response.clicked_by(egui::PointerButton::Primary) {
         match tool.hover {
@@ -172,8 +185,23 @@ fn select(
             }
             // A plain click also opens the popup that changes what was clicked.
             Some(pick) => {
+                // A second click on a dimension already picked goes through its label to what lies
+                // under it, which the label would otherwise always win.
+                let beneath = || {
+                    let point = tool.point_at(view, cursor, &[]).map(Pick::Point);
+                    point.or_else(|| tool.curve_at(view, cursor).map(Pick::Curve))
+                };
+                let pick = match pick {
+                    Pick::Constraint(_) if tool.selection == [pick] => beneath().unwrap_or(pick),
+                    _ => pick,
+                };
                 tool.selection = vec![pick];
                 tool.open_inspect(pick, cursor);
+                // A dimension's value can be typed at once, as when it was placed.
+                if let Pick::Constraint(id) = pick {
+                    let typed = tool.sketch.constraint(id).is_some_and(|c| !c.driven && c.kind.value().is_some());
+                    tool.type_into = typed.then_some(id);
+                }
             }
             None if !shift => {
                 tool.selection.clear();
@@ -182,6 +210,7 @@ fn select(
             None => {}
         }
     }
+    said
 }
 
 /// How far a drag moves its points: as far as the pointer, or with a grid step, as far as puts the
@@ -203,28 +232,6 @@ impl Dragging {
 }
 
 /// Start dragging every selected point and the points of every selected curve.
-fn start_drag(tool: &mut SketchTool, view: &View, cursor: egui::Pos2) {
-    let Some(start) = tool.under(view, cursor) else { return };
-    let mut ids: Vec<PointId> = Vec::new();
-    for pick in &tool.selection {
-        match *pick {
-            Pick::Point(id) => ids.push(id),
-            Pick::Curve(id) => ids.extend(tool.sketch.curve(id).map(|c| c.shape.points()).unwrap_or_default()),
-            Pick::Constraint(_) => {}
-        }
-    }
-    ids.sort_unstable();
-    ids.dedup();
-    let points = ids
-        .into_iter()
-        .filter_map(|id| tool.sketch.point(id).filter(|p| !p.fixed).map(|p| (id, p.at)))
-        .collect::<Vec<_>>();
-    if points.is_empty() {
-        return;
-    }
-    tool.drag = Some(Dragging { start, points, before: tool.sketch.clone() });
-}
-
 impl App {
     /// A command while the sketch is open, if the editor takes it: undo and redo step its own
     /// history, delete removes what is selected in it. `true` when taken.

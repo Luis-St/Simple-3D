@@ -211,7 +211,7 @@ impl Scene {
             for p in local.positions.iter_mut() {
                 *p = inverse.point(*p);
             }
-            (Body::Mesh { mesh: Arc::new(MeshData { mesh: local }) }, Vec3::ZERO, Vec3::ZERO)
+            (Body::Mesh { mesh: Arc::new(MeshData { mesh: local, flat: false }) }, Vec3::ZERO, Vec3::ZERO)
         })
     }
 }

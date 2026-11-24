@@ -64,6 +64,9 @@ fn cholesky_solve(mut a: Matrix, b: &[f64]) -> Option<Vec<f64>> {
     Some(y)
 }
 
+/// How small, against its largest entry, a reduced row may be and still count as repeating others.
+const DEPENDENT: f64 = 1e-6;
+
 /// Rows reduced one after another, each against the ones kept before it: what the rows span, and
 /// for every row that added nothing, which earlier rows it is made of.
 pub(crate) struct Elimination {
@@ -90,7 +93,9 @@ impl Elimination {
                     .iter()
                     .enumerate()
                     .fold((0, 0.0_f64), |best, (k, v)| if v.abs() > best.1 { (k, v.abs()) } else { best });
-            if size <= 1e-9 * scale.max(1e-12) || scale == 0.0 {
+            // Well above the central differences' own error, about 1e-9 of a row: at 1e-9 a
+            // diagonal of a sized rectangle sometimes counted as deciding something new.
+            if size <= DEPENDENT * scale.max(1e-12) || scale == 0.0 {
                 let made_of = (0..m).filter(|&k| combo[k].abs() > 1e-9).collect();
                 elimination.redundant.push((index, made_of));
             } else {

@@ -115,8 +115,17 @@ pub(crate) fn finish_drag(app: &mut App) {
         return;
     }
     app.edit("Reparent", None);
+    // Where each stands in the world, kept through the move.
+    let frames: Vec<_> =
+        carried.iter().map(|&id| (id, app.scene.node(id).parent.map(|parent| app.child_frame(parent)))).collect();
     match app.scene.reparent_many(&carried, target.parent, target.index) {
         Ok(()) => {
+            let inside = app.child_frame(target.parent);
+            for (id, from) in frames {
+                if let (Some(from), Some(node)) = (from, app.scene.get_mut(id)) {
+                    node.rebase(from, inside);
+                }
+            }
             // A pattern's first child lets it be sized so shapes stand clear (issue 67).
             app.size_fresh_patterns();
             // The load stays selected, so it can be moved again at once.

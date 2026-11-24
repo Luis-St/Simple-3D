@@ -16,7 +16,6 @@ pub(crate) fn drilled_plate(app: &mut App) -> NodeId {
 }
 
 #[test]
-#[ignore = "known failure: tests/booleans/colour-through-boolean.md"]
 fn colour_through_boolean() {
     let mut app = empty_app("colour-through-boolean");
     drilled_plate(&mut app);
@@ -26,7 +25,6 @@ fn colour_through_boolean() {
 }
 
 #[test]
-#[ignore = "known failure: tests/booleans/negative-parts/all-children-negative.md"]
 fn all_children_negative() {
     let mut app = empty_app("all-children-negative");
     let root = app.scene.root();

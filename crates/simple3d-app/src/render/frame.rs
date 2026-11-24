@@ -136,10 +136,12 @@ pub(crate) fn prepare_with(request: &Request<'_>) -> Vec<Step> {
         let colour = colour.unwrap_or(request.palette.template);
         push_template(&mut steps, &view, &placed, &screen, colour, cut);
     }
-    // Last, over the finished model: glows for buried bodies, and tool preview cells.
-    for item in request.items.iter().filter(|item| item.style == Style::Glow) {
+    // Last, over the finished model: glows for buried bodies, the selection faintly where something
+    // hides it, and tool preview cells.
+    for item in request.items.iter().filter(|item| matches!(item.style, Style::Glow | Style::Selected)) {
         let screen = if cut.is_empty() { project_all(&view, &item.renderable.mesh.positions) } else { Vec::new() };
-        push_glow(&mut steps, &view, item.renderable, &screen, request.palette.glow, cut);
+        let colour = if item.style == Style::Glow { request.palette.glow } else { request.palette.hidden };
+        push_glow(&mut steps, &view, item.renderable, &screen, colour, cut);
     }
     if request.grid.visible && request.grid.plane.is_some() {
         // On the finished model, since it lies on a face (issue 125).

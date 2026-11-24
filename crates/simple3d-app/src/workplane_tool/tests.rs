@@ -115,7 +115,11 @@ fn a_new_shape_lands_at_the_workplane_middle_lying_on_it() {
     assert_eq!(app.scene.node(group).rotation, Vec3::ZERO);
     app.activate_workplane(None);
     let plain = app.insert_new(Some("box"), GroupOp::Union, Placement::Origin).unwrap();
-    assert_eq!((app.scene.node(plain).position, app.scene.node(plain).rotation), (Vec3::ZERO, Vec3::ZERO));
+    assert_eq!(app.scene.node(plain).rotation, Vec3::ZERO);
+    // Into the new group at the workplane middle, not evaluated yet, and still at the world origin.
+    let parent = app.scene.node(plain).parent.unwrap();
+    let world = app.child_frame(parent).point(app.scene.node(plain).position);
+    assert!(near(world, Vec3::ZERO), "landed at {world:?} in the world");
 }
 
 #[test]

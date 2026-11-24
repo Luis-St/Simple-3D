@@ -69,6 +69,8 @@ impl Scene {
 
     /// Wrap the selection in a new group, keeping relative positions and order (spec section 7.2).
     /// Only topmost nodes move; the group stays at the origin so children keep their coordinates.
+    /// Nodes from several levels go into a group in the nearest group holding them all, keeping
+    /// their own placement, which the caller rebases to keep them where they stand.
     pub fn group_selection(&mut self, selection: &[NodeId]) -> Option<NodeId> {
         let mut tops: Vec<NodeId> = selection
             .iter()
@@ -79,19 +81,20 @@ impl Scene {
         if tops.is_empty() {
             return None;
         }
-        // Into the first selected node's parent at its position, in tree order.
-        let parent = self.nodes[&tops[0]].parent?;
         let order = self.depth_first();
         tops.sort_by_key(|id| order.iter().position(|o| o == id).unwrap_or(usize::MAX));
-        tops.retain(|&id| self.nodes[&id].parent == Some(parent));
-        if tops.is_empty() {
-            return None;
+        // Into the nearest group holding them all, where the first of them in tree order is.
+        let mut parent = self.nodes[&tops[0]].parent?;
+        while !tops.iter().all(|&id| self.is_ancestor_of(parent, id)) || !self.nodes[&parent].can_hold_children() {
+            parent = self.nodes[&parent].parent?;
         }
-        let index = self.nodes[&parent].children.iter().position(|c| *c == tops[0])?;
+        let mut first = tops[0];
+        while self.nodes[&first].parent != Some(parent) {
+            first = self.nodes[&first].parent?;
+        }
+        let index = self.nodes[&parent].children.iter().position(|c| *c == first)?;
         let group = self.add_group(GroupOp::Union, parent, index);
-        for (offset, id) in tops.iter().enumerate() {
-            self.reparent(*id, group, offset).ok()?;
-        }
+        self.reparent_many(&tops, group, 0).ok()?;
         Some(group)
     }
 }

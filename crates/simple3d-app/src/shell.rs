@@ -86,6 +86,8 @@ impl Shell {
         app.window_id = self.next_id;
         self.next_id += 1;
         app.settings = self.settings.clone();
+        // One clipboard for every window, so a copy in one pastes in another.
+        app.clipboard = self.windows[0].clipboard.clone();
         self.windows.push(app);
         self.windows.len() - 1
     }

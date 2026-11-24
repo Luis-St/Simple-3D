@@ -178,9 +178,7 @@ impl App {
             return;
         }
         // One tool holds the viewport's clicks at a time.
-        if self.measure.active {
-            self.toggle_measure();
-        }
+        self.put_click_tools_away();
         self.round_tool = Some(RoundTool::new(self.evaluated.mesh.clone()));
         self.status = Status::Info(
             "Round and bevel: click the edges and corners to treat in the viewport, drag one to size it".into(),

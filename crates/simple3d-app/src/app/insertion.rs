@@ -52,6 +52,11 @@ impl App {
             self.status = Status::Warning("Unknown primitive type".into());
             return None;
         };
+        // A new shape stands on the ground or the face it lands on, rather than half sunk into it. Set
+        // before it is measured for landing, since the anchor moves its box.
+        if let (Some(_), Some(node)) = (type_id, self.scene.get_mut(id)) {
+            node.anchor = simple3d_core::scene::Anchor::Base;
+        }
         // Asked only now, with the node in the scene, since its size is part of the answer.
         let at = self.landing_in(placement, parent, self.near_face(placement, &[id]).unwrap_or(0.0));
         // A shape lies on the active workplane (issue 125); a group has nothing to lay down yet.

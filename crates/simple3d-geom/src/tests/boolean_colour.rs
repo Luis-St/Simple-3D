@@ -11,21 +11,19 @@ fn tagged(mut mesh: Mesh, tag: u32) -> Mesh {
 }
 
 #[test]
-fn the_walls_a_difference_opens_take_the_colour_of_what_it_cuts() {
+fn the_walls_a_painted_cutter_opens_take_its_colour() {
     let red = colour_tag([200, 30, 30]);
     let blue = colour_tag([30, 30, 200]);
     let plate = tagged(primitives::box_mesh(40.0, 40.0, 10.0), red);
     let drill = tagged(primitives::cylinder_mesh(10.0, 10.0, 30.0, 24).translated(Vec3::new(0.0, 0.0, -10.0)), blue);
     let drilled = csg_bsp::subtract(&plate, &drill);
     assert!(drilled.triangle_count() > plate.triangle_count(), "nothing was drilled");
-    assert!(
-        (0..drilled.triangle_count()).all(|t| drilled.tag(t) == red),
-        "the bore kept the drill's colour instead of the plate's"
-    );
+    let tags: std::collections::BTreeSet<u32> = (0..drilled.triangle_count()).map(|t| drilled.tag(t)).collect();
+    assert_eq!(tags, [red, blue].into(), "the plate is not red with a blue bore");
 
-    // An unpainted body stays unpainted inside, whatever colour the cutter has.
-    let plain = csg_bsp::subtract(&tagged(primitives::box_mesh(40.0, 40.0, 10.0), 0), &drill);
-    assert!((0..plain.triangle_count()).all(|t| plain.tag(t) == 0), "an unpainted plate's bore was painted");
+    // An unpainted cutter leaves the bore the plate's inside, in the plate's colour.
+    let plain = csg_bsp::subtract(&plate, &tagged(drill, 0));
+    assert!((0..plain.triangle_count()).all(|t| plain.tag(t) == red), "an unpainted drill's bore is not the plate's");
 }
 
 #[test]

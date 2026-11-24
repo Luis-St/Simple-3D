@@ -83,6 +83,13 @@ pub fn read_bytes(bytes: &[u8], named: Option<Format>, progress: Progress<'_>) -
             None => "The file is not one of the model formats Simple 3D reads.".to_string(),
         })
     })?;
+    // Named as OBJ, the one format without a signature, but not text at all: no model of any kind,
+    // rather than an empty one.
+    if format == Format::Obj && !obj::looks_like_text(&bytes[..bytes.len().min(64 * 1024)]) {
+        return Err(ImportError::Unsupported(
+            "The file is named as OBJ but is not a model file at all: it holds binary data, not text.".into(),
+        ));
+    }
     let model = match format {
         Format::ThreeMf => three_mf::read(bytes, progress)?,
         Format::Stl => stl::read(bytes, progress)?,

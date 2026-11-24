@@ -62,7 +62,6 @@ fn drag_x_arrow(tag: &str, steps: usize, quick: bool) -> f64 {
 }
 
 #[test]
-#[ignore = "known failure: tests/manipulation/move/drag-ends-at-release.md"]
 fn drag_ends_at_release() {
     let slow = drag_x_arrow("drag-release-slow", 12, false);
     let quick = drag_x_arrow("drag-release-quick", 3, true);
@@ -74,7 +73,6 @@ fn drag_ends_at_release() {
 }
 
 #[test]
-#[ignore = "known failure: tests/manipulation/multi-selection/mixed-kinds.md"]
 fn mixed_kinds() {
     let mut app = empty_app("mixed-kinds");
     let root = app.scene.root();
@@ -103,7 +101,6 @@ fn mixed_kinds() {
 }
 
 #[test]
-#[ignore = "known failure: tests/manipulation/resize/resize-about-centre.md"]
 fn resize_about_centre() {
     let (mut harness, id) = box_in("resize-about-centre", Mode::Resize);
     let (from, to) = handle_on_screen(&harness, id, Handle::ResizeFace(0, true), Vec3::new(1.0, 0.0, 0.0), 10.0);
@@ -124,7 +121,6 @@ fn resize_about_centre() {
 }
 
 #[test]
-#[ignore = "known failure: tests/manipulation/scale/scale-group.md"]
 fn scale_group() {
     // On the manipulator itself: a headless pointer press never takes hold of a group's corner.
     let mut app = empty_app("scale-group");

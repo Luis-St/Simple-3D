@@ -18,10 +18,13 @@ pub(super) fn rows(app: &mut App, ui: &mut egui::Ui, tool: &mut MirrorTool) -> b
             let toggled = objects_row(app, ui, tool);
             across_row(ui, tool);
             match tool.by {
+                // An axis fixes the plane on its own: the one it is square to.
                 MirrorBy::Axis => axis_row(ui, tool),
-                MirrorBy::Edge | MirrorBy::Line => end_rows(app, ui, tool),
+                MirrorBy::Edge | MirrorBy::Line => {
+                    end_rows(app, ui, tool);
+                    plane_row(ui, tool);
+                }
             }
-            plane_row(ui, tool);
             result_row(ui, tool);
             toggled
         })

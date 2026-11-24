@@ -16,4 +16,5 @@ Small printed details such as 0.1 mm pins must still evaluate and show their exa
 ## Expected result
 
 - The box is drawn as a closed cube after framing.
+- Framing fills the viewport with the box, so the three bounding box labels can be read apart without zooming.
 - The bounding box reads 0.1 x 0.1 x 0.1 mm.

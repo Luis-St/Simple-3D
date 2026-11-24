@@ -107,7 +107,6 @@ fn assert_two_bodies_landed(app: &App, stem: &str) {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/import/obj.md"]
 fn obj() {
     let mut app = empty_app("import-obj");
     let path = written("import-obj", "obj-bodies.stl", obj_with_two_bodies().as_bytes());
@@ -117,7 +116,6 @@ fn obj() {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/import/ply.md"]
 fn ply() {
     let mut app = empty_app("import-ply");
     let path = written("import-ply", "ply-bodies.obj", ply_with_two_bodies().as_bytes());
@@ -127,7 +125,6 @@ fn ply() {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/import/not-a-model.md"]
 fn not_a_model() {
     // A PNG signature and header chunk, then binary pixel data, named as an OBJ.
     let mut png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
@@ -160,7 +157,6 @@ fn big_stl(triangles: u32) -> Vec<u8> {
 }
 
 #[test]
-#[ignore = "known failure: tests/files/import/huge-file.md"]
 fn huge_file() {
     // Only the Stop point: whether the footer's elapsed time keeps counting is a matter of real
     // frames, which a headless harness does not have.

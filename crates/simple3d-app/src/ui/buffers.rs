@@ -14,6 +14,11 @@ pub struct FieldBuffers {
     pub(super) editing: HashSet<egui::Id>,
     /// Fields opened last frame, to be focused once their text field exists.
     pub(super) opening: HashSet<egui::Id>,
+    /// Fields that asked for the keyboard last frame, which may ask once more: the click that opened
+    /// one, as placing a sketch dimension, can take the focus away again as it ends.
+    pub(super) settling: HashSet<egui::Id>,
+    /// The pass each field in `opening` was opened in.
+    pub(super) opened_in: std::collections::HashMap<egui::Id, u64>,
     /// The value fields in drawing order, this pass and the last, for Tab to walk.
     pub(super) drawn: Vec<egui::Id>,
     pub(super) drawn_before: Vec<egui::Id>,
@@ -44,6 +49,7 @@ impl FieldBuffers {
     pub fn open_typing(&mut self, id: egui::Id) {
         self.editing.insert(id);
         self.opening.insert(id);
+        self.opened_in.insert(id, self.pass);
     }
 
     /// A value field that is its own slider.
@@ -63,7 +69,12 @@ impl FieldBuffers {
         self.drawn_in_order(ui, id);
         let typing = self.editing.contains(&id) || ui.memory(|memory| memory.has_focus(id));
         if typing {
-            let opening = self.opening.remove(&id);
+            let mut opening = self.opening.remove(&id);
+            if !opening && self.settling.remove(&id) && !ui.memory(|memory| memory.has_focus(id)) {
+                opening = true;
+            } else if opening {
+                self.settling.insert(id);
+            }
             if opening {
                 // Focused with the whole value selected before it is drawn, so a key typed this frame
                 // (straight after a Tab) replaces the value.

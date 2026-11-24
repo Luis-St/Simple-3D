@@ -85,7 +85,7 @@ impl Scene {
         for p in local.positions.iter_mut() {
             *p = inverse.point(*p);
         }
-        let body = || Body::Mesh { mesh: Arc::new(MeshData { mesh: local.clone() }) };
+        let body = || Body::Mesh { mesh: Arc::new(MeshData { mesh: local.clone(), flat: false }) };
         let at = |scene: &Scene, id: NodeId| scene.nodes[&root].children.iter().position(|&c| c == id).unwrap_or(0);
         if placing == Placing::Add {
             let first = touched[0];

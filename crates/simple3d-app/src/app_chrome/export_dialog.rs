@@ -45,7 +45,8 @@ impl App {
     }
 
     pub(super) fn export_actions(&mut self, ui: &mut egui::Ui) {
-        if ui::dialog_button(ui, "Export...", true).clicked() {
+        let something = self.export_summary().is_none_or(|summary| summary.triangles > 0);
+        if ui::dialog_button(ui, "Export...", something).clicked() {
             self.start_export();
         }
         if ui::dialog_button(ui, "Cancel", true).clicked() {

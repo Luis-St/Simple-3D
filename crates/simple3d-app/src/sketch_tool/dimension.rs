@@ -12,6 +12,10 @@ use crate::view::View;
 use simple3d_sketch::solver::Refusal;
 use simple3d_sketch::{ConstraintKind, Shape};
 
+/// How far from straight out of a slanted span its label may be set off and still measure the span
+/// along itself, as the cosine of the angle to square: about 20 degrees.
+const ALIGNED: f64 = 0.34;
+
 /// What the picks so far measure, once they are enough.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Measure {
@@ -56,7 +60,12 @@ impl SketchTool {
                 let (p, q) = (sketch.at(a), sketch.at(b));
                 let between = |axis: usize| at[axis] > p[axis].min(q[axis]) && at[axis] < p[axis].max(q[axis]);
                 let square = (p[0] - q[0]).abs() < 1e-9 || (p[1] - q[1]).abs() < 1e-9;
+                // A label set off straight out from a slanted span measures the span itself.
+                let (d, m) = ([q[0] - p[0], q[1] - p[1]], [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0]);
+                let out = [at[0] - m[0], at[1] - m[1]];
+                let across = (d[0] * out[0] + d[1] * out[1]).abs() <= ALIGNED * gap(p, q) * gap(m, at);
                 match (between(0), between(1)) {
+                    _ if across && !square => K::Distance { a, b, value: 0.0 },
                     (true, false) if !square => K::HorizontalDistance { a, b, value: 0.0 },
                     (false, true) if !square => K::VerticalDistance { a, b, value: 0.0 },
                     _ => K::Distance { a, b, value: 0.0 },

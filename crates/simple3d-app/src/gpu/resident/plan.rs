@@ -23,6 +23,7 @@ pub(in crate::gpu) fn plan(request: &Request<'_>) -> Plan {
                         bias: 0.0,
                         tag_base: None,
                         quiet: false,
+                        wire: true,
                     }),
                     DisplayMode::Shaded => plan.solids.push(solid),
                     DisplayMode::ShadedWithEdges => {
@@ -34,6 +35,7 @@ pub(in crate::gpu) fn plan(request: &Request<'_>) -> Plan {
                             bias: EDGE_BIAS,
                             tag_base: Some(tag_base),
                             quiet: true,
+                            wire: false,
                         });
                     }
                 }
@@ -77,9 +79,9 @@ pub(in crate::gpu) fn plan(request: &Request<'_>) -> Plan {
             }
             Style::Ghost => plan.ghosts.push(FaceDraw { id, placing, mode: GHOST, base: palette.ghost, tag_base: 0 }),
             Style::Glow | Style::Selected => {
-                if item.style == Style::Glow {
-                    plan.glows.push(FaceDraw { id, placing, mode: GLOW, base: palette.glow, tag_base: 0 });
-                }
+                // A glowing body glows; a selected one shows faintly through what hides it.
+                let base = if item.style == Style::Glow { palette.glow } else { palette.hidden };
+                plan.glows.push(FaceDraw { id, placing, mode: GLOW, base, tag_base: 0 });
                 // Without adjacency only creases can outline a body (`push_selection`'s fallback).
                 if item.renderable.outline.is_empty() {
                     plan.lines.push(LineDraw {
@@ -89,6 +91,7 @@ pub(in crate::gpu) fn plan(request: &Request<'_>) -> Plan {
                         bias: SELECTION_BIAS,
                         tag_base: Some(tag_base),
                         quiet: false,
+                        wire: false,
                     });
                 } else {
                     plan.outlines.push(OutlineDraw {

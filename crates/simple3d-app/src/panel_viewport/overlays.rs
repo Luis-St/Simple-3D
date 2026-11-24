@@ -12,13 +12,18 @@ pub(crate) fn overlays(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, view:
     let painter = ui.painter_at(rect);
 
     if app.settings.show_bounding_box {
-        if let Some((lo, hi)) = app.selection_bounds() {
+        let selected = app.selection_bounds();
+        if let Some((lo, hi)) = selected {
             draw_box(&painter, view, lo, hi, token::ACCENT, 1.5);
             // Dimensions are measurements, so they use the measure colour.
             label_box(&painter, ui, view, lo, hi, app.unit(), token::MEASURE);
         }
         if let Some((lo, hi)) = app.evaluated.bounds {
             draw_box(&painter, view, lo, hi, token::TEXT_LO.gamma_multiply(0.5), 1.0);
+            // With nothing selected the model's own box is the one measured.
+            if selected.is_none() {
+                label_box(&painter, ui, view, lo, hi, app.unit(), token::MEASURE);
+            }
         }
     }
 

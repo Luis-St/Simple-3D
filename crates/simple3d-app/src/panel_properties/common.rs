@@ -9,7 +9,7 @@ pub(crate) fn common(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId]) {
     let Some(&id) = targets.last() else { return };
     let node = app.scene.node(id);
     let is_root = id == app.scene.root();
-    let mut name = node.name.clone();
+    let name = node.name.clone();
     let visibility = node.visibility();
     let mixed_visibility = targets.iter().any(|t| app.scene.node(*t).visibility() != visibility);
     let mut anchor = node.anchor;
@@ -19,10 +19,17 @@ pub(crate) fn common(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId]) {
         if many {
             // Several selected: say so rather than rename them all to one name.
             ui.add(egui::Label::new(theme::value(format!("{} objects selected", targets.len()))).selectable(false));
-        } else if ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY)).changed() {
-            app.edit("Rename", Some(&format!("name:{id}")));
-            if let Some(node) = app.scene.get_mut(id) {
-                node.name = name;
+        } else {
+            // Typed into a buffer and taken on Enter or leaving the field, so an empty or duplicate name
+            // can be refused or numbered rather than stored as typed.
+            let buffer = ui.id().with(("name-buffer", id));
+            let mut text = ui.data(|data| data.get_temp::<String>(buffer)).unwrap_or_else(|| name.clone());
+            let response = ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+            if response.lost_focus() {
+                ui.data_mut(|data| data.remove::<String>(buffer));
+                app.rename_node(id, &text);
+            } else if response.has_focus() {
+                ui.data_mut(|data| data.insert_temp(buffer, text));
             }
         }
     });

@@ -27,6 +27,8 @@ pub(crate) struct Adding {
     placement: Placement,
     /// The undo stack before it was added, so Add and Cancel know which steps are the popup's.
     mark: u64,
+    /// The history revision before it was added: until Add, the document is as changed as it was then.
+    pub(crate) revision: u64,
 }
 
 impl App {
@@ -43,6 +45,20 @@ impl App {
     /// Whether the add-with-settings key is held now.
     pub(crate) fn settings_held(&self, ctx: &egui::Context) -> bool {
         ctx.input(|i| self.holding(Command::AddWithSettings, |key| i.key_down(key), i.modifiers))
+    }
+
+    /// Whether the add-with-settings key is part of `type_id`'s own shortcut, as Shift is of Shift+Y
+    /// when Shift is that key: holding it then only presses the shortcut.
+    pub(crate) fn hold_is_part_of_primitive(&self, type_id: &str) -> bool {
+        let (Some(hold), Some(chord)) =
+            (self.keymap.binding(Command::AddWithSettings), self.keymap.primitives.get(type_id))
+        else {
+            return false;
+        };
+        (!hold.ctrl || chord.ctrl)
+            && (!hold.shift || chord.shift)
+            && (!hold.alt || chord.alt)
+            && hold.keys.iter().all(|key| chord.keys.contains(key))
     }
 
     /// The primitive bound to a press made with the add-with-settings key held, its modifiers taken off
@@ -71,10 +87,11 @@ impl App {
             self.finish_placing();
         }
         let mark = self.history.mark();
+        let revision = self.history.revision();
         // "On a surface" puts it at the cursor until Add lets it follow the pointer.
         let placement = self.settings.placement;
         let Some(id) = self.insert_new(Some(type_id), GroupOp::Union, placement) else { return };
-        self.add_popup = Some(Adding { id, type_id, label: spec.label, placement, mark });
+        self.add_popup = Some(Adding { id, type_id, label: spec.label, placement, mark, revision });
         self.status = Status::Info(format!("Set the {} up, then Add it", spec.label.to_lowercase()));
     }
 
@@ -140,6 +157,11 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
         app.add_popup = None;
     }
     let Some(adding) = app.add_popup.clone() else { return };
+    // Deselecting the template, as a click on an empty spot of the outliner does, gives it up.
+    if app.selection.is_empty() {
+        app.cancel_add_popup();
+        return;
+    }
     let title = format!("Add a {}", adding.label.to_lowercase());
     let spec = PopupSpec { key: KEY, title: &title, width: WIDTH };
     let event = app.tool_popup(ctx, spec, |app, ui| body(app, ui, &adding), actions);

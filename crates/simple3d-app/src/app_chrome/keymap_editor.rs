@@ -29,9 +29,22 @@ impl App {
                 );
                 if preset != self.keymap.preset {
                     // A preset is a starting point the user can then modify.
-                    self.keymap.switch_preset(preset);
+                    let (kept, dropped) = self.keymap.switch_preset(preset);
                     self.persist_keymap();
-                    self.status = Status::Info(format!("Keymap preset: {}", preset.label()));
+                    let mut said = format!("Keymap preset: {}", preset.label());
+                    if kept > 0 {
+                        said.push_str(&format!("; kept {kept} custom binding{}", crate::ui::plural(kept)));
+                    }
+                    if dropped > 0 {
+                        said.push_str(&format!(
+                            "; dropped {dropped} custom binding{} whose keys the preset uses",
+                            crate::ui::plural(dropped)
+                        ));
+                    }
+                    self.status = match dropped {
+                        0 => Status::Info(said),
+                        _ => Status::Warning(said),
+                    };
                 }
                 if ui.button("Reset everything to the preset").clicked() {
                     self.keymap.reset_all();

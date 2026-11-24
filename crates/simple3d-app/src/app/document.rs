@@ -49,7 +49,9 @@ impl App {
 
     /// Whether the project has unsaved changes, in any component (issue 113).
     pub fn unsaved(&self) -> bool {
-        self.history.revision() != self.saved_revision || self.project.unsaved()
+        // A shape still being set up in the add popup is not in the document yet.
+        let revision = self.add_popup.as_ref().map_or(self.history.revision(), |adding| adding.revision);
+        revision != self.saved_revision || self.project.unsaved()
     }
 
     pub fn status_text(&self) -> String {

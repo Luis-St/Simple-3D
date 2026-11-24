@@ -28,6 +28,8 @@ pub struct Palette {
     pub edge: Rgba,
     /// The fill for a body glowing through another: the selection colour, translucent.
     pub glow: Rgba,
+    /// A selected body seen faintly through what hides it.
+    pub hidden: Rgba,
     /// A section's cut face (issue 71), darker than a solid so the wall's end reads.
     pub cut: Rgba,
 }
@@ -54,6 +56,7 @@ impl Palette {
             wire: [0xC2, 0xCA, 0xD6, 255],
             edge: [0x11, 0x13, 0x17, 255],
             glow: fade(token::ACCENT, 110),
+            hidden: fade(token::ACCENT, 34),
             cut: [0x5E, 0x66, 0x73, 255],
         }
     }
@@ -76,6 +79,7 @@ impl Palette {
             wire: [64, 70, 80, 255],
             edge: [70, 76, 86, 255],
             glow: [226, 122, 12, 120],
+            hidden: [226, 122, 12, 36],
             cut: [104, 112, 124, 255],
         }
     }

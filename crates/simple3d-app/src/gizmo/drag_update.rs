@@ -83,21 +83,15 @@ impl Drag {
                 let raw = point - self.grab_point;
                 let mut ratio: Option<f64> = None;
                 if mods.symmetric {
-                    // Preserve proportions: apply the most-moved axis's fractional change to the others.
-                    let mut best = 0.0;
-                    for axis in 0..3 {
-                        if !self.sizeable(axis) {
-                            continue;
-                        }
-                        let extent = self.start_extent(axis);
-                        if extent <= 0.0 {
-                            continue;
-                        }
-                        let outward = raw.dot(gizmo.axes[axis]) * if sides[axis] { 1.0 } else { -1.0 };
-                        if outward.abs() > best {
-                            best = outward.abs();
-                            ratio = Some((extent + outward) / extent);
-                        }
+                    // Preserve proportions: one factor for every axis, from how far the pointer moved out
+                    // along the line from the centre through the corner, as seen on screen. Following the
+                    // most-moved axis instead gave a tiny factor whenever that axis was a long one.
+                    let centre = gizmo.own.point((self.start_local_lo + self.start_local_hi) * 0.5);
+                    let forward = view.forward();
+                    let reach = anchor - centre;
+                    let reach = reach - forward * forward.dot(reach);
+                    if reach.length() > 1e-9 {
+                        ratio = Some((1.0 + raw.dot(reach) / reach.dot(reach)).max(1e-3));
                     }
                 }
                 self.symmetric = false;

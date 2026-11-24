@@ -67,8 +67,16 @@ pub(crate) fn hint(app: &App) -> &'static str {
 impl App {
     /// Scale the brush's radius and strength by these factors, from a key or the wheel.
     pub(crate) fn resize_brush(&mut self, radius: f64, strength: f64) {
+        // No larger than the selected meshes are across: a bigger circle covers nothing more.
+        let across = self
+            .selection
+            .iter()
+            .filter_map(|id| self.evaluated.node_world_bounds.get(id))
+            .map(|(lo, hi)| (*hi - *lo).length())
+            .fold(0.0, f64::max);
         let brush = &mut self.settings.last_brush;
         let (lo, hi) = simple3d_geom::brush::Brush::RADIUS;
+        let hi = if across > lo { hi.min(across) } else { hi };
         brush.radius = (brush.radius * radius).clamp(lo, hi);
         let (lo, hi) = simple3d_geom::brush::Brush::STRENGTH;
         brush.strength = (brush.strength * strength).clamp(lo, hi);

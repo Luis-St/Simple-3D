@@ -39,15 +39,16 @@ fn the_cap_keeps_the_biggest_bodies_and_holds_the_rest() {
         before.append(&gen::box_mesh(2.0, 2.0, 2.0).translated(Vec3::new(100.0 + 10.0 * f64::from(i), 0.0, 0.0)));
     }
     let found = reassemble(&before, &Reassemble { max_objects: 3, ..plan() });
-    assert_eq!(found.parts.len(), 3, "the cap was not held to");
-    assert_eq!(found.rest_bodies, 4);
+    // The remainder is the third object.
+    assert_eq!(found.parts.len(), 2, "the cap was not held to");
+    assert_eq!(found.rest_bodies, 5);
     assert!(found.rest.is_some());
     // The largest body gets the node, which is why bodies are ordered before the cap.
     match found.parts[0].shape {
         Shape::Box { width, .. } => assert!((width - 40.0).abs() < 1e-6),
         other => panic!("the biggest body came back as {other:?}"),
     }
-    assert_eq!(found.objects(), 4);
+    assert_eq!(found.objects(), 3);
 }
 
 #[test]

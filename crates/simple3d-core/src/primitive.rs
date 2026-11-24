@@ -3,7 +3,7 @@
 
 mod param;
 mod registry;
-pub use param::{ParamKind, ParamSpec, ParamValue};
+pub use param::{ParamKind, ParamSpec, ParamValue, SMALLEST_SIZE};
 mod params;
 pub use params::{Params, ParamsExt};
 mod spec;

@@ -80,10 +80,10 @@ pub(crate) fn a_snapped_drag_can_put_two_boxes_face_to_face() {
     );
 }
 
-/// Ctrl is both the default snap key (issue 77) and the symmetric-resize modifier; where they
-/// collide the snap wins and the far face stays put.
+/// Ctrl is both the default snap key (issue 77) and the symmetric-resize modifier; on a face pull
+/// it holds the centre, as the resize popup says, and does not snap as well.
 #[test]
-pub(crate) fn a_face_pulled_with_the_snap_key_held_does_not_resize_about_the_centre() {
+pub(crate) fn a_face_pulled_with_ctrl_held_resizes_about_the_centre() {
     let mut harness = harness_configured("snap-resize-ctrl", |app| {
         app.settings.geometry_snap = simple3d_core::config::SnapMode::WhileHeld;
         let root = app.scene.root();
@@ -117,7 +117,7 @@ pub(crate) fn a_face_pulled_with_the_snap_key_held_does_not_resize_about_the_cen
     let evaluated = Evaluator::new().evaluate(&harness.state().scene, &simple3d_core::eval::Cancel::new());
     let (lo, hi) = evaluated.node_world_bounds[&block];
     assert!(hi.x > 12.0, "the drag did not pull the +X face out: {lo:?}..{hi:?}");
-    assert!((lo.x + 10.0).abs() < 1e-6, "the -X face moved to {} as well: Ctrl resized about the centre", lo.x);
+    assert!((lo.x + hi.x).abs() < 1e-6, "the -X face stayed at {}: Ctrl did not resize about the centre", lo.x);
 }
 
 /// Two boxes, the carried one selected at the origin and the target 75 mm along X, so the target is

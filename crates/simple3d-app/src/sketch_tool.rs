@@ -28,6 +28,9 @@ mod gesture;
 mod history;
 mod hit;
 mod infer;
+mod joints;
+mod drag_start;
+pub(crate) use drag_start::*;
 mod infer_draw;
 mod inspect;
 mod inspect_constraint;
@@ -156,6 +159,14 @@ pub struct SketchTool {
     pub(crate) list_hover: Option<ConstraintId>,
     /// The dimension label being dragged, with the sketch as the drag began.
     pub(crate) label_drag: Option<(ConstraintId, Sketch)>,
+    /// A dimension just clicked, whose value field takes the keyboard next, so a number can be typed
+    /// straight away.
+    pub(crate) type_into: Option<ConstraintId>,
+    /// Ends a new curve was started or finished on, so they are shared: drawn with the coincidence
+    /// mark, since sharing the point is how the sketch holds them together.
+    pub(crate) joined: Vec<PointId>,
+    /// A word for the status bar about the last click, taken by the app.
+    pub(crate) note: Option<String>,
 }
 
 impl SketchTool {
@@ -195,6 +206,9 @@ impl SketchTool {
             inferred: Vec::new(),
             list_hover: None,
             label_drag: None,
+            type_into: None,
+            joined: Vec::new(),
+            note: None,
         }
     }
 

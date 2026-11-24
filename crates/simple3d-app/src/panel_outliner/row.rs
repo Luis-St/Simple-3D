@@ -114,14 +114,9 @@ pub(crate) fn row(
                 child.add(egui::TextEdit::singleline(buffer).desired_width(f32::INFINITY).font(egui::TextStyle::Body));
             response.request_focus();
             if response.lost_focus() || child.input(|i| i.key_pressed(egui::Key::Enter)) {
-                let new_name = buffer.trim().to_string();
+                let new_name = buffer.clone();
                 app.rename = None;
-                if !new_name.is_empty() && new_name != name {
-                    app.edit("Rename", None);
-                    if let Some(node) = app.scene.get_mut(id) {
-                        node.name = new_name;
-                    }
-                }
+                app.rename_node(id, &new_name);
             }
             return;
         }

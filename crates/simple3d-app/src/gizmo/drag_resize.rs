@@ -95,7 +95,9 @@ impl Drag {
                 return None;
             }
             let factor = target_extent / start_extent;
-            let mut scale = self.start_scale;
+            // From the current factors, since a corner sizes the three axes one after another and each
+            // must keep what the others just set.
+            let mut scale = Node::sane_scale(scene.get(self.node)?.scale);
             let grown = Node::sane_factor(self.start_scale.get(axis) * factor);
             scale.set(axis, grown);
             scene.get_mut(self.node)?.scale = scale;
@@ -126,8 +128,13 @@ impl Drag {
         };
         let k = if start_extent > MIN_EXTENT { target_extent / start_extent } else { 1.0 };
         let world_shift = self.gizmo.own.axis_vector(axis) * (held * (1.0 - k));
+        // Only this axis's share of the shift is replaced, so a corner keeps the other axes' shares.
+        let parent = self.gizmo.parent;
         let node = scene.get_mut(self.node)?;
-        node.position = self.start_position + self.gizmo.parent.inverse().vector(world_shift);
+        let shifted = parent.vector(node.position - self.start_position);
+        let along = self.gizmo.own.axis_vector(axis).normalized();
+        let others = shifted - along * along.dot(shifted);
+        node.position = self.start_position + parent.inverse().vector(others + world_shift);
         Some(target_extent)
     }
 

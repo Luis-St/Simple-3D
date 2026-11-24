@@ -45,6 +45,10 @@ impl App {
         }
         // The origin is no feature of the body, so it cannot touch anything.
         let moved: Vec<Vec3> = sources[1..].iter().map(|&p| p + correction).collect();
+        // The status bar names what was caught, which the mark alone does not.
+        if let Some(caught) = self.scene.get(node) {
+            self.status = Status::Info(format!("Snapped to the {} of {}", target.kind.label(), caught.name));
+        }
         Some(self.snap_mark(node, &target, &moved))
     }
 
@@ -64,17 +68,25 @@ impl App {
         let snaps = self.snaps_of(node, &mesh);
         // Coincidence to a micrometre, looked up in the neighbouring cells too so rounding at a cell
         // border cannot split two equal points.
-        let placed: std::collections::HashSet<(i64, i64, i64)> = moved.iter().map(|&p| crate::snap::point_key(p)).collect();
+        let placed: std::collections::HashSet<(i64, i64, i64)> =
+            moved.iter().map(|&p| crate::snap::point_key(p)).collect();
         let touches = |p: Vec3| {
             let (x, y, z) = crate::snap::point_key(p);
             (-1..=1).any(|dx| (-1..=1).any(|dy| (-1..=1).any(|dz| placed.contains(&(x + dx, y + dy, z + dz)))))
         };
+        let faces = snaps.faces.as_slice();
+        // A face is met only where its corners are too: a smaller face whose centre happens to sit on
+        // the carried body's would otherwise be outlined as if the two faces lay together.
+        let face_met = |face: Option<u32>| {
+            face.and_then(|f| faces.get(f as usize))
+                .is_some_and(|outline| outline.iter().all(|&(a, b)| touches(a) && touches(b)))
+        };
         let met = snaps.features.iter().filter(|feature| match (feature.kind, feature.span) {
-            (FeatureKind::Vertex | FeatureKind::FaceCentre, _) => touches(feature.point),
+            (FeatureKind::Vertex, _) => touches(feature.point),
+            (FeatureKind::FaceCentre, _) => touches(feature.point) && face_met(feature.face),
             (FeatureKind::EdgeMidpoint, Some((a, b))) => touches(a) && touches(b),
             _ => false,
         });
-        let faces = snaps.faces.as_slice();
         crate::snap::SnapMark::of(target.point, std::iter::once(target).chain(met).map(|feature| (feature, faces)))
     }
 
@@ -160,5 +172,40 @@ impl App {
             }
         }
         best.map(|(correction, _, _)| (correction, target, node))
+    }
+
+    /// Put the dragged node's origin on the nearest grid line along each world axis the handle moves
+    /// it on, with the snap key held and nothing else in reach. Only on the ground's grid; a workplane's
+    /// grid is turned, and an axis the handle runs across at an angle is left alone.
+    pub(super) fn apply_grid_snap(
+        &mut self,
+        id: NodeId,
+        gizmo: &Gizmo,
+        handle: Handle,
+    ) -> Option<crate::snap::SnapMark> {
+        if self.workplane().is_some() || !self.scene.settings.grid_visible {
+            return None;
+        }
+        let spacing = self.scene.settings.grid_spacing;
+        if spacing <= 0.0 {
+            return None;
+        }
+        let frame = *self.evaluated.node_frames.get(&id)?;
+        let mut world = frame.point(self.scene.node(id).position);
+        let mut snapped = false;
+        for axis in handle.axes() {
+            let dir = gizmo.axes[axis];
+            let Some(along) = (0..3).find(|&k| dir.get(k).abs() > 1.0 - 1e-9) else { continue };
+            world.set(along, (world.get(along) / spacing).round() * spacing);
+            snapped = true;
+        }
+        if !snapped {
+            return None;
+        }
+        let position = frame.inverse().point(world);
+        if let Some(node) = self.scene.get_mut(id) {
+            node.position = position;
+        }
+        Some(crate::snap::SnapMark::at(world))
     }
 }

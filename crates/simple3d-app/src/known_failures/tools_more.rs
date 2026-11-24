@@ -38,7 +38,6 @@ fn click(harness: &mut Harness<'_, App>, at: egui::Pos2) {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/round-bevel/round-corner.md"]
 fn round_corner() {
     let (mut harness, _) = rounding("round-corner", "box");
     let before = harness.state().evaluated.mesh.signed_volume();
@@ -65,7 +64,6 @@ fn round_corner() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/round-bevel/round-curved-edge.md"]
 fn round_curved_edge() {
     let (mut harness, _) = rounding("round-curved-edge", "cylinder");
     let (lo, hi) = harness.state().evaluated.bounds.unwrap();
@@ -89,7 +87,6 @@ fn round_curved_edge() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/section-view/plane-outside-model.md"]
 fn plane_outside_model() {
     let mut app = empty_app("plane-outside-model");
     let root = app.scene.root();
@@ -124,7 +121,6 @@ fn active_workplane(app: &mut App) -> u64 {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/workplanes/back-to-ground.md"]
 fn back_to_ground() {
     let mut app = empty_app("back-to-ground");
     let id = active_workplane(&mut app);
@@ -135,7 +131,6 @@ fn back_to_ground() {
 }
 
 #[test]
-#[ignore = "known failure: tests/tools/workplanes/workplane-on-curved-face.md"]
 fn workplane_on_curved_face() {
     let mut app = empty_app("workplane-on-curved-face");
     let root = app.scene.root();

@@ -35,7 +35,11 @@ fn the_status_bar_reads_the_committed_model_when_the_mesh_is_cut() {
     app.select_only(id);
     open_with(&mut app, Simplify { detail: 30, keep_sharp: false, ..Simplify::default() });
     app.selection.clear();
-    assert_ne!(app.evaluated.mesh.triangle_count(), count, "no preview stands in the evaluation, so this proves nothing");
+    assert_ne!(
+        app.evaluated.mesh.triangle_count(),
+        count,
+        "no preview stands in the evaluation, so this proves nothing"
+    );
     wait_for_committed(&mut app);
 
     assert_eq!(app.committed_triangle_count(), count, "the status bar counts the preview");

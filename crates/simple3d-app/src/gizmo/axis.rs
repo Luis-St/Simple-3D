@@ -69,4 +69,4 @@ pub fn axis_screen_sign(gizmo: &Gizmo, view: &View, axis: usize, vertical: bool)
 }
 
 /// Smallest extent a resize leaves, so a shape cannot reach zero or invert.
-pub(crate) const MIN_EXTENT: f64 = 1e-3;
+pub(crate) const MIN_EXTENT: f64 = simple3d_core::primitive::SMALLEST_SIZE;

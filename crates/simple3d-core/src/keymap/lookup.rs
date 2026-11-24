@@ -73,15 +73,33 @@ impl Keymap {
     }
 
     /// Start over from `preset`, keeping the primitive shortcuts it leaves free (issue 124), since
-    /// presets bind no primitives.
-    pub fn switch_preset(&mut self, preset: Preset) {
+    /// presets bind no primitives, and the custom command bindings it leaves free: those that differ
+    /// from the old preset's. Returns how many custom bindings were kept and how many were dropped,
+    /// since the new preset gives their keys to other commands.
+    pub fn switch_preset(&mut self, preset: Preset) -> (usize, usize) {
+        let old = Keymap::from_preset(self.preset);
+        let custom: Vec<(Command, Chord)> = self
+            .bindings
+            .iter()
+            .filter(|(command, chord)| old.bindings.get(command) != Some(chord))
+            .map(|(command, chord)| (*command, chord.clone()))
+            .collect();
         let primitives = std::mem::take(&mut self.primitives);
         *self = Keymap::from_preset(preset);
+        let (mut kept, mut dropped) = (0, 0);
+        for (command, chord) in custom {
+            if self.set(command, chord, false).is_ok() {
+                kept += 1;
+            } else {
+                dropped += 1;
+            }
+        }
         for (type_id, chord) in primitives {
             if self.holder(&chord, Some(&Action::Primitive(type_id.clone()))).is_none() {
                 self.primitives.insert(type_id, chord);
             }
         }
+        (kept, dropped)
     }
 
     /// Commands sharing a chord; should be empty. For tests and checking imported keymaps.

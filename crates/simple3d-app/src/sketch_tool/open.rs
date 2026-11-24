@@ -10,7 +10,6 @@ impl App {
     pub fn toggle_sketch_tool(&mut self) {
         if self.sketch_tool.is_some() {
             self.close_sketch_tool();
-            self.status = Status::Info("Left the sketch without keeping it".into());
             return;
         }
         if let Some(id) = self.primary().filter(|&id| self.scene.node(id).is_sketch()) {
@@ -39,20 +38,16 @@ impl App {
 
     fn open_sketch_tool(&mut self, tool: SketchTool) {
         // These take the viewport's clicks too, so only one is out.
-        if self.measure.active {
-            self.toggle_measure();
-        }
-        self.arrange_tool = None;
-        self.mirror_tool = None;
-        self.cut_tool = None;
-        self.workplane_tool = None;
+        self.put_click_tools_away();
         self.sketch_tool = Some(tool);
     }
 
     /// Put the new sketch on `frame`, drawn on a face of `owner` when there is one, and look at it.
     pub(crate) fn place_sketch(&mut self, frame: Xform, owner: Option<NodeId>) {
+        let owner_name = owner.and_then(|owner| self.scene.get(owner)).map(|node| node.name.clone());
         let Some(tool) = self.sketch_tool.as_mut() else { return };
         tool.frame = Some(frame);
+        tool.sketch.plane_from = owner_name.map(|name| format!("a face of {name}"));
         self.scene.camera.target = frame.t;
         self.look_at_sketch();
         self.status = Status::Info(match owner {
@@ -80,8 +75,11 @@ impl App {
         self.turn_camera_to(yaw, pitch);
     }
 
+    /// Put the editor away without keeping what was drawn, saying so.
     pub(crate) fn close_sketch_tool(&mut self) {
-        self.sketch_tool = None;
+        if self.sketch_tool.take().is_some() {
+            self.status = Status::Info("Left the sketch without keeping it".into());
+        }
     }
 
     /// Keep the sketch as one undo step: a new sketch node, or the edited one changed along with the

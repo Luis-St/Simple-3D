@@ -133,6 +133,17 @@ impl Scene {
         self.nodes.values().map(|n| n.name.clone()).collect()
     }
 
+    /// `wanted` as a name for `id`, numbered when another node already has it, so no two rows read
+    /// the same; `None` for an empty name, which is refused.
+    pub fn free_name_for(&self, id: NodeId, wanted: &str) -> Option<String> {
+        let wanted = wanted.trim();
+        if wanted.is_empty() {
+            return None;
+        }
+        let taken: HashSet<String> = self.nodes.values().filter(|n| n.id != id).map(|n| n.name.clone()).collect();
+        Some(free_name(&taken, wanted))
+    }
+
     /// A name unique across the whole document, since the outliner shows every depth at once.
     pub(super) fn unique_name(&self, base: &str) -> String {
         free_name(&self.taken_names(), base)

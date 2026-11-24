@@ -50,7 +50,7 @@ job that uploads the `.exe`. Neither package replaces the portable executable,
 which still installs nothing.
 
 Put a file named `portable` (or `portable.txt`) beside the executable and it
-keeps its settings there instead of in the user profile — otherwise they live in
+keeps its settings in a `Simple3D settings` folder there instead of in the user profile — otherwise they live in
 `%APPDATA%\Simple3D` or `$XDG_CONFIG_HOME/simple3d`.
 
 Projects are `.simple3d` files (JSON, versioned, human-readable). Passing one

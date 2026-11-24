@@ -5,6 +5,17 @@ use crate::scene::{ComponentId, NodeData, NodeId, Scene};
 
 /// Copy a selection's topmost nodes in tree order, so a group and its child do not copy the child twice.
 pub fn copy(scene: &Scene, selection: &[NodeId]) -> Option<Clip> {
+    let tops = copied_tops(scene, selection);
+    if tops.is_empty() {
+        return None;
+    }
+    let nodes: Vec<NodeData> = tops.iter().filter_map(|&id| scene.export_subtree(id)).collect();
+    let components = carried_components(scene, &nodes);
+    Some(Clip { format: CLIP_VERSION, nodes, components, origin: None })
+}
+
+/// The nodes [`copy`] copies, in the order of the clip's nodes.
+pub fn copied_tops(scene: &Scene, selection: &[NodeId]) -> Vec<NodeId> {
     let order = scene.depth_first();
     let mut tops: Vec<NodeId> = selection
         .iter()
@@ -14,12 +25,8 @@ pub fn copy(scene: &Scene, selection: &[NodeId]) -> Option<Clip> {
         .collect();
     tops.sort_by_key(|id| order.iter().position(|o| o == id).unwrap_or(usize::MAX));
     tops.dedup();
-    if tops.is_empty() {
-        return None;
-    }
-    let nodes: Vec<NodeData> = tops.iter().filter_map(|&id| scene.export_subtree(id)).collect();
-    let components = carried_components(scene, &nodes);
-    Some(Clip { format: CLIP_VERSION, nodes, components, origin: None })
+    tops.retain(|&id| scene.export_subtree(id).is_some());
+    tops
 }
 
 /// The components `nodes` integrate, transitively, as their source scene sees them.

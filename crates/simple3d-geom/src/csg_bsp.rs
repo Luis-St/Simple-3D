@@ -70,8 +70,10 @@ fn op(a: &Mesh, b: &Mesh, kind: BoolOp, give_up: crate::Abandon<'_>) -> Mesh {
             nb.invert();
             na.invert();
             let mut polys = na.all_polygons();
-            // The cutter's faces left are the walls of the cut: the base's inside, in its colour (issue 114).
-            polys.extend(inherit_tags(a, nb.all_polygons().iter().map(Polygon::flip)));
+            // The cutter's faces left are the walls of the cut: in the cutter's colour when it is painted,
+            // else the base's inside in the base's colour (issue 114).
+            let walls = nb.all_polygons();
+            polys.extend(inherit_tags(a, walls.iter().map(Polygon::flip), |tag| palette.painted(tag)));
             polys
         }
         BoolOp::Intersect => {

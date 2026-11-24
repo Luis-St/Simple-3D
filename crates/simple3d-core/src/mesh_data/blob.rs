@@ -12,6 +12,9 @@ pub struct MeshBlob {
     /// Run-length encoded, and absent from unpainted meshes.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub tags: String,
+    /// Drawn with flat facets; absent for the usual smooth-shaded mesh.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub flat: bool,
 }
 
 /// Per-triangle tags as `count:tag` runs; empty means all untagged.

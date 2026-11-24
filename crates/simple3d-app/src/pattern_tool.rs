@@ -32,6 +32,11 @@ const KEY: &str = "pattern-tool";
 /// The window width: X, Y and Z fields side by side in nested cards, still readable, no wider.
 const WIDTH: f32 = 430.0;
 
+/// Whether the window is too narrow for the rule's name beside its buttons, as in a narrow viewport.
+pub(crate) fn name_in_body(app: &crate::app::App) -> bool {
+    crate::popup::fitted_width(WIDTH, app.viewport_rect) < WIDTH
+}
+
 /// The stage-dropping cross: square and twice egui's small button height, being a mark.
 const DROP_STAGE: f32 = 28.0;
 

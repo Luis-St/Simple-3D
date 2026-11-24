@@ -48,9 +48,12 @@ pub(crate) fn tree(app: &mut App, ui: &mut egui::Ui) {
             let shadowed = carried.iter().any(|&source| id == source || app.scene.is_ancestor_of(source, id));
             row(app, ui, id, &carried, dragging.is_some(), shadowed, width);
         }
-        // The space below the tree drops at the end of the root.
+        // The space below the tree drops at the end of the root, and a click there selects nothing.
         let (rect, response) =
-            ui.allocate_exact_size(egui::vec2(width, drop_zone(ui.available_height())), egui::Sense::hover());
+            ui.allocate_exact_size(egui::vec2(width, drop_zone(ui.available_height())), egui::Sense::click());
+        if response.clicked() && dragging.is_none() {
+            app.clear_selection();
+        }
         // `contains_pointer`, not `hovered`: egui withholds hover during a drag, so the indicator only
         // showed on release (issue 43).
         if dragging.is_some() && response.contains_pointer() {
@@ -118,7 +121,9 @@ pub(crate) fn push_visible(app: &App, id: NodeId, out: &mut Vec<NodeId>) {
         return;
     }
     // `row_children`: a collection is one row, and only its extracted pieces are walked (issue 82).
-    for child in app.scene.row_children(id) {
+    // A shape still being set up in the add popup has no row until it is added.
+    let adding = app.adding();
+    for child in app.scene.row_children(id).into_iter().filter(|&child| Some(child) != adding) {
         push_visible(app, child, out);
     }
 }

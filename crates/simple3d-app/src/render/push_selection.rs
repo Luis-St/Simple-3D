@@ -141,4 +141,10 @@ pub(crate) fn push_wireframe(
             push_edge(out, view, item, screen, *edge, section, |a, b| projected_line_step(a, b, colour, 0.0, 0, true));
         }
     });
+    // A smooth surface's own triangle edges, since it has no creases to show it by.
+    extend_in_order(steps, item.wire.len(), |range, out| {
+        for edge in item.wire[range].iter().filter(|edge| !hidden.contains(&edge[0])) {
+            push_edge(out, view, item, screen, *edge, section, |a, b| projected_line_step(a, b, colour, 0.0, 0, true));
+        }
+    });
 }

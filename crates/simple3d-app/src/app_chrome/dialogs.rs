@@ -57,7 +57,7 @@ impl App {
         ui.label(format!("Project files: .{PROJECT_EXTENSION}"));
         ui.label(format!("Settings: {}", self.config_dir().display()));
         if config::portable_mode() {
-            ui.label("Running in portable mode: settings live beside the executable.");
+            ui.label("Running in portable mode: settings live in a folder beside the executable.");
         }
     }
 }

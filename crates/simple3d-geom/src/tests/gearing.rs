@@ -69,6 +69,31 @@ pub(crate) fn a_worm_reaches_a_module_past_its_pitch_diameter() {
     }
 }
 
+/// The triangles of `mesh` as sorted, rounded corner triples, `flip` mirroring them in Y.
+fn triangle_set(mesh: &Mesh, flip: bool) -> Vec<[[i64; 3]; 3]> {
+    let key = |p: Vec3| [p.x, if flip { -p.y } else { p.y }, p.z].map(|v| (v * 1e6).round() as i64);
+    let mut set: Vec<[[i64; 3]; 3]> = mesh
+        .indices
+        .iter()
+        .map(|&tri| {
+            let mut corners = mesh.corners(tri).map(key);
+            corners.sort();
+            corners
+        })
+        .collect();
+    set.sort();
+    set
+}
+
+#[test]
+pub(crate) fn a_left_handed_worm_is_the_mirror_of_a_right_handed_one() {
+    // Triangle for triangle, so its flanks shade as smoothly as the right-handed ones.
+    let right = worm_mesh(1.0, 1, 10.0, 20.0, false, 48);
+    let left = worm_mesh(1.0, 1, 10.0, 20.0, true, 48);
+    assert_manifold("left-handed worm", &left);
+    assert!(triangle_set(&left, false) == triangle_set(&right, true), "the left-handed worm is split differently");
+}
+
 #[test]
 pub(crate) fn a_sprocket_seats_its_rollers_on_the_pitch_circle() {
     for teeth in [6, 18, 40] {

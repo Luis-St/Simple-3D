@@ -84,7 +84,8 @@ pub(crate) fn commit(app: &mut App, drag: PushDrag) {
         app.status = Status::Warning("That face could not be pushed or pulled".into());
         return;
     };
-    let pushed = drag.distance > 0.0;
+    // Out of the object is a pull, into it a push.
+    let pushed = drag.distance < 0.0;
     app.edit(if pushed { "Push face" } else { "Pull face" }, None);
     app.scene = scene;
     app.select_only(holder);
