@@ -1,4 +1,4 @@
-//! Push/pull (issue 73): the fifth tool on the rail. A flat face of the model is dragged along its
+//! Push/pull (issue 73): a transform tool in the toolbar. A flat face of the model is dragged along its
 //! normal; outward adds an extrusion to the face's own object, inward cuts a reduction out of it. Both
 //! are kept inside the object (see `simple3d_core::scene::FaceEdit` for which node holds them), so the
 //! faces they leave flush merge with the object's own and can be pushed again whole.

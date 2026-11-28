@@ -135,7 +135,7 @@ impl App {
 
     /// The pattern tool (issue 67): wrap the selection in a pattern, or drop an empty one at the
     /// insertion point. The pattern ends up selected.
-    pub(crate) fn make_pattern(&mut self) {
+    pub(crate) fn make_pattern(&mut self) -> Option<NodeId> {
         self.edit("Pattern", None);
         let created = if self.selection.is_empty() {
             let (parent, index) = self.scene.insertion_point(self.primary());
@@ -164,6 +164,7 @@ impl App {
             }
             None => self.status = Status::Warning("That selection cannot be made into a pattern".into()),
         }
+        created
     }
 }
 

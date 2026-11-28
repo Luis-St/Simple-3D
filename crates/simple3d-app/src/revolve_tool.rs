@@ -1,4 +1,4 @@
-//! Revolve (issue 74): the sixth tool on the rail, configured in an in-place popup. A closed region
+//! Revolve (issue 74): a tool in the toolbar, configured in an in-place popup. A closed region
 //! of a kept sketch, or a flat face of the model, is turned about a line in its plane: a line of the
 //! sketch or a straight edge of the model clicked in the viewport, or an axis of the world chosen in
 //! the popup. The angle and its direction are typed or scrubbed there, the solid is shown live, and

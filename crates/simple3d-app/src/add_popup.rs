@@ -9,6 +9,7 @@ use crate::theme;
 use crate::ui;
 use simple3d_core::config::Placement;
 use simple3d_core::keymap::{Action, Command};
+use simple3d_core::primitive::ParamValue;
 use simple3d_core::scene::{GroupOp, NodeId};
 
 /// The popup's key, which also remembers where it was dragged.
@@ -35,10 +36,15 @@ impl App {
     /// Add `type_id` from its tile, the Add menu or its shortcut: straight in, or through the popup while
     /// the add-with-settings key is held.
     pub(crate) fn add_primitive(&mut self, type_id: &'static str, settings: bool) {
+        self.add_shape(type_id, &[], settings);
+    }
+
+    /// The same for a shape whose `values` differ from its defaults, as a preset's do.
+    pub(crate) fn add_shape(&mut self, type_id: &'static str, values: &[(&'static str, ParamValue)], settings: bool) {
         if settings {
-            self.open_add_popup(type_id);
-        } else {
-            self.add_node(Some(type_id), GroupOp::Union);
+            self.open_add_popup_with(type_id, values);
+        } else if let Some(id) = self.insert_new(Some(type_id), GroupOp::Union, self.settings.placement, values) {
+            self.start_placing(id);
         }
     }
 
@@ -81,6 +87,11 @@ impl App {
 
     /// Add `type_id` and open the popup on it. A shape still being set up or put down is kept first.
     pub(crate) fn open_add_popup(&mut self, type_id: &'static str) {
+        self.open_add_popup_with(type_id, &[]);
+    }
+
+    /// The same, starting from `values` rather than only the shape's defaults.
+    fn open_add_popup_with(&mut self, type_id: &'static str, values: &[(&'static str, ParamValue)]) {
         let Some(spec) = simple3d_core::primitive::lookup(type_id) else { return };
         self.confirm_add_popup();
         if self.placing.is_some() {
@@ -90,7 +101,7 @@ impl App {
         let revision = self.history.revision();
         // "On a surface" puts it at the cursor until Add lets it follow the pointer.
         let placement = self.settings.placement;
-        let Some(id) = self.insert_new(Some(type_id), GroupOp::Union, placement) else { return };
+        let Some(id) = self.insert_new(Some(type_id), GroupOp::Union, placement, values) else { return };
         self.add_popup = Some(Adding { id, type_id, label: spec.label, placement, mark, revision });
         self.status = Status::Info(format!("Set the {} up, then Add it", spec.label.to_lowercase()));
     }

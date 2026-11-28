@@ -22,7 +22,7 @@ const SCALE: ParamKind = ParamKind::Length { min: 0.01 };
 const SEED: ParamKind = ParamKind::Count { min: 1, max: 99_999 };
 const BASE: ParamKind = ParamKind::Length { min: 0.0 };
 
-/// The window over the viewport, while the brush is on the rail.
+/// The window over the viewport, while the brush is held.
 pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
     if app.mode != crate::gizmo::Mode::Brush {
         return;

@@ -12,7 +12,7 @@ pub mod token {
     pub const SURFACE_0B: Color32 = Color32::from_rgb(0x1B, 0x1F, 0x24);
     /// Dock background.
     pub const SURFACE_1: Color32 = Color32::from_rgb(0x1E, 0x22, 0x28);
-    /// Panel headers, tool rail, input fields.
+    /// Panel headers, the toolbar, input fields.
     pub const SURFACE_2: Color32 = Color32::from_rgb(0x26, 0x2B, 0x33);
     /// Hover, dividers, grid minor lines.
     pub const SURFACE_3: Color32 = Color32::from_rgb(0x32, 0x38, 0x44);
@@ -51,11 +51,13 @@ pub mod metric {
     pub const PANEL_PAD: f32 = 8.0;
     /// Gap between adjacent controls.
     pub const GAP: f32 = 4.0;
-    /// Width of the tool rail.
-    pub const RAIL: f32 = 40.0;
     /// Height of the menu bar, below the window system's own title bar.
     pub const MENU_BAR: f32 = 28.0;
-    /// The document tab row under it (issue 61).
+    /// The toolbar under it, tab names and the ribbon of icon groups together (issue 78).
+    pub const TOOLBAR: f32 = 98.0;
+    /// The toolbar's row of tab names.
+    pub const TOOLBAR_TABS: f32 = 22.0;
+    /// The document tab row under the toolbar (issue 61).
     pub const TAB_BAR: f32 = 26.0;
     /// The dialog button row's height and each button's size, shared by every dialog.
     pub const DIALOG_ACTIONS: f32 = 44.0;

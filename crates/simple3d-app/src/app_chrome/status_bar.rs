@@ -8,6 +8,23 @@ use simple3d_core::config::RenderEngine;
 use simple3d_core::unit::Unit;
 
 impl App {
+    /// Switch the viewport's renderer, from the status bar or the toolbar (issue 78).
+    pub(crate) fn set_render_engine(&mut self, chosen: RenderEngine) {
+        if chosen == self.settings.render_engine {
+            return;
+        }
+        self.settings.render_engine = chosen;
+        // Clear the last refusal so a failed driver can be retried.
+        self.gpu_error = None;
+        if chosen == RenderEngine::Cpu {
+            self.gpu = None;
+            self.gpu_texture = None;
+        }
+        // The engine is not part of the viewport cache key, so invalidate it.
+        self.image_key = u64::MAX;
+        self.persist();
+    }
+
     pub(crate) fn status_bar(&mut self, ctx: &egui::Context) {
         let frame = egui::Frame::NONE.fill(theme::token::SURFACE_2).inner_margin(egui::Margin {
             left: 8,
@@ -75,16 +92,7 @@ impl App {
                         }
                     });
                 if chosen != engine {
-                    self.settings.render_engine = chosen;
-                    // Clear the last refusal so a failed driver can be retried.
-                    self.gpu_error = None;
-                    if chosen == RenderEngine::Cpu {
-                        self.gpu = None;
-                        self.gpu_texture = None;
-                    }
-                    // The engine is not part of the viewport cache key, so invalidate it.
-                    self.image_key = u64::MAX;
-                    self.persist();
+                    self.set_render_engine(chosen);
                 }
                 if let Some(why) = &self.gpu_error {
                     if self.settings.render_engine == RenderEngine::Gpu {

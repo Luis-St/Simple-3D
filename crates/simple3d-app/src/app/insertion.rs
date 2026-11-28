@@ -2,6 +2,7 @@
 
 use super::*;
 use simple3d_core::config::Placement;
+use simple3d_core::primitive::ParamValue;
 use simple3d_core::scene::{GroupOp, NodeId};
 use simple3d_geom::Vec3;
 
@@ -34,14 +35,21 @@ impl App {
     }
 
     pub fn add_node(&mut self, type_id: Option<&str>, op: GroupOp) {
-        if let Some(id) = self.insert_new(type_id, op, self.settings.placement) {
+        if let Some(id) = self.insert_new(type_id, op, self.settings.placement, &[]) {
             self.start_placing(id);
         }
     }
 
     /// Add a shape or group where `placement` puts it and select it, without letting it follow the
-    /// pointer yet; `None` for a type the palette does not know.
-    pub(crate) fn insert_new(&mut self, type_id: Option<&str>, op: GroupOp, placement: Placement) -> Option<NodeId> {
+    /// pointer yet; `None` for a type the palette does not know. `values` are a shape's parameters that
+    /// differ from its defaults.
+    pub(crate) fn insert_new(
+        &mut self,
+        type_id: Option<&str>,
+        op: GroupOp,
+        placement: Placement,
+        values: &[(&'static str, ParamValue)],
+    ) -> Option<NodeId> {
         self.edit("Add", None);
         let (parent, index) = self.scene.insertion_point(self.primary());
         let created = match type_id {
@@ -56,6 +64,9 @@ impl App {
         // before it is measured for landing, since the anchor moves its box.
         if let (Some(_), Some(node)) = (type_id, self.scene.get_mut(id)) {
             node.anchor = simple3d_core::scene::Anchor::Base;
+            if let (Some(spec), Some(params)) = (node.spec(), node.params_mut()) {
+                *params = spec.params_with(values);
+            }
         }
         // Asked only now, with the node in the scene, since its size is part of the answer.
         let at = self.landing_in(placement, parent, self.near_face(placement, &[id]).unwrap_or(0.0));

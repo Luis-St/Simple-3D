@@ -24,7 +24,7 @@ pub fn operator_badge(scene: &Scene, id: NodeId) -> Option<(Glyph, bool)> {
     }
 }
 
-/// The rail's boolean glyphs, since the UI font lacks the set-theory symbols.
+/// The toolbar's boolean glyphs, since the UI font lacks the set-theory symbols.
 pub(crate) fn symbol(op: GroupOp) -> Glyph {
     match op {
         GroupOp::Union => Glyph::Union,

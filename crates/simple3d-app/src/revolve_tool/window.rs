@@ -14,7 +14,7 @@ const SCOPE: &str = "revolve-field";
 /// A number field's width: enough for an angle with its unit.
 const FIELD_WIDTH: f32 = 90.0;
 
-/// The tool's window over the viewport, while the tool is on the rail.
+/// The tool's window over the viewport, while the tool is held.
 pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
     if app.mode != crate::gizmo::Mode::Revolve {
         return;

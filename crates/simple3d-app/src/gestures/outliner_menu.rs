@@ -50,10 +50,10 @@ pub(crate) fn the_tree_add_menu_offers_the_custom_pattern_tool() {
     harness.step();
 
     // Find the tree's Add submenu, not the menu bar's, which a plain label lookup finds first (and let
-    // this test pass against the bug).
+    // this test pass against the bug), nor the toolbar's entries starting with "Add" (issue 78).
     let add = harness
         .query_all_by_label_contains("Add")
-        .find(|node| node.rect().center().y > 40.0)
+        .find(|node| node.rect().center().y > crate::theme::metric::MENU_BAR + crate::theme::metric::TOOLBAR)
         .expect("the tree's context menu has no Add of its own");
     add.click();
     harness.step();

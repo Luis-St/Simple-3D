@@ -8,6 +8,8 @@ mod params;
 pub use params::{Params, ParamsExt};
 mod spec;
 pub use spec::{categories, lookup, AxisDriver, PrimitiveSpec};
+mod presets;
+pub use presets::ShapePreset;
 mod caps;
 mod drivers;
 pub(crate) use drivers::*;

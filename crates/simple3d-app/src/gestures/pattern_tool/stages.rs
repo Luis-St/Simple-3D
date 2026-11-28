@@ -71,10 +71,12 @@ pub(crate) fn a_patterns_kind_is_clicked_from_a_row_and_its_fields_are_all_one_w
     let kind = |harness: &Harness<'_, App>| harness.state().scene.node(pattern).params().unwrap().int("kind");
     assert_eq!(kind(&harness), 0, "a fresh pattern is linear");
 
-    // Every kind is on the row, and clicking one chooses it.
+    // Every kind is on the row, and clicking one chooses it. Looked for under the toolbar, which has
+    // a Mirror tool of its own (issue 78).
+    let below_toolbar = crate::theme::metric::MENU_BAR + crate::theme::metric::TOOLBAR;
     for (index, name) in ["Linear", "Grid", "Circular", "Mirror", "Helix", "Spiral"].iter().enumerate() {
-        assert!(harness.query_by_label(name).is_some(), "{name} is not on the kind row");
-        harness.get_by_label(name).click();
+        let on_row = harness.query_all_by_label(name).find(|node| node.rect().top() > below_toolbar);
+        on_row.expect("the kind is not on the kind row").click();
         harness.step();
         harness.step();
         assert_eq!(kind(&harness), index as u32, "clicking {name} did not choose it");

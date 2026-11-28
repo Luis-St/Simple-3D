@@ -12,14 +12,25 @@ pub(super) fn paint(pen: &Pen<'_>, glyph: Glyph) {
             pen.line(&[(0.50, 0.82), (0.50, 0.92)]);
             pen.arrow((0.50, 0.62), (0.50, 0.08));
         }
-        // A surface line raised into a bump, under the dashed circle of the brush shaping it.
+        // A brush whose tip rests on the bump it raised in a surface.
         Glyph::Brush => {
-            pen.line(&[(0.06, 0.80), (0.28, 0.80), (0.36, 0.76), (0.42, 0.62), (0.50, 0.56)]);
-            pen.line(&[(0.50, 0.56), (0.58, 0.62), (0.64, 0.76), (0.72, 0.80), (0.94, 0.80)]);
-            for i in 0..8 {
-                let from = TAU * (i as f32 / 8.0 + 0.02);
-                pen.ellipse(0.50, 0.40, 0.34, 0.20, from, from + TAU * 0.07);
-            }
+            let bump: Vec<(f32, f32)> = (0..=24)
+                .map(|i| {
+                    let x = 0.04 + 0.92 * i as f32 / 24.0;
+                    let t = (x - 0.34) / 0.16;
+                    (x, 0.90 - 0.18 * (-t * t).exp())
+                })
+                .collect();
+            pen.line(&bump);
+            // Along the brush from its tip, and across it.
+            let at = |along: f32, across: f32| {
+                let k = std::f32::consts::FRAC_1_SQRT_2;
+                let (d, n) = ((k, -k), (k, k));
+                (0.34 + along * d.0 + across * n.0, 0.66 + along * d.1 + across * n.1)
+            };
+            pen.closed(&[at(0.0, 0.0), at(0.16, 0.09), at(0.24, 0.09), at(0.24, -0.09), at(0.16, -0.09)]);
+            pen.closed(&[at(0.24, 0.09), at(0.34, 0.09), at(0.34, -0.09), at(0.24, -0.09)]);
+            pen.closed(&[at(0.34, 0.05), at(0.72, 0.05), at(0.72, -0.05), at(0.34, -0.05)]);
         }
         // A square with its top right corner rounded off.
         Glyph::Round => {

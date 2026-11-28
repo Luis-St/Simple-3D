@@ -22,25 +22,15 @@ fn window_resize() {
     let harness = harness_of(one_box("window-resize"), SMALLEST);
     // The status bar's top: where its grid readout is drawn.
     let status_top = harness.get_by_value("Grid 10 mm").rect().top();
-    // The rail's icon buttons carry no accessible name, so they are found as clickable widgets in it.
-    let rail_width = crate::theme::metric::RAIL;
-    let rail: Vec<egui::Rect> = harness.ctx.viewport(|viewport| {
-        viewport
-            .prev_pass
-            .widgets
-            .layers()
-            .flat_map(|(_, widgets)| widgets.iter())
-            .filter(|w| w.sense.senses_click() && w.rect.right() <= rail_width + 1.0 && w.rect.top() > 30.0)
-            .map(|w| w.rect)
-            .collect()
-    });
-    assert!(rail.len() > 5, "no tool rail buttons found");
-    let cut_off: Vec<&egui::Rect> = rail.iter().filter(|rect| rect.bottom() > status_top).collect();
+    // Every toolbar tab stays in reach at the smallest size (issue 78); the groups scroll sideways.
+    for tab in crate::toolbar::Tab::ALL {
+        let rect = harness.get_by_label(tab.label()).rect();
+        assert!(rect.right() <= SMALLEST.x, "at 900 x 560 the {} tab is past the window's edge", tab.label());
+    }
+    let viewport = harness.state().viewport_rect;
     assert!(
-        cut_off.is_empty(),
-        "at 900 x 560, {} of the {} tool rail buttons are cut off by the status bar",
-        cut_off.len(),
-        rail.len()
+        viewport.height() > 200.0 && viewport.bottom() <= status_top + 1.0,
+        "at 900 x 560 the toolbar leaves the viewport {viewport:?} too little room above the status bar at {status_top}"
     );
 }
 

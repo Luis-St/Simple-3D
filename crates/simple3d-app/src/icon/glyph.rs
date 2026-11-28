@@ -22,6 +22,8 @@ pub enum Glyph {
     /// A shape and its mirror image across a dashed line: the mirror tool (issue 122).
     Mirror,
     Pattern,
+    /// A square, a circle and a triangle beside a plus: the shapes without an icon of their own.
+    MoreShapes,
     /// An outline of a line, an arc and corner points on a grid: the sketch tool (issue 74).
     Sketch,
     /// A pencil: change what a list entry holds, such as a workplane (issue 125).
@@ -78,6 +80,68 @@ pub enum Glyph {
     ConstrainEqual,
     ConstrainSymmetric,
     ConstrainFix,
+    // Ribbon actions (issue 78): the commands that only had a menu entry before the toolbar.
+    New,
+    Open,
+    Save,
+    SaveAs,
+    Import,
+    Export,
+    Undo,
+    Redo,
+    Copy,
+    /// Scissors: cut to the clipboard, not the cut-on-a-face tool.
+    Scissors,
+    Paste,
+    Duplicate,
+    RepeatDuplicate,
+    MoveUp,
+    MoveDown,
+    /// A box resting on a face under an arrow: the onto-face mode (issue 118).
+    OntoFace,
+    /// A box sliced in two along a dashed line: cut on a face (issue 130).
+    CutOnFace,
+    /// Two halves pushed back together: rejoin a split.
+    Rejoin,
+    /// A coarse polygon of few facets: simplify a mesh (issue 106).
+    Simplify,
+    /// A wave over a baseline: a function over a mesh's surface (issue 81).
+    MeshFunction,
+    /// A mesh turned back into a box: reassemble (issue 108).
+    Reassemble,
+    /// The component mark with a plus: a new, empty component (issue 113).
+    NewComponent,
+    /// A tilted plane with a grid: a workplane (issue 125).
+    Workplane,
+    FrameAll,
+    FrameSelection,
+    ViewTop,
+    ViewBottom,
+    ViewFront,
+    ViewBack,
+    ViewLeft,
+    ViewRight,
+    ViewIsometric,
+    AxisX,
+    AxisY,
+    AxisZ,
+    BoundingBox,
+    /// A window with its side docks: show or hide them.
+    Docks,
+    ResetLayout,
+    /// A box with a plus: keep the selection on the palette.
+    LibrarySelection,
+    /// Stacked boxes with a plus: keep the whole project on the palette.
+    LibraryProject,
+    Keyboard,
+    /// A magnet: the geometry snap mode (issue 68).
+    Magnet,
+    /// A window with a tab: where an opened model goes (issue 107).
+    OpenTarget,
+    /// A chip: the render engine (issue 66).
+    Engine,
+    ReduceMotion,
+    About,
     // Object actions.
     Group,
     Delete,

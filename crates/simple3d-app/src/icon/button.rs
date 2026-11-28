@@ -4,7 +4,7 @@ use super::*;
 use crate::theme::token;
 use egui::Vec2;
 
-/// An icon-only button, the tool rail's unit; `active` fills it with the accent so the current tool
+/// An icon-only button, the toolbar's unit; `active` fills it with the accent so the current tool
 /// is unmistakable.
 pub fn button(ui: &mut egui::Ui, glyph: Glyph, size: f32, active: bool, enabled: bool) -> egui::Response {
     let id = ui.next_auto_id();

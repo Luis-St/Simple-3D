@@ -1,6 +1,6 @@
 //! Geometric line icons, drawn as strokes in a unit square: no icon font or SVG loader in a single
-//! binary, and crisp at fractional DPI. House style: 16 px, 1.5 px stroke, filled only for outliner
-//! object-type glyphs.
+//! binary, and crisp at fractional DPI. House style: 16 px, a stroke of 1.5/16 of the side rounded down
+//! to whole pixels, straight edges laid on the pixel grid, filled only for outliner object-type glyphs.
 
 mod glyph;
 pub use glyph::Glyph;
@@ -14,6 +14,9 @@ mod paint_printing;
 mod paint_sketch;
 mod paint_sketch_more;
 mod paint_tools;
+mod paint_toolbar;
+mod paint_toolbar_view;
+mod paint_display;
 pub(crate) use paint::*;
 mod button;
 pub use button::{button, button_sensing, shared_icon};

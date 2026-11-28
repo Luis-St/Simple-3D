@@ -4,7 +4,12 @@ use super::*;
 use crate::theme::token;
 
 pub(crate) fn paint(pen: &Pen<'_>, glyph: Glyph) {
-    if super::paint_sketch::paint(pen, glyph) || super::paint_constraints::paint(pen, glyph) {
+    if super::paint_sketch::paint(pen, glyph)
+        || super::paint_constraints::paint(pen, glyph)
+        || super::paint_toolbar::paint(pen, glyph)
+        || super::paint_toolbar_view::paint(pen, glyph)
+        || super::paint_display::paint(pen, glyph)
+    {
         return;
     }
     match glyph {
@@ -37,11 +42,11 @@ pub(crate) fn paint(pen: &Pen<'_>, glyph: Glyph) {
             pen.line(&[(0.62, 0.86), (0.86, 0.86), (0.86, 0.62)]);
             pen.arrow((0.52, 0.52), (0.84, 0.84));
         }
-        // Resize's glyph pulls a corner; Scale's shows the same shape a factor bigger.
+        // Resize's glyph pulls a corner; Scale's grows a small square into the frame of a larger one.
         Glyph::Scale => {
-            pen.closed(&[(0.12, 0.56), (0.44, 0.56), (0.44, 0.88), (0.12, 0.88)]);
-            pen.closed(&[(0.44, 0.12), (0.88, 0.12), (0.88, 0.56), (0.44, 0.56)]);
-            pen.arrow((0.30, 0.72), (0.66, 0.34));
+            pen.closed(&[(0.08, 0.08), (0.92, 0.08), (0.92, 0.92), (0.08, 0.92)]);
+            pen.closed(&[(0.08, 0.56), (0.44, 0.56), (0.44, 0.92), (0.08, 0.92)]);
+            pen.arrow((0.44, 0.56), (0.82, 0.18));
         }
         // A ruler with ticks: the tool measures, it does not change the model.
         Glyph::Measure => {
@@ -117,36 +122,6 @@ pub(crate) fn paint(pen: &Pen<'_>, glyph: Glyph) {
                 lens.push((0.64 + 0.28 * t.cos(), 0.5 + 0.28 * t.sin()));
             }
             pen.filled(&lens, pen.colour);
-        }
-        Glyph::Shaded => {
-            pen.filled(&[(0.5, 0.10), (0.90, 0.32), (0.90, 0.72), (0.5, 0.94), (0.10, 0.72), (0.10, 0.32)], pen.colour);
-        }
-        Glyph::ShadedEdges => {
-            pen.filled(&[(0.5, 0.14), (0.86, 0.34), (0.86, 0.70), (0.5, 0.90), (0.14, 0.70), (0.14, 0.34)], pen.colour);
-            pen.closed(&[(0.5, 0.14), (0.86, 0.34), (0.86, 0.70), (0.5, 0.90), (0.14, 0.70), (0.14, 0.34)]);
-        }
-        Glyph::Wireframe => {
-            pen.closed(&[(0.5, 0.14), (0.86, 0.34), (0.86, 0.70), (0.5, 0.90), (0.14, 0.70), (0.14, 0.34)]);
-            pen.line(&[(0.5, 0.14), (0.5, 0.52)]);
-            pen.line(&[(0.5, 0.52), (0.14, 0.70)]);
-            pen.line(&[(0.5, 0.52), (0.86, 0.70)]);
-        }
-        Glyph::Grid => {
-            for i in 1..4 {
-                let t = i as f32 / 4.0;
-                pen.line(&[(0.1, 0.1 + t * 0.8), (0.9, 0.1 + t * 0.8)]);
-                pen.line(&[(0.1 + t * 0.8, 0.1), (0.1 + t * 0.8, 0.9)]);
-            }
-            pen.closed(&[(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)]);
-        }
-        // A solid with a slice removed: body, cutting plane, and hatched cut face.
-        Glyph::Section => {
-            pen.closed(&[(0.16, 0.24), (0.60, 0.24), (0.60, 0.84), (0.16, 0.84)]);
-            pen.line(&[(0.60, 0.10), (0.60, 0.94)]);
-            for i in 0..3 {
-                let t = 0.32 + i as f32 * 0.17;
-                pen.line(&[(0.22, t + 0.16), (0.38, t)]);
-            }
         }
         Glyph::Eye => {
             pen.ellipse(0.5, 0.5, 0.42, 0.26, 0.0, TAU);

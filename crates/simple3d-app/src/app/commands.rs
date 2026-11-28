@@ -50,7 +50,9 @@ impl App {
             RepeatDuplicate => self.duplicate(true),
             Delete => self.delete_selection(),
             Group => self.group_selection(),
-            Pattern => self.make_pattern(),
+            Pattern => {
+                self.make_pattern();
+            }
             MakeComponent => self.make_component(),
             NewComponent => self.new_component(),
             ConvertToMesh => self.convert_selection_to_mesh(),
@@ -147,6 +149,17 @@ impl App {
             true => crate::section_tool::readout(self),
             false => "Section off".to_string(),
         });
+    }
+
+    /// Show the first section straight across `axis`, through the model's middle.
+    pub(crate) fn show_section_across(&mut self, axis: usize) {
+        self.section_tab = 0;
+        let offset = crate::section_tool::middle_of(self.evaluated.bounds, axis);
+        let centre = self.model_middle();
+        let section = self.section_mut();
+        (section.enabled, section.axis, section.tilt) = (true, axis, [0.0; 3]);
+        (section.offset, section.centre) = (offset, centre);
+        self.status = Status::Info(crate::section_tool::readout(self));
     }
 
     /// Slide the section to `offset` along its axis. Not an edit, so no undo step

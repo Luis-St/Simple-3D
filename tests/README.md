@@ -23,7 +23,7 @@ Each test case is one Markdown file named after what it checks.
 | `sketch` | Sketch planes, drawing and editing tools, constraints, dimensions, selection, grid and view |
 | `mesh` | Simplify, reassemble, mesh functions, the brush and smooth shading |
 | `viewport` | Camera, orientation cube, grid and axes, display modes, bounding box, selection highlight and the GPU renderer |
-| `window` | Docks, tabs and windows, status bar, dialogs and in-place popups |
+| `window` | Toolbar, docks, tabs and windows, status bar, dialogs and in-place popups |
 | `keymap` | Presets, rebinding and conflicts |
 | `files` | Project files, portable mode, export and import |
 

@@ -104,17 +104,17 @@ fn a_new_shape_lands_at_the_workplane_middle_lying_on_it() {
     app.reevaluate_for_test();
     place(&mut app, v(10.0, 0.0, 10.0), v(1.0, 0.0, 0.0));
     app.settings.placement = Placement::Origin;
-    let id = app.insert_new(Some("box"), GroupOp::Union, Placement::Origin).unwrap();
+    let id = app.insert_new(Some("box"), GroupOp::Union, Placement::Origin, &[]).unwrap();
     let node = app.scene.node(id);
     assert!(near(node.position, v(10.0, 0.0, 10.0)), "landed at {:?}", node.position);
     let own = Xform::from_pos_rot(node.position, node.rotation);
     assert!((own.axis(2) - v(1.0, 0.0, 0.0)).length() < 1e-9, "its bottom does not face the workplane");
 
     // A group has nothing to lay down, and back on the ground shapes keep their own turn.
-    let group = app.insert_new(None, GroupOp::Union, Placement::Origin).unwrap();
+    let group = app.insert_new(None, GroupOp::Union, Placement::Origin, &[]).unwrap();
     assert_eq!(app.scene.node(group).rotation, Vec3::ZERO);
     app.activate_workplane(None);
-    let plain = app.insert_new(Some("box"), GroupOp::Union, Placement::Origin).unwrap();
+    let plain = app.insert_new(Some("box"), GroupOp::Union, Placement::Origin, &[]).unwrap();
     assert_eq!(app.scene.node(plain).rotation, Vec3::ZERO);
     // Into the new group at the workplane middle, not evaluated yet, and still at the world origin.
     let parent = app.scene.node(plain).parent.unwrap();

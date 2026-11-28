@@ -47,11 +47,12 @@ impl App {
             self.persist_settings_if_changed(ctx);
         }
         self.menu_bar(ctx);
+        // Under the menu bar and over the full width, before the docks claim the sides (issue 78).
+        crate::toolbar::show(self, ctx);
         self.status_bar(ctx);
-        crate::panel_toolrail::show(self, ctx);
         crate::dock::show(self, ctx, Side::Left);
         crate::dock::show(self, ctx, Side::Right);
-        // After the docks and rail, so the tab row spans only the workspace it belongs to.
+        // After the docks, so the tab row spans only the workspace it belongs to.
         crate::tabs::show(self, ctx);
         // The project's components, under its tab (issue 113).
         crate::components::strip::show(self, ctx);

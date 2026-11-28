@@ -11,7 +11,7 @@ impl App {
         ui.menu_button("Manipulate", |ui| {
             // Driven from `Mode::ALL`, so no mode is missing.
             for mode in Mode::ALL {
-                let command = crate::panel_toolrail::tool(mode).1;
+                let command = crate::toolbar::tool(mode).1;
                 let text = format!(
                     "{} {}\t{}",
                     if self.mode == mode { "*" } else { " " },

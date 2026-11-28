@@ -60,7 +60,11 @@ pub(crate) fn pointing_at_a_stage_marks_the_copies_made_by_the_end_of_it() {
     harness.step();
     assert_eq!(harness.state().pattern_tool_hover, Some(0));
 
-    // Its heading folds it: the fields go, the stage stays.
+    // Its heading folds it: the fields go, the stage stays. Found again, since a popup taller than
+    // the viewport left under the toolbar settles a few frames late (issue 78).
+    harness.step();
+    harness.step();
+    let first = rect_of(&harness, crate::pattern_tool::fold_stage_id(0));
     press(&mut harness, first.center());
     release(&mut harness, first.center());
     harness.step();
