@@ -46,8 +46,7 @@ impl App {
             self.record_window_shape(ctx);
             self.persist_settings_if_changed(ctx);
         }
-        self.menu_bar(ctx);
-        // Under the menu bar and over the full width, before the docks claim the sides (issue 78).
+        // At the top and over the full width, before the docks claim the sides (issue 78).
         crate::toolbar::show(self, ctx);
         self.status_bar(ctx);
         crate::dock::show(self, ctx, Side::Left);

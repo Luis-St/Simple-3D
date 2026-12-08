@@ -1,6 +1,6 @@
 # Settings and about in the Utilities tab
 
-The Utilities tab gathers the settings that were spread over the menus and the status bar,
+The Utilities tab gathers the settings that were spread over the old menus and the status bar,
 so it must change the same settings.
 
 ## Preconditions

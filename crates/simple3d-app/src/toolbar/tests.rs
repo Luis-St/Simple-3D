@@ -1,6 +1,7 @@
 //! The toolbar (issue 78): its place in the window, its tabs, and that its entries act.
 
 mod dropdown;
+mod window;
 
 use super::*;
 use crate::gizmo::Mode;
@@ -38,11 +39,11 @@ fn a_boolean_button_says_why_it_is_dimmed() {
 }
 
 #[test]
-fn the_toolbar_spans_the_window_between_the_menu_bar_and_the_document_tabs() {
+fn the_toolbar_spans_the_window_over_the_document_tabs_with_no_menu_bar() {
     let harness = harness_of(two_boxes("toolbar-place"), WINDOW);
     let solid = harness.get_by_label(Tab::Solid.label()).rect();
-    let file = harness.get_by_label("File").rect();
-    assert!(solid.top() >= file.bottom() - 1.0, "the toolbar {solid:?} is not under the menu bar {file:?}");
+    assert!(solid.top() < 4.0, "the toolbar {solid:?} does not start at the window's top");
+    assert!(harness.query_by_label("File").is_none(), "the menu bar is still there");
     // Starts at the window's left edge, not right of a dock.
     assert!(solid.left() < 20.0, "the toolbar does not start at the window's edge: {solid:?}");
     let viewport = harness.state().viewport_rect;

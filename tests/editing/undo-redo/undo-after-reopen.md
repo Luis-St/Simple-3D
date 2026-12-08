@@ -14,4 +14,4 @@ The undo history belongs to the open document, so a reopened file starts without
 
 ## Expected result
 
-- Nothing is undone, and the Edit menu shows nothing to undo.
+- Nothing is undone, and the undo icon on the EDIT tab is dimmed.

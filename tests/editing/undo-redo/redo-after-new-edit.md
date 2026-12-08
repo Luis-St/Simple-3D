@@ -10,8 +10,8 @@ After undoing, a new edit starts a new branch and the old redo steps are gone.
 ## Steps
 
 1. Change the width, undo, then change the height.
-2. Open the Edit menu.
+2. Open the EDIT tab and look at the redo icon.
 
 ## Expected result
 
-- Redo is not available.
+- The redo icon is dimmed.

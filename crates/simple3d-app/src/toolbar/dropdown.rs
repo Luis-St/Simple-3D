@@ -28,6 +28,9 @@ impl Ribbon<'_> {
                     });
                 }
                 Item::Forms(spec) => self.forms(ui, spec),
+                Item::Menu(label, items) => {
+                    ui.menu_button(label.as_str(), |ui| self.dropdown(ui, items));
+                }
             }
         }
     }

@@ -43,9 +43,24 @@ fn group_tool(ribbon: &Ribbon<'_>) -> Tool {
     tool.items([default.into(), Item::Separator].into_iter().chain(empty))
 }
 
+/// The keys that change a drag, for the move tool's tooltip.
+pub(super) fn drag_keys(app: &App) -> String {
+    let mut text =
+        "Hold Alt to drag freely, Shift to snap coarsely,\nCtrl to resize about the centre or keep proportions."
+            .to_string();
+    let snap_key = app.keymap.shortcut_text(Command::SnapToGeometry);
+    if app.settings.geometry_snap == SnapMode::WhileHeld && !snap_key.is_empty() {
+        text += &format!("\nHold {snap_key} to snap a drag onto another body.");
+        if app.snap_holds_ctrl() {
+            text += "\nA face pulled with it held snaps rather than resizing about the centre.";
+        }
+    }
+    text
+}
+
 /// The move tool, shown on every tab.
 pub(super) fn pinned(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
-    let tools = vec![mode_tool(ribbon, Mode::Move)];
+    let tools = vec![mode_tool(ribbon, Mode::Move).hint(drag_keys(ribbon.app))];
     ribbon.group(ui, "MOVE", tools);
 }
 

@@ -73,7 +73,7 @@ pub(crate) fn a_patterns_kind_is_clicked_from_a_row_and_its_fields_are_all_one_w
 
     // Every kind is on the row, and clicking one chooses it. Looked for under the toolbar, which has
     // a Mirror tool of its own (issue 78).
-    let below_toolbar = crate::theme::metric::MENU_BAR + crate::theme::metric::TOOLBAR;
+    let below_toolbar = crate::theme::metric::TOOLBAR;
     for (index, name) in ["Linear", "Grid", "Circular", "Mirror", "Helix", "Spiral"].iter().enumerate() {
         let on_row = harness.query_all_by_label(name).find(|node| node.rect().top() > below_toolbar);
         on_row.expect("the kind is not on the kind row").click();

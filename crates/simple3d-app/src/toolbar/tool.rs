@@ -12,6 +12,8 @@ pub(crate) enum Item {
     Shapes(&'static str, Vec<&'static PrimitiveSpec>),
     /// A shape's default and its presets, in place.
     Forms(&'static PrimitiveSpec),
+    /// A submenu of entries of its own.
+    Menu(String, Vec<Item>),
 }
 
 /// An entry that does something.

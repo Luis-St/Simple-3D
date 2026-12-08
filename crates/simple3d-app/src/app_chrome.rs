@@ -1,12 +1,8 @@
-//! Window furniture: keyboard dispatch, menu bar, status bar and modal windows.
+//! Window furniture: keyboard dispatch, status bar and modal windows.
 
 mod dialog;
 mod dialog_parts;
 mod ghosts;
-mod menu;
-mod menu_add_view;
-mod menu_file_edit;
-mod menu_manipulate;
 mod record_chord;
 mod shortcuts;
 mod status_bar;

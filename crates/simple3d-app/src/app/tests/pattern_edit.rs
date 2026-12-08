@@ -60,7 +60,7 @@ pub(crate) fn an_empty_pattern_can_be_added_the_way_a_group_is() {
     let inside = app.primary().unwrap();
     assert_eq!(app.scene.node(inside).parent, Some(beside));
 
-    // The menu bar's Add uses the document's insertion point.
+    // Adding from the toolbar uses the document's insertion point.
     app.select_only(plate);
     app.add_pattern();
     let added = app.primary().unwrap();

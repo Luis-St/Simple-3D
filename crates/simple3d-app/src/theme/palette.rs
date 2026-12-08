@@ -51,9 +51,7 @@ pub mod metric {
     pub const PANEL_PAD: f32 = 8.0;
     /// Gap between adjacent controls.
     pub const GAP: f32 = 4.0;
-    /// Height of the menu bar, below the window system's own title bar.
-    pub const MENU_BAR: f32 = 28.0;
-    /// The toolbar under it, tab names and the ribbon of icon groups together (issue 78).
+    /// The toolbar at the top of the window, below the window system's own title bar, tab names and the ribbon of icon groups together (issue 78).
     pub const TOOLBAR: f32 = 98.0;
     /// The toolbar's row of tab names.
     pub const TOOLBAR_TABS: f32 = 22.0;

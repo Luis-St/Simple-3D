@@ -1,7 +1,7 @@
 # Hold Shift to open Add with settings
 
 The hold key is the fast path into Add with settings and must work from the tile,
-the Add menu and a primitive shortcut.
+the toolbar and a primitive shortcut.
 
 ## Preconditions
 
@@ -11,7 +11,7 @@ the Add menu and a primitive shortcut.
 
 1. Hold Shift and click the Cylinder tile.
 2. Cancel the popup.
-3. Hold Shift and pick Cylinder from the Add menu.
+3. Hold Shift and click the cylinder icon on the SOLID tab.
 
 ## Expected result
 

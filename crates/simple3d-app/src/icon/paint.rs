@@ -9,6 +9,7 @@ pub(crate) fn paint(pen: &Pen<'_>, glyph: Glyph) {
         || super::paint_toolbar::paint(pen, glyph)
         || super::paint_toolbar_view::paint(pen, glyph)
         || super::paint_display::paint(pen, glyph)
+        || super::paint_window::paint(pen, glyph)
     {
         return;
     }

@@ -1,4 +1,4 @@
-//! The Utilities tab: files, the primitive palette, the settings and the about window.
+//! The Utilities tab: files, the primitive palette, the settings, the window and the about window.
 
 use super::*;
 use crate::icon::Glyph;
@@ -15,6 +15,7 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     ]
     .map(|(glyph, command)| ribbon.command(glyph, command));
     let mut file = Vec::from(file);
+    file.insert(2, tab_window::recent(ribbon));
     file.push(ribbon.command(Glyph::Export, Command::Export).presets(preset_lists::export()));
     ribbon.group(ui, "FILE", file);
 
@@ -76,6 +77,8 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
             .active(app.settings.reduce_motion),
     ];
     ribbon.group(ui, "SETTINGS", settings);
+
+    tab_window::window(ribbon, ui);
 
     let help = vec![ribbon.action(Glyph::About, "About Simple 3D", Action::Open(Modal::About))];
     ribbon.group(ui, "HELP", help);

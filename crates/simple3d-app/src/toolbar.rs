@@ -1,4 +1,4 @@
-//! The toolbar (issue 78): a ribbon over the full width of the window, between the menu bar and the
+//! The toolbar (issue 78): a ribbon over the full width of the window, at the top of the window, over the
 //! document tabs, in place of the old icon rail down the left. Features sit under tabs, and in a
 //! tab in groups of related features, each group an icon row with its name below. A click on an icon
 //! starts the feature; a chevron at its bottom opens the other ways to start it, its presets. The move
@@ -13,9 +13,10 @@ mod state;
 mod tab_edit_view;
 mod tab_solid;
 mod tab_utilities;
-mod tool;
+mod tab_window;
 #[cfg(test)]
 mod tests;
+mod tool;
 
 pub(crate) use group::Ribbon;
 pub(crate) use preset::Preset;
@@ -74,6 +75,11 @@ pub(crate) enum Action {
     SetOpenTarget(OpenTarget),
     SetEngine(RenderEngine),
     ToggleReduceMotion,
+    /// One of the recent files, by its place in the list.
+    OpenRecent(usize),
+    ClearRecent,
+    PanelSide(simple3d_core::config::Panel, simple3d_core::config::Side),
+    RollPanel(simple3d_core::config::Panel),
 }
 
 /// The id the chosen tab is kept under, per window.
@@ -178,6 +184,9 @@ pub(crate) fn perform(app: &mut App, action: Action, settings_held: bool) {
         Action::ToggleReduceMotion => {
             app.settings.reduce_motion = !app.settings.reduce_motion;
             app.persist();
+        }
+        Action::OpenRecent(_) | Action::ClearRecent | Action::PanelSide(..) | Action::RollPanel(_) => {
+            tab_window::perform(app, action)
         }
     }
 }

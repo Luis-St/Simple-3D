@@ -1,5 +1,5 @@
 //! Whether a command can run now and whether it is in force, the same rules the menus apply, so the
-//! toolbar dims and lights its icons as the menu bar does its entries.
+//! toolbar dims and lights its icons by the state of what they start.
 
 use crate::app::App;
 use crate::gizmo::Mode;

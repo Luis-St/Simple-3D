@@ -8,7 +8,7 @@ use entries::{add_menu, colour_rows, item, Blocks};
 
 /// The right-click menu on an outliner row.
 ///
-/// Deliberately the same commands as the menu bar, with their shortcuts, so they can be learned here.
+/// Deliberately the same commands as the toolbar, with their shortcuts, so they can be learned here.
 pub(crate) fn context_menu(app: &mut App, response: &egui::Response, id: NodeId, is_root: bool) {
     let is_group = app.scene.node(id).is_group();
     use simple3d_core::keymap::Command;

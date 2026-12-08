@@ -142,6 +142,15 @@ pub enum Glyph {
     Engine,
     ReduceMotion,
     About,
+    /// A page with a clock: open one of the files opened last.
+    OpenRecent,
+    /// A tab with a cross: close the document.
+    CloseTab,
+    /// Two tabs with an arrow to the left or right: go to the neighbouring document.
+    PreviousTab,
+    NextTab,
+    /// A window split into panes: where each side panel sits.
+    Panels,
     // Object actions.
     Group,
     Delete,
