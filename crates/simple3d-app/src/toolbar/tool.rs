@@ -65,6 +65,8 @@ impl From<Pick> for Item {
 pub(crate) struct Tool {
     pub glyph: Glyph,
     pub label: String,
+    /// The short name written under the icon.
+    pub caption: String,
     pub hint: String,
     pub shortcut: String,
     /// What a click does; `None` for a tool that only opens its dropdown.
@@ -87,6 +89,11 @@ impl Tool {
 
     pub fn hint(mut self, hint: impl Into<String>) -> Self {
         self.hint = hint.into();
+        self
+    }
+
+    pub fn caption(mut self, caption: impl Into<String>) -> Self {
+        self.caption = caption.into();
         self
     }
 

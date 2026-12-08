@@ -19,5 +19,6 @@ so the Move icon must stay in reach on every tab and in a small window.
 
 - The Move icon is the first icon at the far left on every tab, and it is always in the same place.
 - The TRANSFORM group holds Rotate, Resize and Scale, but not Move.
+- The Move icon carries only its own name under it, with no group name below that.
 - After step 3 the Move icon is filled in amber and the move handles are shown on the box.
 - In step 4 the Move icon stays in place while the groups scroll beside it.

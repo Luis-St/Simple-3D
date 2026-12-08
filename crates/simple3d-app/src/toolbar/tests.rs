@@ -135,5 +135,22 @@ fn the_groups_stand_level_with_the_move_icon() {
     let harness = harness_of(two_boxes("toolbar-level"), WINDOW);
     let top = |label: &str| harness.get_by_label(label).rect().top();
     assert_eq!(top("Box"), top(Mode::Move.label()), "the icons are not in one row");
-    assert_eq!(top("CREATE"), top("MOVE"), "the group names are not in one row");
+    assert_eq!(top("CREATE"), top("MODIFY"), "the group names are not in one row");
+    assert!(harness.query_by_label("MOVE").is_none(), "the move icon is named twice, by itself and its group");
+}
+
+#[test]
+fn every_icon_gets_a_short_name_and_keeps_its_full_name_for_the_tooltip() {
+    for &command in Command::ALL {
+        if let Some(caption) = caption::of(command) {
+            assert!(caption.len() <= 11, "{command:?}: {caption:?} is too long to sit under an icon");
+        }
+    }
+    let app = empty_app("toolbar-captions");
+    let ribbon = Ribbon::new(&app);
+    let round = ribbon.command(Glyph::Round, Command::RoundEdges);
+    assert_eq!(round.caption, "Round", "the round icon does not carry its short name");
+    assert_eq!(round.label, Command::RoundEdges.label(), "the tooltip lost the full name");
+    let save = ribbon.command(Glyph::Save, Command::Save);
+    assert_eq!(save.caption, "Save", "a short command name is not used as it is");
 }

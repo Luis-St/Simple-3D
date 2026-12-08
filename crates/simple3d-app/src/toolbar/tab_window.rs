@@ -20,6 +20,7 @@ pub(super) fn recent(ribbon: &Ribbon<'_>) -> Tool {
     items.push(Pick::new("Clear the list", Action::ClearRecent).into());
     ribbon
         .list(Glyph::OpenRecent, "Open recent", items)
+        .caption("Recent")
         .hint("Open one of the files opened last")
         .enabled(!recent.is_empty())
 }

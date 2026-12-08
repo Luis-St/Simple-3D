@@ -24,10 +24,12 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     let library = vec![
         ribbon
             .action(Glyph::LibrarySelection, "Save selection as primitive", Action::SaveSelectionAsPrimitive)
+            .caption("Selection")
             .hint("Keep the selection on the palette, to use in any project")
             .enabled(has_selection),
         ribbon
             .action(Glyph::LibraryProject, "Save project as primitive", Action::SaveProjectAsPrimitive)
+            .caption("Project")
             .hint("Keep the whole document on the palette, to use in any project")
             .enabled(has_content),
     ];
@@ -67,12 +69,20 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     let settings = vec![
         ribbon
             .action(Glyph::Keyboard, "Keyboard and mouse", Action::Open(Modal::Keymap))
+            .caption("Keys")
             .hint("Rebind commands and pick a keymap preset"),
-        ribbon.list(Glyph::Magnet, "Snap to geometry", snap).hint("When a drag snaps onto other bodies"),
-        ribbon.list(Glyph::OpenTarget, "Open a model in", open_in).hint("Where a model opened from outside goes"),
-        ribbon.list(Glyph::Engine, "Render engine", engine).hint("What draws the viewport"),
+        ribbon
+            .list(Glyph::Magnet, "Snap to geometry", snap)
+            .caption("Snap")
+            .hint("When a drag snaps onto other bodies"),
+        ribbon
+            .list(Glyph::OpenTarget, "Open a model in", open_in)
+            .caption("Open in")
+            .hint("Where a model opened from outside goes"),
+        ribbon.list(Glyph::Engine, "Render engine", engine).caption("Engine").hint("What draws the viewport"),
         ribbon
             .action(Glyph::ReduceMotion, "Reduce motion", Action::ToggleReduceMotion)
+            .caption("Motion")
             .hint("Turn the camera to a new view instantly, with no transition")
             .active(app.settings.reduce_motion),
     ];
@@ -80,6 +90,6 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
 
     tab_window::window(ribbon, ui);
 
-    let help = vec![ribbon.action(Glyph::About, "About Simple 3D", Action::Open(Modal::About))];
+    let help = vec![ribbon.action(Glyph::About, "About Simple 3D", Action::Open(Modal::About)).caption("About")];
     ribbon.group(ui, "HELP", help);
 }

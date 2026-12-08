@@ -4,6 +4,7 @@
 //! starts the feature; a chevron at its bottom opens the other ways to start it, its presets. The move
 //! tool stands at the far left on every tab.
 
+mod caption;
 mod dropdown;
 mod group;
 mod preset;

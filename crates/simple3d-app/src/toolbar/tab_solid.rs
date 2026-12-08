@@ -13,6 +13,7 @@ fn mode_tool(ribbon: &Ribbon<'_>, mode: Mode) -> Tool {
     let (glyph, command) = tool(mode);
     let mut tool = ribbon.command(glyph, command);
     tool.label = mode.label().to_string();
+    tool.caption = mode.label().to_string();
     tool
 }
 
@@ -61,7 +62,8 @@ pub(super) fn drag_keys(app: &App) -> String {
 /// The move tool, shown on every tab.
 pub(super) fn pinned(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     let tools = vec![mode_tool(ribbon, Mode::Move).hint(drag_keys(ribbon.app))];
-    ribbon.group(ui, "MOVE", tools);
+    // No group name: the icon's own name already says Move.
+    ribbon.group(ui, "", tools);
 }
 
 pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
@@ -73,7 +75,9 @@ pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
             create.push(primitive_tool(ribbon, spec));
         }
     }
-    create.push(ribbon.list(Glyph::MoreShapes, "More shapes", more_shapes()).hint("Every other shape, by kind"));
+    create.push(
+        ribbon.list(Glyph::MoreShapes, "More shapes", more_shapes()).caption("More").hint("Every other shape, by kind"),
+    );
     let pattern = ribbon.command(Glyph::Pattern, Command::Pattern).items(preset_lists::pattern());
     create.push(if app.selection.is_empty() { pattern.hint(crate::app_chrome::EMPTY_PATTERN) } else { pattern });
     create.push(mode_tool(ribbon, Mode::Revolve).presets(preset_lists::revolve()));
