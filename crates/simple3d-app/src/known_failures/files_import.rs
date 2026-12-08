@@ -166,16 +166,22 @@ fn huge_file() {
     app.import_job = Some(ImportJob::spawn(path, tab, std::time::Duration::from_secs(120)));
     // The frame loop's own work around `App::ui`: landing the import, and evaluating in the background.
     let mut themed = false;
+    // Holds evaluation results back once Stop is seen, so the evaluation cannot finish between seeing
+    // the button and clicking it.
+    let hold = std::rc::Rc::new(std::cell::Cell::new(false));
+    let held = hold.clone();
     let mut harness = Harness::builder().with_size(WINDOW).with_step_dt(0.25).build_state(
         move |ctx, app: &mut App| {
             if !themed {
                 crate::theme::apply(ctx);
                 themed = true;
             }
-            if let Some((result, renderable)) = app.worker.poll() {
-                app.evaluated = result;
-                app.evaluation_generation += 1;
-                app.scene_renderable = renderable;
+            if !held.get() {
+                if let Some((result, renderable)) = app.worker.poll() {
+                    app.evaluated = result;
+                    app.evaluation_generation += 1;
+                    app.scene_renderable = renderable;
+                }
             }
             if app.dirty {
                 app.worker.submit(&app.scene);
@@ -192,6 +198,7 @@ fn huge_file() {
     loop {
         harness.step();
         if harness.query_by_label("Stop").is_some() {
+            hold.set(true);
             break;
         }
         assert!(

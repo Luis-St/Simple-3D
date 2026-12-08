@@ -30,8 +30,11 @@ fn three_mf_colours() {
 fn export_empty_scene() {
     let mut harness = harness_of(empty_app("export-empty-scene"), WINDOW);
     harness.state_mut().run(Command::Export);
-    harness.step();
-    harness.step();
+    // The summary is counted on a thread, so a slow machine needs more than a frame or two.
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while !shows(&harness, "watertight") && std::time::Instant::now() < until {
+        harness.step();
+    }
     assert!(shows(&harness, "watertight"), "the export dialog did not open");
     assert!(
         shows(&harness, "nothing to export"),
