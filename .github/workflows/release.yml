@@ -162,3 +162,27 @@ jobs:
           files: dist/*
           fail_on_unmatched_files: true
           generate_release_notes: true
+
+  # The same .deb the release carries, also put into the Debian repository on
+  # artifact.luis-st.net so it can be installed and updated through apt.
+  publish-deb:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    environment: Default
+    env:
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: simple-3d-deb
+          path: dist
+      - name: Upload the Debian package
+        shell: bash
+        run: |
+          [ -n "$ARTIFACTORY_TOKEN" ] || { echo "ARTIFACTORY_TOKEN is not set" >&2; exit 1; }
+          for deb in dist/*.deb; do
+            echo "Uploading $deb"
+            curl -fsS -u "__token__:$ARTIFACTORY_TOKEN" -T "$deb" \
+              https://artifact.luis-st.net/debian/simple-3d/pool/stable/main/
+          done
