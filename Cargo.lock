@@ -2484,14 +2484,19 @@ dependencies = [
  "egui",
  "egui_kittest",
  "glutin",
+ "raw-window-handle",
  "rfd",
  "simple3d-core",
  "simple3d-export",
  "simple3d-geom",
  "simple3d-import",
  "simple3d-sketch",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
  "winit",
  "winresource",
+ "x11rb",
 ]
 
 [[package]]

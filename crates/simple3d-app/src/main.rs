@@ -50,6 +50,8 @@ mod sketch_nodes;
 mod sketch_tool;
 mod snap;
 mod split_tool;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod startup;
 mod tabs;
 mod toolbar;
 mod theme;
@@ -61,6 +63,10 @@ mod workplane_tool;
 use std::path::PathBuf;
 
 fn main() -> eframe::Result<()> {
+    // Taken before any thread starts; handed back once the window exists (see `startup.rs`).
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let launch = startup::take();
+
     // A project path argument, so file associations work (spec section 10).
     let open: Option<PathBuf> = std::env::args_os().nth(1).map(PathBuf::from);
     if let Some(path) = &open {
@@ -98,6 +104,12 @@ fn main() -> eframe::Result<()> {
         app::APP_NAME,
         options,
         // The shell owns one `App` per window (issue 107).
-        Box::new(move |cc| Ok(Box::new(shell::Shell::new(&cc.egui_ctx, cc.gl.clone(), open)))),
+        Box::new(move |cc| {
+            #[cfg(all(unix, not(target_os = "macos")))]
+            if let Some(token) = launch {
+                startup::complete(token, cc);
+            }
+            Ok(Box::new(shell::Shell::new(&cc.egui_ctx, cc.gl.clone(), open)))
+        }),
     )
 }
