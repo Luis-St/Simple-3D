@@ -69,6 +69,7 @@ pub(super) fn active(app: &App, command: Command) -> bool {
         RoundEdges => app.round_tool.is_some(),
         SplitIntoPieces => app.split_tool.is_some(),
         CutOnFace => app.cut_tool.is_some(),
+        HoleTool => app.hole_tool.is_some(),
         AddWorkplane => app.workplane_tool.is_some(),
         SimplifyMesh => app.simplify_tool.is_some(),
         MeshFunction => app.shape_tool.is_some(),

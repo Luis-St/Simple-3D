@@ -7,9 +7,11 @@
 mod caption;
 mod dropdown;
 mod group;
+mod mode_row;
 mod preset;
 mod preset_lists;
 mod scroll;
+mod simple;
 mod state;
 mod tab_edit_view;
 mod tab_solid;
@@ -22,11 +24,12 @@ mod tool;
 pub(crate) use group::Ribbon;
 pub(crate) use preset::Preset;
 pub(crate) use state::{combine_blocked, tool};
-pub(crate) use tool::{Item, Pick, Tool};
+pub(crate) use tool::{Group, Item, Pick, Tool};
 
 use crate::app::{App, Modal, Status};
 use crate::theme::{self, metric, token};
-use simple3d_core::config::{OpenTarget, RenderEngine, SnapMode};
+use mode_row::tab_row;
+use simple3d_core::config::{Interface, OpenTarget, RenderEngine, SnapMode};
 use simple3d_core::keymap::Command;
 use simple3d_core::scene::GroupOp;
 
@@ -67,8 +70,11 @@ pub(crate) enum Action {
     AddPrimitive(&'static str, Option<usize>),
     /// A tool on ready-made settings.
     Preset(Preset),
+    /// One of the shapes saved on the palette, by its place in the list.
+    AddSaved(usize),
     AddPattern,
     CustomPattern,
+    SetInterface(Interface),
     Open(Modal),
     SaveSelectionAsPrimitive,
     SaveProjectAsPrimitive,
@@ -97,25 +103,44 @@ pub fn set_tab(ctx: &egui::Context, tab: Tab) {
     ctx.data_mut(|data| data.insert_temp(tab_id(), tab));
 }
 
+/// A tab's groups, in order.
+pub(crate) fn groups_of(ribbon: &Ribbon<'_>, tab: Tab) -> Vec<Group> {
+    match tab {
+        Tab::Solid => tab_solid::solid(ribbon),
+        Tab::Mesh => tab_solid::mesh(ribbon),
+        Tab::Edit => tab_edit_view::edit(ribbon),
+        Tab::View => tab_edit_view::view(ribbon),
+        Tab::Utilities => tab_utilities::utilities(ribbon),
+    }
+}
+
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let frame = egui::Frame::NONE.fill(token::SURFACE_2).inner_margin(egui::Margin::symmetric(6, 0));
     let mut tab = current_tab(ctx);
     let mut ribbon = Ribbon::new(app);
+    let simple = ribbon.app.settings.interface == Interface::Simple;
     egui::TopBottomPanel::top("toolbar").frame(frame).exact_height(metric::TOOLBAR).show(ctx, |ui| {
-        tab_row(ui, &mut tab);
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
-            // Moving is needed whatever the tab, so it stands before the groups and never scrolls away.
-            tab_solid::pinned(&mut ribbon, ui);
-            scroll::show(ui, |ui| {
-                ui.horizontal_top(|ui| match tab {
-                    Tab::Solid => tab_solid::solid(&mut ribbon, ui),
-                    Tab::Mesh => tab_solid::mesh(&mut ribbon, ui),
-                    Tab::Edit => tab_edit_view::edit(&mut ribbon, ui),
-                    Tab::View => tab_edit_view::view(&mut ribbon, ui),
-                    Tab::Utilities => tab_utilities::utilities(&mut ribbon, ui),
-                });
+        // The switch and the search stand in the same place in both, so neither moves when switching.
+        let mut area = ui.available_rect_before_wrap();
+        let controls = egui::Rect::from_min_size(
+            egui::pos2(area.right() - mode_row::WIDTH, area.top()),
+            egui::vec2(mode_row::WIDTH, metric::TOOLBAR),
+        );
+        mode_row::show(&mut ribbon, ui, controls);
+        area.max.x = controls.left() - mode_row::GAP;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
+            ui.horizontal(|ui| {
+                ui.set_height(metric::TOOLBAR_TABS);
+                ui.spacing_mut().item_spacing.x = 2.0;
+                if simple {
+                    // Its one tab leads nowhere else, but keeps everything below at the same height.
+                    mode_row::tab_name(ui, "SIMPLE", true);
+                } else {
+                    tab_row(ui, &mut tab);
+                }
             });
+            let groups = if simple { simple::groups(&ribbon) } else { groups_of(&ribbon, tab) };
+            tools(&mut ribbon, ui, groups);
         });
     });
     set_tab(ctx, tab);
@@ -126,32 +151,19 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     }
 }
 
-/// The tab names along the top, the chosen one underlined in the accent.
-fn tab_row(ui: &mut egui::Ui, tab: &mut Tab) {
-    ui.horizontal(|ui| {
-        ui.set_height(metric::TOOLBAR_TABS);
-        ui.spacing_mut().item_spacing.x = 2.0;
-        for option in Tab::ALL {
-            let chosen = *tab == option;
-            let font = egui::FontId::proportional(theme::font::SMALL);
-            let galley = ui.painter().layout_no_wrap(option.label().to_string(), font, token::TEXT_HI);
-            let size = egui::vec2(galley.size().x + 20.0, metric::TOOLBAR_TABS);
-            let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-            response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, chosen, option.label()));
-            let colour = if chosen || response.hovered() { token::TEXT_HI } else { token::TEXT_LO };
-            if response.hovered() && !chosen {
-                ui.painter().rect_filled(rect.shrink2(egui::vec2(0.0, 3.0)), 3.0, token::SURFACE_3);
-            }
-            ui.painter().galley_with_override_text_color(rect.center() - galley.size() / 2.0, galley, colour);
-            if chosen {
-                let line =
-                    egui::Rect::from_min_max(egui::pos2(rect.left() + 6.0, rect.bottom() - 2.0), rect.right_bottom());
-                ui.painter().rect_filled(line.with_max_x(rect.right() - 6.0), 1.0, token::ACCENT);
-            }
-            if response.clicked() {
-                *tab = option;
-            }
-        }
+/// The row of tools: the pinned one, then the groups, which scroll when they do not fit.
+fn tools(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui, groups: Vec<Group>) {
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        // Moving is needed whatever the tab, so it stands before the groups and never scrolls away.
+        tab_solid::pinned(ribbon, ui);
+        scroll::show(ui, |ui| {
+            ui.horizontal_top(|ui| {
+                for group in groups {
+                    ribbon.group(ui, group.name, group.tools);
+                }
+            });
+        });
     });
 }
 
@@ -167,6 +179,12 @@ pub(crate) fn perform(app: &mut App, action: Action, settings_held: bool) {
             }
         }
         Action::Preset(preset) => preset.start(app),
+        Action::AddSaved(index) => {
+            if let Some(entry) = app.library.get(index).cloned() {
+                app.add_library_entry(&entry);
+            }
+        }
+        Action::SetInterface(interface) => app.set_interface(interface),
         Action::AddPattern => app.add_pattern(),
         Action::CustomPattern => app.open_pattern_tool(),
         Action::Open(modal) => app.modal = modal,

@@ -3,9 +3,8 @@
 use super::*;
 use crate::icon::Glyph;
 
-pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
-    let app = ribbon.app;
-
+/// Opening, saving and exchanging files.
+pub(super) fn file(ribbon: &Ribbon<'_>) -> Vec<Tool> {
     let file = [
         (Glyph::New, Command::New),
         (Glyph::Open, Command::Open),
@@ -17,7 +16,14 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     let mut file = Vec::from(file);
     file.insert(2, tab_window::recent(ribbon));
     file.push(ribbon.command(Glyph::Export, Command::Export).presets(preset_lists::export()));
-    ribbon.group(ui, "FILE", file);
+    file
+}
+
+pub(super) fn utilities(ribbon: &Ribbon<'_>) -> Vec<Group> {
+    let mut groups = Vec::new();
+    let app = ribbon.app;
+
+    groups.push(Group::new("FILE", file(ribbon)));
 
     let has_selection = !app.selection.is_empty();
     let has_content = !app.scene.node(app.scene.root()).children.is_empty();
@@ -33,7 +39,7 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
             .hint("Keep the whole document on the palette, to use in any project")
             .enabled(has_content),
     ];
-    ribbon.group(ui, "LIBRARY", library);
+    groups.push(Group::new("LIBRARY", library));
 
     // The settings that were spread over the menus and the status bar, in one place.
     let snap_key = app.keymap.shortcut_text(Command::SnapToGeometry);
@@ -86,10 +92,11 @@ pub(super) fn utilities(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
             .hint("Turn the camera to a new view instantly, with no transition")
             .active(app.settings.reduce_motion),
     ];
-    ribbon.group(ui, "SETTINGS", settings);
+    groups.push(Group::new("SETTINGS", settings));
 
-    tab_window::window(ribbon, ui);
+    groups.push(tab_window::window(ribbon));
 
     let help = vec![ribbon.action(Glyph::About, "About Simple 3D", Action::Open(Modal::About)).caption("About")];
-    ribbon.group(ui, "HELP", help);
+    groups.push(Group::new("HELP", help));
+    groups
 }

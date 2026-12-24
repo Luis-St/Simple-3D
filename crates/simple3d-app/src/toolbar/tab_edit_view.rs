@@ -3,7 +3,8 @@
 use super::*;
 use crate::icon::Glyph;
 
-pub(super) fn edit(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
+pub(super) fn edit(ribbon: &Ribbon<'_>) -> Vec<Group> {
+    let mut groups = Vec::new();
     // Undo and redo say what they would take back, as the Edit menu does.
     let mut undo = ribbon.command(Glyph::Undo, Command::Undo);
     if let Some(label) = ribbon.app.history.undo_label() {
@@ -13,7 +14,7 @@ pub(super) fn edit(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     if let Some(label) = ribbon.app.history.redo_label() {
         redo = redo.hint(format!("Redo {label}"));
     }
-    ribbon.group(ui, "HISTORY", vec![undo, redo]);
+    groups.push(Group::new("HISTORY", vec![undo, redo]));
 
     let clipboard = vec![
         ribbon.command(Glyph::Copy, Command::Copy),
@@ -21,7 +22,7 @@ pub(super) fn edit(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         ribbon.command(Glyph::Paste, Command::Paste),
         ribbon.command(Glyph::Duplicate, Command::Duplicate),
     ];
-    ribbon.group(ui, "CLIPBOARD", clipboard);
+    groups.push(Group::new("CLIPBOARD", clipboard));
 
     let object = vec![
         ribbon.command(Glyph::Edit, Command::Rename),
@@ -29,19 +30,21 @@ pub(super) fn edit(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         ribbon.command(Glyph::Negative, Command::ToggleNegative),
         ribbon.command(Glyph::Delete, Command::Delete),
     ];
-    ribbon.group(ui, "OBJECT", object);
+    groups.push(Group::new("OBJECT", object));
 
     let order =
         vec![ribbon.command(Glyph::MoveUp, Command::MoveUp), ribbon.command(Glyph::MoveDown, Command::MoveDown)];
-    ribbon.group(ui, "ORDER", order);
+    groups.push(Group::new("ORDER", order));
+    groups
 }
 
-pub(super) fn view(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
+pub(super) fn view(ribbon: &Ribbon<'_>) -> Vec<Group> {
+    let mut groups = Vec::new();
     let navigate = vec![
         ribbon.command(Glyph::FrameSelection, Command::FrameSelection),
         ribbon.command(Glyph::FrameAll, Command::FrameAll),
     ];
-    ribbon.group(ui, "NAVIGATE", navigate);
+    groups.push(Group::new("NAVIGATE", navigate));
 
     let views = [
         (Glyph::ViewTop, Command::ViewTop),
@@ -53,7 +56,7 @@ pub(super) fn view(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         (Glyph::ViewIsometric, Command::ViewIsometric),
     ]
     .map(|(glyph, command)| ribbon.command(glyph, command));
-    ribbon.group(ui, "VIEWS", views.into());
+    groups.push(Group::new("VIEWS", views.into()));
 
     let display = [
         (Glyph::Shaded, Command::DisplayShaded),
@@ -61,7 +64,7 @@ pub(super) fn view(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         (Glyph::Wireframe, Command::DisplayWireframe),
     ]
     .map(|(glyph, command)| ribbon.command(glyph, command));
-    ribbon.group(ui, "DISPLAY", display.into());
+    groups.push(Group::new("DISPLAY", display.into()));
 
     let show = [
         (Glyph::Grid, Command::ToggleGrid),
@@ -71,11 +74,12 @@ pub(super) fn view(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         (Glyph::BoundingBox, Command::ToggleBoundingBox),
     ]
     .map(|(glyph, command)| ribbon.command(glyph, command));
-    ribbon.group(ui, "SHOW", show.into());
+    groups.push(Group::new("SHOW", show.into()));
 
     let layout = vec![
         ribbon.command(Glyph::Docks, Command::ToggleDocks),
         ribbon.command(Glyph::ResetLayout, Command::ResetLayout),
     ];
-    ribbon.group(ui, "LAYOUT", layout);
+    groups.push(Group::new("LAYOUT", layout));
+    groups
 }

@@ -25,7 +25,7 @@ pub(super) fn recent(ribbon: &Ribbon<'_>) -> Tool {
         .enabled(!recent.is_empty())
 }
 
-pub(super) fn window(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
+pub(super) fn window(ribbon: &Ribbon<'_>) -> Group {
     let layout = &ribbon.app.settings.layout;
     let panels = Panel::ALL
         .into_iter()
@@ -47,7 +47,7 @@ pub(super) fn window(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         ribbon.command(Glyph::NextTab, Command::NextTab),
         ribbon.list(Glyph::Panels, "Panels", panels).hint("Which side each panel sits on, and which are rolled up"),
     ];
-    ribbon.group(ui, "WINDOW", tools);
+    Group::new("WINDOW", tools)
 }
 
 /// Carry out one of the group's entries.

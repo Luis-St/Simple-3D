@@ -62,6 +62,7 @@ impl App {
             Reassemble => self.open_reassemble_tool(),
             SplitIntoPieces => self.open_split_tool(),
             CutOnFace => self.toggle_cut_tool(),
+            HoleTool => self.toggle_hole_tool(),
             Sketch => self.toggle_sketch_tool(),
             AddWorkplane => self.toggle_workplane_tool(),
             Rejoin => self.rejoin_selection(),
@@ -108,6 +109,9 @@ impl App {
                 crate::dock::reset(self);
                 self.status = Status::Info("Panel layout reset".into());
             }
+
+            ToggleInterface => self.set_interface(self.settings.interface.other()),
+            CommandSearch => self.command_search = Some(Default::default()),
 
             // A transform tool puts the measure tool away: only one can own a click.
             ModeMove => self.pick_transform(Mode::Move),
@@ -226,6 +230,13 @@ impl App {
             self.measure.active = false;
             self.measure.clear();
         }
+    }
+
+    /// Switch between the simple and the advanced window.
+    pub(crate) fn set_interface(&mut self, interface: simple3d_core::config::Interface) {
+        self.settings.interface = interface;
+        self.persist();
+        self.status = Status::Info(format!("{}: {}", interface.label(), interface.description()));
     }
 
     /// Toggle the measure tool; leaving it clears the span so it starts clean next time.

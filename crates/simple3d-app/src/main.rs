@@ -7,6 +7,7 @@
 mod add_popup;
 mod app;
 mod app_chrome;
+mod command_search;
 mod components;
 mod dock;
 // Pointer gestures, executed. Test-only.
@@ -16,11 +17,12 @@ mod cut_tool;
 #[cfg(test)]
 mod gestures;
 // The visual test failures as code, ignored until fixed. Test-only.
-#[cfg(test)]
-mod known_failures;
 mod gizmo;
 mod gpu;
+mod hole_tool;
 mod icon;
+#[cfg(test)]
+mod known_failures;
 mod measure_tool;
 mod mesh_preview;
 mod mirror_tool;
@@ -53,8 +55,8 @@ mod split_tool;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod startup;
 mod tabs;
-mod toolbar;
 mod theme;
+mod toolbar;
 mod ui;
 mod view;
 mod worker;

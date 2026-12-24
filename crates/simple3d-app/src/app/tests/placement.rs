@@ -150,3 +150,18 @@ pub(crate) fn adding_into_a_boolean_group_says_what_the_shape_does_there() {
     let name = app.scene.node(app.primary().unwrap()).name.clone();
     assert_eq!(app.status, Status::Info(format!("Added {name}")));
 }
+
+#[test]
+pub(crate) fn origin_then_surface_puts_only_the_first_shape_at_the_origin() {
+    let mut app = app_in(temp_config_dir("origin-then-surface"));
+    app.settings.placement = Placement::OriginThenSurface;
+    assert!(crate::app::insertion_hint(&app).contains("origin"));
+    app.add_primitive("box", false);
+    assert!(app.placing.is_none(), "the first shape follows the pointer with nothing to rest on");
+    assert_eq!(app.scene.node(app.primary().unwrap()).position, simple3d_geom::Vec3::ZERO);
+    app.reevaluate_for_test();
+    app.add_primitive("cylinder", false);
+    assert!(app.placing.is_some(), "the second shape was left inside the first");
+    app.cancel_placing();
+    assert!(crate::app::insertion_hint(&app).contains("Follows the pointer"));
+}

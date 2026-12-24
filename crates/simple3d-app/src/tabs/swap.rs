@@ -69,6 +69,8 @@ impl App {
         self.arrange_tool = None;
         self.mirror_tool = None;
         self.cut_tool = None;
+        self.close_hole_tool();
+        self.start_card_dismissed = false;
         // A workplane being set up belongs to the other component's frame.
         self.workplane_tool = None;
         self.sketch_tool = None;

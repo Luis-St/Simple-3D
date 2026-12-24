@@ -35,6 +35,7 @@ impl Command {
             Reassemble => "Reassemble into objects",
             SplitIntoPieces => "Split into smaller pieces",
             CutOnFace => "Cut on a face",
+            HoleTool => "Drill a hole",
             Sketch => "Sketch",
             AddWorkplane => "Add a workplane",
             Rejoin => "Join the pieces back together",
@@ -64,6 +65,8 @@ impl Command {
             ToggleBoundingBox => "Show bounding box",
             ToggleDocks => "Hide / show the side docks",
             ResetLayout => "Reset panel layout",
+            ToggleInterface => "Switch between simple and advanced",
+            CommandSearch => "Search commands",
             ModeMove => "Manipulator: move",
             ModeRotate => "Manipulator: rotate",
             ModeResize => "Manipulator: resize",
@@ -96,12 +99,12 @@ impl Command {
             New | Open | CloseTab | NextTab | PreviousTab | Save | SaveAs | Import | Export | Quit => Area::File,
             Undo | Redo | Copy | Cut | Paste | Duplicate | RepeatDuplicate | Delete | Group | Pattern
             | MakeComponent | NewComponent | ConvertToMesh | SimplifyMesh | MeshFunction | RoundEdges | Reassemble
-            | SplitIntoPieces | CutOnFace | Sketch | Rejoin | Rename | ToggleVisibility | ToggleNegative | MoveUp
-            | MoveDown => Area::Edit,
+            | SplitIntoPieces | CutOnFace | HoleTool | Sketch | Rejoin | Rename | ToggleVisibility | ToggleNegative
+            | MoveUp | MoveDown => Area::Edit,
             FrameSelection | FrameAll | ZoomToPointer | ViewTop | ViewBottom | ViewFront | ViewBack | ViewLeft
             | ViewRight | ViewIsometric | ToggleGrid | ToggleAxisX | ToggleAxisY | ToggleAxisZ | ToggleSection
             | AddWorkplane | DisplayShaded | DisplayShadedEdges | DisplayWireframe | ToggleBoundingBox
-            | ToggleDocks | ResetLayout => Area::View,
+            | ToggleDocks | ResetLayout | ToggleInterface | CommandSearch => Area::View,
             ModeMove | ModeRotate | ModeResize | ModeScale | ModePushPull | ModeRevolve | ModeBrush | BrushSmaller
             | BrushLarger | BrushWeaker | BrushStronger | MeasureTool | AlignDistribute | OntoFace | Mirror
             | SnapToGeometry | AddWithSettings | NudgeLeft | NudgeRight | NudgeUp | NudgeDown | NudgeAway

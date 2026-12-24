@@ -9,7 +9,7 @@ use simple3d_core::primitive;
 const QUICK_PRIMITIVES: [&str; 3] = ["box", "cylinder", "sphere"];
 
 /// A transform mode's tool, named as the menu names it.
-fn mode_tool(ribbon: &Ribbon<'_>, mode: Mode) -> Tool {
+pub(super) fn mode_tool(ribbon: &Ribbon<'_>, mode: Mode) -> Tool {
     let (glyph, command) = tool(mode);
     let mut tool = ribbon.command(glyph, command);
     tool.label = mode.label().to_string();
@@ -66,33 +66,26 @@ pub(super) fn pinned(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     ribbon.group(ui, "", tools);
 }
 
-pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
-    let app = ribbon.app;
-
-    let mut create = vec![ribbon.command(Glyph::Sketch, Command::Sketch)];
-    for type_id in QUICK_PRIMITIVES {
-        if let Some(spec) = primitive::lookup(type_id) {
-            create.push(primitive_tool(ribbon, spec));
-        }
+/// The sketch and the shapes, which both interfaces start with.
+pub(super) fn shapes(ribbon: &Ribbon<'_>) -> Vec<Tool> {
+    let mut tools = vec![ribbon.command(Glyph::Sketch, Command::Sketch)];
+    let quick = QUICK_PRIMITIVES.into_iter().filter_map(primitive::lookup);
+    tools.extend(quick.map(|spec| primitive_tool(ribbon, spec)));
+    let mut more = more_shapes();
+    // The saved shapes too, since the simple interface has no palette to find them on.
+    let saved = ribbon.app.library.iter().enumerate();
+    let saved: Vec<Item> =
+        saved.map(|(index, entry)| Pick::new(entry.name.clone(), Action::AddSaved(index)).into()).collect();
+    if !saved.is_empty() {
+        more.extend([Item::Separator, Item::Menu("Saved".to_string(), saved)]);
     }
-    create.push(
-        ribbon.list(Glyph::MoreShapes, "More shapes", more_shapes()).caption("More").hint("Every other shape, by kind"),
-    );
-    let pattern = ribbon.command(Glyph::Pattern, Command::Pattern).items(preset_lists::pattern());
-    create.push(if app.selection.is_empty() { pattern.hint(crate::app_chrome::EMPTY_PATTERN) } else { pattern });
-    create.push(mode_tool(ribbon, Mode::Revolve).presets(preset_lists::revolve()));
-    ribbon.group(ui, "CREATE", create);
+    tools.push(ribbon.list(Glyph::MoreShapes, "More shapes", more).caption("More").hint("Every other shape, by kind"));
+    tools
+}
 
-    let modify = vec![
-        mode_tool(ribbon, Mode::PushPull),
-        ribbon.command(Glyph::Round, Command::RoundEdges).presets(preset_lists::round(app)),
-        ribbon.command(Glyph::Split, Command::SplitIntoPieces).presets(preset_lists::split(app)),
-        ribbon.command(Glyph::CutOnFace, Command::CutOnFace).presets(preset_lists::cut(app)),
-        ribbon.command(Glyph::Rejoin, Command::Rejoin),
-    ];
-    ribbon.group(ui, "MODIFY", modify);
-
-    // Booleans are actions, not modes: dimmed with the reason when the selection cannot be combined.
+/// The booleans, as actions rather than modes: dimmed with the reason when the selection cannot be
+/// combined.
+pub(super) fn booleans(ribbon: &Ribbon<'_>) -> Vec<Tool> {
     let blocked = combine_blocked(ribbon.app.selection.len());
     let mut combine: Vec<Tool> = [
         (GroupOp::Union, Glyph::Union),
@@ -108,10 +101,33 @@ pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
     })
     .collect();
     combine.push(group_tool(ribbon));
-    ribbon.group(ui, "COMBINE", combine);
+    combine
+}
+
+pub(super) fn solid(ribbon: &Ribbon<'_>) -> Vec<Group> {
+    let mut groups = Vec::new();
+    let app = ribbon.app;
+
+    let mut create = shapes(ribbon);
+    let pattern = ribbon.command(Glyph::Pattern, Command::Pattern).items(preset_lists::pattern());
+    create.push(if app.selection.is_empty() { pattern.hint(crate::app_chrome::EMPTY_PATTERN) } else { pattern });
+    create.push(mode_tool(ribbon, Mode::Revolve).presets(preset_lists::revolve()));
+    groups.push(Group::new("CREATE", create));
+
+    let modify = vec![
+        mode_tool(ribbon, Mode::PushPull),
+        ribbon.command(Glyph::Round, Command::RoundEdges).presets(preset_lists::round(app)),
+        ribbon.command(Glyph::Split, Command::SplitIntoPieces).presets(preset_lists::split(app)),
+        ribbon.command(Glyph::CutOnFace, Command::CutOnFace).presets(preset_lists::cut(app)),
+        ribbon.command(Glyph::Hole, Command::HoleTool).presets(preset_lists::hole(app)),
+        ribbon.command(Glyph::Rejoin, Command::Rejoin),
+    ];
+    groups.push(Group::new("MODIFY", modify));
+
+    groups.push(Group::new("COMBINE", booleans(ribbon)));
 
     let transform = [Mode::Rotate, Mode::Resize, Mode::Scale].map(|mode| mode_tool(ribbon, mode));
-    ribbon.group(ui, "TRANSFORM", transform.into());
+    groups.push(Group::new("TRANSFORM", transform.into()));
 
     let arrange = vec![
         ribbon.command(Glyph::Arrange, Command::AlignDistribute).presets(preset_lists::arrange()),
@@ -120,7 +136,7 @@ pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
         ribbon.command(Glyph::Duplicate, Command::Duplicate),
         ribbon.command(Glyph::RepeatDuplicate, Command::RepeatDuplicate),
     ];
-    ribbon.group(ui, "ARRANGE", arrange);
+    groups.push(Group::new("ARRANGE", arrange));
 
     let construct = vec![
         ribbon.command(Glyph::Workplane, Command::AddWorkplane).presets(preset_lists::workplane(app)),
@@ -129,29 +145,32 @@ pub(super) fn solid(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
             .hint("Drag the grip in the plane to slide it")
             .presets(preset_lists::section()),
     ];
-    ribbon.group(ui, "CONSTRUCT", construct);
+    groups.push(Group::new("CONSTRUCT", construct));
 
     let inspect = vec![ribbon.command(Glyph::Measure, Command::MeasureTool).hint("Measure between two features")];
-    ribbon.group(ui, "INSPECT", inspect);
+    groups.push(Group::new("INSPECT", inspect));
 
     let component = vec![
         ribbon.command(Glyph::Component, Command::MakeComponent),
         ribbon.command(Glyph::NewComponent, Command::NewComponent),
     ];
-    ribbon.group(ui, "COMPONENT", component);
+    groups.push(Group::new("COMPONENT", component));
+    groups
 }
 
-pub(super) fn mesh(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui) {
+pub(super) fn mesh(ribbon: &Ribbon<'_>) -> Vec<Group> {
+    let mut groups = Vec::new();
     let convert = vec![
         ribbon.command(Glyph::Mesh, Command::ConvertToMesh),
         ribbon.command(Glyph::Reassemble, Command::Reassemble).presets(preset_lists::reassemble()),
     ];
-    ribbon.group(ui, "CONVERT", convert);
+    groups.push(Group::new("CONVERT", convert));
 
     let modify = vec![
         mode_tool(ribbon, Mode::Brush).items(preset_lists::brush(ribbon.app)),
         ribbon.command(Glyph::Simplify, Command::SimplifyMesh).presets(preset_lists::simplify()),
         ribbon.command(Glyph::MeshFunction, Command::MeshFunction).presets(preset_lists::shape()),
     ];
-    ribbon.group(ui, "MODIFY", modify);
+    groups.push(Group::new("MODIFY", modify));
+    groups
 }

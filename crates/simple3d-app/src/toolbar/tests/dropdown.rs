@@ -17,6 +17,7 @@ fn lists(app: &App) -> Vec<(&'static str, Vec<Pick>)> {
         ("revolve", lists::revolve()),
         ("split", lists::split(app)),
         ("cut", lists::cut(app)),
+        ("hole", lists::hole(app)),
         ("arrange", lists::arrange()),
         ("mirror", lists::mirror()),
         ("workplane", lists::workplane(app)),

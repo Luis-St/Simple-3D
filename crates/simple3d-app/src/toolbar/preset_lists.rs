@@ -5,6 +5,7 @@ use super::preset::Preset;
 use super::*;
 use crate::arrange_tool::Side;
 use crate::mirror_tool::MirrorBy;
+use simple3d_core::config::{HoleHead, HoleSettings, SCREW_SIZES};
 use simple3d_core::pattern;
 use simple3d_core::scene::RoundKind;
 use simple3d_core::unit::format_length;
@@ -73,6 +74,19 @@ pub(super) fn cut(app: &App) -> Vec<Pick> {
         area("Medium area", 50.0),
         area("Large area", 100.0),
     ]
+}
+
+pub(super) fn hole(app: &App) -> Vec<Pick> {
+    let stock = HoleSettings::default();
+    let of = |label: String, hole: HoleSettings| {
+        pick(&label, Preset::Hole(hole)).detail(length(app, hole.diameter)).hint("Through the whole object")
+    };
+    let screws = SCREW_SIZES[..4].iter().flat_map(|size| {
+        [HoleHead::Countersunk, HoleHead::Counterbored].map(|head| {
+            of(format!("{} {}", size.name, head.label().to_lowercase()), HoleSettings { head, ..stock }.for_screw(size))
+        })
+    });
+    std::iter::once(of("Default".to_string(), stock).hint(STOCK)).chain(screws).collect()
 }
 
 pub(super) fn arrange() -> Vec<Pick> {

@@ -204,6 +204,12 @@ pub struct App {
     pub mirror_tool: Option<crate::mirror_tool::MirrorTool>,
     /// The cut-on-a-face tool's window (issue 130); see [`crate::cut_tool`].
     pub cut_tool: Option<crate::cut_tool::CutTool>,
+    /// The hole tool's window; see [`crate::hole_tool`].
+    pub hole_tool: Option<crate::hole_tool::HoleTool>,
+    /// Whether the start card was sent away to begin with an empty view; a new document shows it again.
+    pub(crate) start_card_dismissed: bool,
+    /// The command search, while open; see [`crate::command_search`].
+    pub(crate) command_search: Option<crate::command_search::CommandSearch>,
     /// Objects being cut in two along a face's plane (issue 130).
     pub cut_job: Option<crate::worker::CutJob>,
     /// The tool putting a workplane down or changing one (issue 125); see [`crate::workplane_tool`].

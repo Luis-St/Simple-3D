@@ -57,6 +57,7 @@ fn harness_stepping(name: &str, step_dt: f32, setup: impl FnOnce(&mut App)) -> H
     let dir = crate::app::tests::temp_config_dir(name);
 
     let mut app = App::with_config_dir(&egui::Context::default(), None, dir);
+    app.settings.interface = simple3d_core::config::Interface::Advanced;
     // The app opens empty, so add the shape the gestures act on.
     let root = app.scene.root();
     let plate = app.scene.add_primitive("plate", root, 0).expect("the plate is in the registry");

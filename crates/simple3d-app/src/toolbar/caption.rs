@@ -32,6 +32,7 @@ pub(super) fn of(command: Command) -> Option<&'static str> {
         ResetLayout => "Reset",
         MeshFunction => "Function",
         CutOnFace => "Cut face",
+        HoleTool => "Hole",
         Rejoin => "Rejoin",
         RoundEdges => "Round",
         SimplifyMesh => "Simplify",

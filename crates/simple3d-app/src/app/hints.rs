@@ -49,7 +49,7 @@ pub fn insertion_hint(app: &App) -> String {
         simple3d_core::unit::format_length(at.z, unit),
         unit.suffix()
     );
-    match app.settings.placement {
+    match app.placement_beside(app.settings.placement, None) {
         Placement::Origin => match app.workplane() {
             Some(plane) => format!("Lands at the middle of {}: {where_}.", plane.name),
             None => format!("Lands at the origin: {where_}."),
@@ -59,7 +59,7 @@ pub fn insertion_hint(app: &App) -> String {
             format!("Lands at {where_}. Shift+right-click in the viewport to put the 3D cursor somewhere else.")
         }
         Placement::ViewCentre => format!("Lands at what the camera is looking at: {where_}."),
-        Placement::OnSurface => {
+        Placement::OnSurface | Placement::OriginThenSurface => {
             "Follows the pointer onto the surface under it; click to put it down, Escape to take it back.".to_string()
         }
         Placement::BesideSelection => {

@@ -24,6 +24,9 @@ pub(crate) fn settings_round_trip_and_tolerate_a_partial_file() {
     assert_eq!(partial.rotate_snap_deg, 15.0);
     // Before engines existed, the build drew in software.
     assert_eq!(partial.render_engine, RenderEngine::Cpu);
+    // Whoever has a settings file already keeps the window they know; only a new installation starts simple.
+    assert_eq!(partial.interface, Interface::Advanced);
+    assert_eq!(AppSettings::default().interface, Interface::Simple);
     // A missing compress switch defaults to on (issue 105).
     assert!(partial.last_export_compress, "an older settings file would keep writing uncompressed packages");
     // Turning it off is remembered.
@@ -83,4 +86,16 @@ pub(crate) fn the_size_anchor_survives_the_file_and_an_older_per_axis_one_reads_
     let settings = AppSettings { size_anchor: SizeAnchor::Centre, ..AppSettings::default() };
     let back: AppSettings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
     assert_eq!(back.size_anchor, SizeAnchor::Centre);
+}
+
+#[test]
+pub(crate) fn a_screw_size_fits_every_head_and_is_recognised_again() {
+    for size in &SCREW_SIZES {
+        for head in HoleHead::ALL {
+            let hole = HoleSettings { head, ..HoleSettings::default() }.for_screw(size);
+            assert_eq!(hole.screw().map(|found| found.name), Some(size.name), "{} {head:?}", size.name);
+            assert!(hole.width() >= hole.diameter);
+        }
+    }
+    assert_eq!(HoleSettings::default().screw(), None, "a round 5 mm hole is no screw's");
 }

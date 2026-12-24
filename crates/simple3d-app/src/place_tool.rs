@@ -21,6 +21,8 @@ use simple3d_geom::Vec3;
 mod face;
 use face::{Caught, Face};
 mod outline;
+mod spot;
+pub(crate) use spot::Spot;
 
 /// The shape being put down.
 #[derive(Clone, Debug)]
@@ -41,7 +43,7 @@ impl App {
     /// Let a just-added shape follow the pointer, under the "On a surface" placement. Nothing that
     /// has no shape yet (an empty group or pattern) follows.
     pub(crate) fn start_placing(&mut self, id: NodeId) {
-        if self.settings.placement == Placement::OnSurface {
+        if self.placement_beside(self.settings.placement, Some(id)) == Placement::OnSurface {
             self.start_placing_now(id);
         }
     }

@@ -76,7 +76,29 @@ pub(crate) struct Tool {
     pub enabled: bool,
 }
 
+/// Related tools under one name.
+pub(crate) struct Group {
+    pub name: &'static str,
+    pub tools: Vec<Tool>,
+}
+
+impl Group {
+    pub fn new(name: &'static str, tools: Vec<Tool>) -> Group {
+        Group { name, tools }
+    }
+}
+
 impl Tool {
+    /// The tool as an entry of a dropdown: what a click does, or its own list as a submenu.
+    pub fn into_item(self) -> Item {
+        match self.action {
+            Some(action) => {
+                Pick::new(self.label, action).detail(self.shortcut).hint(self.hint).enabled(self.enabled).into()
+            }
+            None => Item::Menu(self.label, self.items),
+        }
+    }
+
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self

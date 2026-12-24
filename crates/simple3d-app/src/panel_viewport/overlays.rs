@@ -27,8 +27,8 @@ pub(crate) fn overlays(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, view:
         }
     }
 
-    // While sketching the clicks are the sketch's, so the manipulator would only be in the way.
-    if let Some(id) = app.primary().filter(|_| app.sketch_tool.is_none()) {
+    // While sketching or drilling the clicks are the tool's, so the manipulator would only be in the way.
+    if let Some(id) = app.primary().filter(|_| app.sketch_tool.is_none() && app.hole_tool.is_none()) {
         if let Some(gizmo) = app.gizmo_for(id) {
             draw_gizmo(app, &painter, ui, &gizmo, view, app.scene.node(id).is_group() || app.scene.node(id).is_split());
         }
@@ -77,6 +77,9 @@ pub(crate) fn overlays(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, view:
 
     // The plane the model is cut along (issue 130).
     crate::cut_tool::draw(app, ui, &painter, view);
+
+    // The hole a click would drill.
+    crate::hole_tool::draw(app, &painter, view);
 
     // The workplane being put down or worked on (issue 125).
     crate::workplane_tool::draw(app, ui, &painter, view);

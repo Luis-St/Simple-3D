@@ -15,6 +15,7 @@ impl App {
             || self.recording.is_some()
             || self.keymap_conflict.is_some()
             || self.rename.is_some()
+            || self.command_search.is_some()
         {
             // The release ending a modifier hold will land elsewhere, so drop the hold in progress.
             self.shortcut_mods.reset();
@@ -49,6 +50,10 @@ impl App {
         }
         if self.cut_tool.is_some() && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.close_cut_tool();
+            return;
+        }
+        if self.hole_tool.is_some() && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.close_hole_tool();
             return;
         }
         // Escape abandons a brush stroke in progress (issue 127).

@@ -13,6 +13,9 @@ pub struct AppSettings {
     pub properties_width: f32,
     /// Which panel is in which dock, and what is rolled up. A user preference, not project data.
     pub layout: Layout,
+    /// How much the window shows at once; older files read as everything, as before.
+    #[serde(default = "Interface::of_older_files")]
+    pub interface: Interface,
     /// Suppress the view cube's camera transition and other self-moving animation.
     pub reduce_motion: bool,
     /// Draw dialogs inside the main window rather than as real windows (issue 53). Off by default.
@@ -78,6 +81,9 @@ pub struct AppSettings {
     /// The last reassembly settings (issue 108); older files read as the default.
     #[serde(default)]
     pub last_reassemble: simple3d_geom::reassemble::Reassemble,
+    /// What the hole tool drilled last; older files read as the default.
+    #[serde(default)]
+    pub last_hole: HoleSettings,
     pub recent_files: Vec<PathBuf>,
 }
 
@@ -89,6 +95,7 @@ impl Default for AppSettings {
             outliner_width: 260.0,
             properties_width: 320.0,
             layout: Layout::default(),
+            interface: Interface::default(),
             reduce_motion: false,
             embed_dialogs: false,
             display_mode: DisplayMode::ShadedWithEdges,
@@ -114,6 +121,7 @@ impl Default for AppSettings {
             last_shaping: simple3d_geom::shaping::Shaping::default(),
             last_brush: simple3d_geom::brush::Brush::default(),
             last_reassemble: simple3d_geom::reassemble::Reassemble::default(),
+            last_hole: HoleSettings::default(),
             recent_files: Vec::new(),
         }
     }

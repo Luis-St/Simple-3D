@@ -36,6 +36,7 @@ pub enum Command {
     Reassemble,
     SplitIntoPieces,
     CutOnFace,
+    HoleTool,
     Sketch,
     Rejoin,
     Rename,
@@ -66,6 +67,8 @@ pub enum Command {
     ToggleBoundingBox,
     ToggleDocks,
     ResetLayout,
+    ToggleInterface,
+    CommandSearch,
 
     ModeMove,
     ModeRotate,

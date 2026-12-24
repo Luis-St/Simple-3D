@@ -16,7 +16,9 @@ use simple3d_core::scene::Scene;
 /// An `App` on a headless context with a throwaway config directory.
 fn headless_app() -> App {
     let dir = crate::app::tests::temp_config_dir("props");
-    App::with_config_dir(&egui::Context::default(), None, dir)
+    let mut app = App::with_config_dir(&egui::Context::default(), None, dir);
+    app.settings.interface = simple3d_core::config::Interface::Advanced;
+    app
 }
 
 fn two_plates(app: &mut App) -> (NodeId, NodeId) {

@@ -63,6 +63,8 @@ impl Keymap {
         set(SplitIntoPieces, Chord::ctrl_shift("K"));
         // Cut on a face (issue 130): C for cut, free with Alt in every preset.
         set(CutOnFace, Chord::alt("C"));
+        // Drill a hole: H for hole, free with Alt in every preset.
+        set(HoleTool, Chord::alt("H"));
         // Sketch (issue 74): S for sketch, free with Alt in every preset.
         set(Sketch, Chord::alt("S"));
         // Rejoin (issue 82): J for join, one key along from K.
@@ -101,6 +103,10 @@ impl Keymap {
         // Tab clears the docks, leaving the viewport alone with the model.
         set(ToggleDocks, Chord::key("Tab"));
         set(ResetLayout, Chord::ctrl_shift("L"));
+        // Simple or advanced: E for everything.
+        set(ToggleInterface, Chord::ctrl_shift("E"));
+        // Search commands, on the key other programs have it on.
+        set(CommandSearch, Chord::ctrl("K"));
 
         set(NudgeLeft, Chord::key("Left"));
         set(NudgeRight, Chord::key("Right"));

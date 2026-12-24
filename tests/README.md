@@ -19,11 +19,11 @@ Each test case is one Markdown file named after what it checks.
 | `editing` | Undo, redo, the clipboard and deleting |
 | `value-fields` | Expressions, units, deltas, scrubbing and committing in numeric fields |
 | `snapping` | Snapping to corners, edges, grid lines and other bodies |
-| `tools` | Mirror, align and distribute, measure, push/pull, round and bevel, section view, cut on a face, workplanes, origin planes, revolve and pattern |
+| `tools` | Mirror, align and distribute, measure, holes, push/pull, round and bevel, section view, cut on a face, workplanes, origin planes, revolve and pattern |
 | `sketch` | Sketch planes, drawing and editing tools, constraints, dimensions, selection, grid and view |
 | `mesh` | Simplify, reassemble, mesh functions, the brush and smooth shading |
 | `viewport` | Camera, orientation cube, grid and axes, display modes, bounding box, selection highlight and the GPU renderer |
-| `window` | Launching from the desktop, toolbar, docks, tabs and windows, status bar, dialogs and in-place popups |
+| `window` | Launching from the desktop, the simple and the advanced interface, the command search, toolbar, docks, tabs and windows, status bar, dialogs and in-place popups |
 | `keymap` | Presets, rebinding and conflicts |
 | `files` | Project files, portable mode, export and import |
 
@@ -45,3 +45,5 @@ The dev build is started with `./run.sh`, which builds it and opens the applicat
 A release build from `cargo run --release -p simple3d-app` behaves the same and is closer to what is shipped.
 Each test starts from a new, empty project unless its preconditions say otherwise,
 so that state left over from an earlier test cannot change the result.
+The window is switched to Advanced at the right end of the toolbar unless the preconditions say Simple,
+because a new installation starts in Simple and most tests use tabs and panels that only Advanced shows.

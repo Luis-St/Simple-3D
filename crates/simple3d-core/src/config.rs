@@ -4,6 +4,10 @@
 
 mod display;
 pub use display::{DisplayMode, RenderEngine};
+mod hole;
+pub use hole::{HoleHead, HoleSettings, ScrewSize, SCREW_SIZES};
+mod interface;
+pub use interface::Interface;
 mod snap;
 pub use snap::SnapMode;
 mod size;

@@ -117,7 +117,7 @@ impl App {
         // Evaluated again with the shape in the model, no longer a template.
         self.touch();
         self.status = Status::Info(format!("Added {}", self.scene.node(adding.id).name));
-        if adding.placement == Placement::OnSurface {
+        if self.placement_beside(adding.placement, Some(adding.id)) == Placement::OnSurface {
             self.start_placing_now(adding.id);
         }
     }
@@ -204,7 +204,7 @@ fn body(app: &mut App, ui: &mut egui::Ui, adding: &Adding) {
             }
         },
     );
-    if adding.placement == Placement::OnSurface {
+    if app.placement_beside(adding.placement, Some(adding.id)) == Placement::OnSurface {
         ui.label(theme::hint("After Add it follows the pointer onto a surface; click to put it down."));
     }
     crate::panel_properties::transform(app, ui, &targets, crate::panel_properties::ADD_POPUP_ROW);

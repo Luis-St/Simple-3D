@@ -46,6 +46,8 @@ impl App {
             self.record_window_shape(ctx);
             self.persist_settings_if_changed(ctx);
         }
+        // Before anything else reads the keys the search is steered by.
+        crate::command_search::keys(self, ctx);
         // At the top and over the full width, before the docks claim the sides (issue 78).
         crate::toolbar::show(self, ctx);
         self.status_bar(ctx);
@@ -61,6 +63,7 @@ impl App {
         crate::arrange_tool::show(self, ctx);
         crate::mirror_tool::show(self, ctx);
         crate::cut_tool::show(self, ctx);
+        crate::hole_tool::show(self, ctx);
         crate::workplane_tool::show(self, ctx);
         crate::sketch_tool::show(self, ctx);
         crate::size_tool::show(self, ctx);
@@ -75,6 +78,7 @@ impl App {
         crate::pattern_tool::show(self, ctx);
         crate::noise_popup::show(self, ctx);
         crate::add_popup::show(self, ctx);
+        crate::command_search::show(self, ctx);
         crate::dock::resolve_drag(self, ctx);
         // Tab drags leaving the window (issue 107), after the panels so the tab row's rect is known.
         crate::tabs::resolve_drag(self, ctx);

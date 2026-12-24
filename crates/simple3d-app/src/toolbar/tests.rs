@@ -1,6 +1,7 @@
 //! The toolbar (issue 78): its place in the window, its tabs, and that its entries act.
 
 mod dropdown;
+mod simple;
 mod window;
 
 use super::*;

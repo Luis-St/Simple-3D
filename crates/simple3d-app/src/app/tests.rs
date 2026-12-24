@@ -103,6 +103,7 @@ pub(crate) fn two_boxes(
 fn app_in(config_dir: PathBuf) -> App {
     let ctx = egui::Context::default();
     let mut app = App::with_config_dir(&ctx, None, config_dir);
+    app.settings.interface = simple3d_core::config::Interface::Advanced;
     // The gizmo needs a viewport for screen-facing axes, and an evaluation for the node's place.
     app.viewport_rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0));
     app.reevaluate_for_test();

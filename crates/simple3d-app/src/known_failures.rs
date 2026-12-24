@@ -41,6 +41,8 @@ pub(crate) const RED: Colour = Colour([0xD0, 0x20, 0x20]);
 pub(crate) fn empty_app(tag: &str) -> App {
     let dir = crate::app::tests::temp_config_dir(&format!("known-{tag}"));
     let mut app = App::with_config_dir(&egui::Context::default(), None, dir);
+    // The cases were written for the whole window; the simple one has tests of its own.
+    app.settings.interface = simple3d_core::config::Interface::Advanced;
     app.viewport_rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0));
     app.reevaluate_for_test();
     app

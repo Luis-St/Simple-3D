@@ -126,6 +126,11 @@ portable.
   replacing what is open, a file already open is shown rather than opened twice,
   and Ctrl+Tab walks the row. Closing a document with unsaved changes asks first,
   and so does quitting while any tab has them.
+- **Simple or advanced.** The simple interface shows one row of tools that
+  follows the selection, the advanced one every tab and panel, and Ctrl+K finds
+  any command or shape by typing what it does.
+- **Holes by clicking.** Pick a screw size and a head, then click a face for
+  each hole. It goes through that object alone and moves with it.
 - **A window you can rearrange.** Panels move between the two docks by dragging
   their header and roll up by clicking it; Tab hides both docks and View ▸ Reset
   panel layout puts them back. The arrangement survives a restart. The

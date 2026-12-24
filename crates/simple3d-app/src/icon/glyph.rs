@@ -101,6 +101,10 @@ pub enum Glyph {
     OntoFace,
     /// A box sliced in two along a dashed line: cut on a face (issue 130).
     CutOnFace,
+    /// A slab with a round opening under a drill's arrow: the hole tool.
+    Hole,
+    /// Three dots: the tools not shown.
+    More,
     /// Two halves pushed back together: rejoin a split.
     Rejoin,
     /// A coarse polygon of few facets: simplify a mesh (issue 106).

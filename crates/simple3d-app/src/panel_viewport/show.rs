@@ -43,6 +43,10 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 // Cutting on a face, the clicks pick the face (issue 130).
                 let view = app.current_view();
                 crate::cut_tool::interact(app, ui, &response, &view);
+            } else if crate::hole_tool::wants_pointer(app) {
+                // Drilling, each click is a hole.
+                let view = app.current_view();
+                crate::hole_tool::interact(app, ui, &response, &view);
             } else if crate::workplane_tool::wants_pointer(app) {
                 // Putting a workplane down, the clicks pick the face (issue 125).
                 let view = app.current_view();
@@ -81,6 +85,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         let view = app.current_view();
         view_cube_paint(app, ui, &cube);
         overlays(app, ui, rect, &view);
+        start_card(app, ui, rect);
     });
 }
 

@@ -55,6 +55,8 @@ pub mod metric {
     pub const TOOLBAR: f32 = 112.0;
     /// The toolbar's row of tab names.
     pub const TOOLBAR_TABS: f32 = 22.0;
+    /// The interface switch and the command search beside the tools.
+    pub const TOOLBAR_CONTROL: f32 = 30.0;
     /// The document tab row under the toolbar (issue 61).
     pub const TAB_BAR: f32 = 26.0;
     /// The dialog button row's height and each button's size, shared by every dialog.

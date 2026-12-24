@@ -31,6 +31,7 @@ mod repeat_duplicate;
 pub(crate) use csg::*;
 mod commands;
 mod csg_plan;
+mod example;
 mod export;
 mod features;
 mod features_line;

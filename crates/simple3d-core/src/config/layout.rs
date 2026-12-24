@@ -18,11 +18,20 @@ pub enum Placement {
     /// Wherever the pointer puts it down: it follows the pointer over the model's surfaces, resting
     /// on the one under it, until a click (issue 117).
     OnSurface,
+    /// The first shape at the origin, and every later one on a surface, as [`Placement::OnSurface`]:
+    /// with a model there the origin is usually inside it, which hid the new shape.
+    OriginThenSurface,
 }
 
 impl Placement {
-    pub const ALL: [Placement; 5] =
-        [Placement::Origin, Placement::Cursor, Placement::ViewCentre, Placement::BesideSelection, Placement::OnSurface];
+    pub const ALL: [Placement; 6] = [
+        Placement::Origin,
+        Placement::Cursor,
+        Placement::ViewCentre,
+        Placement::BesideSelection,
+        Placement::OnSurface,
+        Placement::OriginThenSurface,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -31,6 +40,7 @@ impl Placement {
             Placement::ViewCentre => "View centre",
             Placement::BesideSelection => "Beside selection",
             Placement::OnSurface => "On a surface",
+            Placement::OriginThenSurface => "Origin, then surface",
         }
     }
 }

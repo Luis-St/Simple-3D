@@ -25,6 +25,17 @@ pub(super) fn paint(pen: &Pen<'_>, glyph: Glyph) -> bool {
             pen.line(&[(0.60, 0.20), (0.90, 0.20), (0.90, 0.80), (0.60, 0.80)]);
             dashed(pen, (0.50, 0.04), (0.50, 0.96), 4);
         }
+        // A slab seen from above with a hole in it, and the way it is drilled.
+        Glyph::Hole => {
+            pen.closed(&[(0.04, 0.66), (0.50, 0.42), (0.96, 0.66), (0.50, 0.92)]);
+            pen.ellipse(0.50, 0.67, 0.17, 0.09, 0.0, TAU);
+            pen.arrow((0.50, 0.06), (0.50, 0.58));
+        }
+        Glyph::More => {
+            for x in [0.20, 0.50, 0.80] {
+                pen.disc(x, 0.50, 0.08, pen.colour);
+            }
+        }
         // Two halves with arrows pushing them back together.
         Glyph::Rejoin => {
             pen.closed(&[(0.08, 0.40), (0.36, 0.40), (0.36, 0.92), (0.08, 0.92)]);

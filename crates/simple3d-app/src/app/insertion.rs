@@ -85,6 +85,25 @@ impl App {
         Some(id)
     }
 
+    /// What `placement` comes to for `new`, a node just added, or for the next one: the placement
+    /// that depends on it is the origin until there is a solid to put something on.
+    pub(crate) fn placement_beside(&self, placement: Placement, new: Option<NodeId>) -> Placement {
+        if placement != Placement::OriginThenSurface {
+            return placement;
+        }
+        let solid = |id: NodeId| {
+            let node = self.scene.node(id);
+            id != self.scene.root() && !node.is_group() && !node.is_pattern() && node.adds()
+        };
+        let own = |id: NodeId| new.is_some_and(|new| id == new || self.scene.is_ancestor_of(new, id));
+        let there = self.scene.depth_first().into_iter().any(|id| solid(id) && !own(id));
+        if there {
+            Placement::OnSurface
+        } else {
+            Placement::Origin
+        }
+    }
+
     /// The side of the selection a shape added beside it goes on: the face of the selection's box
     /// that looks most towards the camera, so it lands on the face being looked at.
     pub fn beside_side(&self) -> (usize, f64) {
@@ -123,7 +142,8 @@ impl App {
     pub(crate) fn landing(&self, placement: Placement, near_face: f64) -> Vec3 {
         let origin = self.work_origin();
         match placement {
-            Placement::Origin => origin,
+            // Where the first shape goes; a later one follows the pointer from there.
+            Placement::Origin | Placement::OriginThenSurface => origin,
             // Put down where it is first, until the pointer carries it onto a surface.
             Placement::Cursor | Placement::OnSurface => self.cursor.unwrap_or(origin),
             Placement::ViewCentre => {

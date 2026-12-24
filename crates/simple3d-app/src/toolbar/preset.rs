@@ -5,6 +5,7 @@ use super::*;
 use crate::arrange_tool::{Arrange, Side};
 use crate::gizmo::Mode;
 use crate::mirror_tool::MirrorBy;
+use simple3d_core::config::HoleSettings;
 use simple3d_core::pattern;
 use simple3d_core::primitive::ParamValue;
 use simple3d_core::scene::RoundKind;
@@ -24,6 +25,7 @@ pub(crate) enum Preset {
     Split(Tiling),
     /// The sides of the area cut in, or endlessly.
     Cut(Option<[f64; 2]>),
+    Hole(HoleSettings),
     Align([Option<Side>; 3]),
     /// Along this axis.
     Distribute(usize),
@@ -79,6 +81,12 @@ impl Preset {
                 if let Some(tool) = app.cut_tool.as_mut() {
                     tool.limited = area.is_some();
                     tool.size = area.unwrap_or(tool.size);
+                }
+            }
+            Preset::Hole(hole) => {
+                app.settings.last_hole = hole;
+                if app.hole_tool.is_none() {
+                    app.open_hole_tool();
                 }
             }
             Preset::Align(sides) => arrange(app, |tool| {

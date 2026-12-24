@@ -37,6 +37,7 @@ impl App {
         self.arrange_tool = None;
         self.mirror_tool = None;
         self.cut_tool = None;
+        self.close_hole_tool();
         self.workplane_tool = None;
         self.sketch_tool = None;
     }

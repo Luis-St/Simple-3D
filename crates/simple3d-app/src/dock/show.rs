@@ -3,14 +3,14 @@
 use super::*;
 use crate::app::App;
 use crate::theme::{metric, token};
-use simple3d_core::config::{Panel, Side};
+use simple3d_core::config::{Interface, Panel, Side};
 
 /// Draw one dock; everything it changes is on `app`.
 pub fn show(app: &mut App, ctx: &egui::Context, side: Side) {
     if app.settings.layout.docks_hidden {
         return;
     }
-    let panels = app.settings.layout.panels(side).to_vec();
+    let panels = shown_panels(app, side);
     // While sketching the editor's panel takes the right dock's place, whatever it holds (issue 74).
     let sketching = side == Side::Right && crate::sketch_tool::in_dock(app);
     if panels.is_empty() && !sketching {
@@ -42,7 +42,8 @@ pub fn show(app: &mut App, ctx: &egui::Context, side: Side) {
                 app.dock_headers.push((side, Vec::new()));
                 return;
             }
-            let filler = app.settings.layout.filler(side);
+            // The panel taking the leftover height: the last one shown that is not rolled up.
+            let filler = panels.iter().rev().copied().find(|panel| !app.settings.layout.is_collapsed(*panel));
             let mut centres: Vec<f32> = Vec::new();
 
             // Panels above the filler stack from the top, those below from the bottom, keeping layout order.
@@ -73,6 +74,18 @@ pub fn show(app: &mut App, ctx: &egui::Context, side: Side) {
         Side::Right => app.settings.properties_width = new_width,
     }
     app.dock_rects.push((side, response.response.rect));
+}
+
+/// A dock's panels as the interface shows them. The simple one leaves out the primitives, which its
+/// toolbar has, and the workplanes until there is one.
+fn shown_panels(app: &App, side: Side) -> Vec<Panel> {
+    let simple = app.settings.interface == Interface::Simple;
+    let shown = |panel: &Panel| match panel {
+        Panel::Primitives => !simple,
+        Panel::Workplanes => !simple || !app.scene.settings.workplanes.is_empty(),
+        Panel::Outliner | Panel::Properties => true,
+    };
+    app.settings.layout.panels(side).iter().copied().filter(shown).collect()
 }
 
 /// A panel that is not the filler: its own strip, resizable with a body, one header high when rolled
