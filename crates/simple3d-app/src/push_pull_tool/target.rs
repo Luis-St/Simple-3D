@@ -64,6 +64,15 @@ impl Target {
         }
     }
 
+    /// Whether both are the same surface: a face by where it lies, a region by its sketch and outline.
+    pub(crate) fn same(&self, other: &Target) -> bool {
+        match (self, other) {
+            (Target::Face(a), Target::Face(b)) => a.owner == b.owner && a.face.triangles == b.face.triangles,
+            (Target::Region(a, _), Target::Region(b, _)) => a.node == b.node && a.outline == b.outline,
+            _ => false,
+        }
+    }
+
     /// Whether a drag `distance` along the normal cuts rather than adds: inward into the object
     /// the face or region is on.
     pub(crate) fn cuts(&self, distance: f64) -> bool {

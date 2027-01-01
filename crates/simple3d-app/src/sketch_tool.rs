@@ -47,6 +47,9 @@ mod picks;
 mod picks_more;
 mod readout;
 mod shapes;
+mod size_draw;
+mod size_entry;
+mod sizes;
 mod tools;
 pub(crate) use tools::{Draw, Family};
 mod settings;
@@ -72,6 +75,8 @@ mod tests_constrain;
 mod tests_grid;
 #[cfg(test)]
 mod tests_modify;
+#[cfg(test)]
+mod tests_sizes;
 #[cfg(test)]
 mod tests_tools;
 #[cfg(test)]
@@ -155,6 +160,10 @@ pub struct SketchTool {
     pub(crate) free: bool,
     /// Constraints inferred by the gesture's clicks, waiting for the click that adds what they hold.
     pub(crate) inferred: Vec<infer::Infer>,
+    /// The sizes being typed for the gesture's next click.
+    pub(crate) entry: size_entry::SizeEntry,
+    /// Where the pointer last was over the viewport, which Enter puts a typed click down by.
+    pub(crate) aim: Option<egui::Pos2>,
     /// The constraint the panel's list is pointing at, lit up in the sketch.
     pub(crate) list_hover: Option<ConstraintId>,
     /// The dimension label being dragged, with the sketch as the drag began.
@@ -204,6 +213,8 @@ impl SketchTool {
             flat: true,
             free: false,
             inferred: Vec::new(),
+            entry: Default::default(),
+            aim: None,
             list_hover: None,
             label_drag: None,
             type_into: None,
@@ -269,6 +280,7 @@ impl SketchTool {
         self.settings.remember(draw);
         self.clicks.clear();
         self.inferred.clear();
+        self.entry = Default::default();
     }
 
     /// Open the popup on `pick`, beside screen point `at`.

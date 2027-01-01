@@ -139,7 +139,7 @@ pub(crate) fn image_key(app: &App, size: [usize; 2], dark: bool) -> u64 {
         crate::section_tool::hash_section(section, &mut hasher);
     }
     // Push/pull's swept solid is drawn in the picture (issue 73).
-    if let Some((distance, _)) = app.push_pull.drag.as_ref().and_then(|drag| drag.prism.as_ref()) {
+    if let Some((distance, _)) = app.push_pull.shown().and_then(|drag| drag.prism.as_ref()) {
         distance.to_bits().hash(&mut hasher);
     }
     // So is the revolve tool's turned solid (issue 74).

@@ -19,6 +19,7 @@ impl SketchTool {
         if let Some(before) = self.undo.pop() {
             self.redo.push(std::mem::replace(&mut self.sketch, before));
             self.clicks.clear();
+            self.entry = Default::default();
             self.refresh();
         }
     }
@@ -27,6 +28,7 @@ impl SketchTool {
         if let Some(after) = self.redo.pop() {
             self.undo.push(std::mem::replace(&mut self.sketch, after));
             self.clicks.clear();
+            self.entry = Default::default();
             self.refresh();
         }
     }

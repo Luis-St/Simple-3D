@@ -64,7 +64,7 @@ impl Infer {
     }
 
     /// The same, for a line ending at `to` instead.
-    fn ending(self, to: [f64; 2]) -> Infer {
+    pub(super) fn ending(self, to: [f64; 2]) -> Infer {
         match self {
             Infer::Horizontal { from, .. } => Infer::Horizontal { from, to },
             Infer::Vertical { from, .. } => Infer::Vertical { from, to },
@@ -75,7 +75,7 @@ impl Infer {
     }
 
     /// Where the point it holds is, for those on a point.
-    fn waits_at(self) -> Option<[f64; 2]> {
+    pub(super) fn waits_at(self) -> Option<[f64; 2]> {
         match self {
             Infer::OnCurve { at, .. } | Infer::Midpoint { at, .. } => Some(at),
             _ => None,
@@ -88,9 +88,9 @@ fn near(a: [f64; 2], b: [f64; 2]) -> bool {
 }
 
 impl SketchTool {
-    /// Where a drawing click lands and what it infers: [`SketchTool::click_at`], then, unless drawing
-    /// freely, on the grid or on a point, snapped onto a direction and a curve.
-    pub(crate) fn drawing_click(
+    /// Where a drawing click is aimed and what it infers: [`SketchTool::click_at`], then, unless
+    /// drawing freely, on the grid or on a point, snapped onto a direction and a curve.
+    pub(super) fn aimed_click(
         &self,
         view: &View,
         cursor: egui::Pos2,

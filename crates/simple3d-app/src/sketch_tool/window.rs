@@ -60,6 +60,10 @@ pub(crate) fn hint_line(app: &App, ui: &mut egui::Ui) {
         ui.add(egui::Label::new(theme::value(tool.draw.named())).selectable(false));
     });
     ui.add(egui::Label::new(theme::hint(tool.draw.hint())).selectable(false));
+    if tool.draw.draws() && tool.draw != Draw::Point {
+        let sizes = "After the first click, type a size; Tab goes to the next one and Enter places it.";
+        ui.add(egui::Label::new(theme::hint(sizes)).selectable(false));
+    }
 }
 
 /// The tool is lifted out of the app while drawing, since the fields also borrow app state.

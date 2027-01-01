@@ -30,6 +30,10 @@ pub(crate) fn draw(app: &App, ui: &egui::Ui, painter: &egui::Painter, view: &Vie
         }
         return;
     }
+    // The picked face stays lit until it sweeps a solid of its own.
+    if let Some(picked) = app.push_pull.picked.as_ref().filter(|picked| picked.prism.is_none()) {
+        tint_target(app, painter, view, &picked.target, 0.35, true);
+    }
     let Some(cursor) = ui.input(|i| i.pointer.hover_pos()) else { return };
     if !painter.clip_rect().contains(cursor) {
         return;

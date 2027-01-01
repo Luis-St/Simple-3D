@@ -72,6 +72,7 @@ impl App {
         crate::reassemble_tool::show(self, ctx);
         crate::measure_tool::show(self, ctx);
         crate::round_tool::show(self, ctx);
+        crate::push_pull_tool::show(self, ctx);
         crate::revolve_tool::show(self, ctx);
         crate::brush_tool::show(self, ctx);
         crate::section_tool::show(self, ctx);

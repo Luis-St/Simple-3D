@@ -59,6 +59,7 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
         app.status = Status::Info(note);
     }
     tool.free = mods.command;
+    tool.aim = cursor.or(tool.aim);
     if tool.drag.is_none() && tool.label_drag.is_none() {
         tool.hover = cursor.and_then(|cursor| tool.hover_at(view, cursor, shift));
     }
@@ -110,7 +111,9 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
         _ => {
             if let (true, Some(cursor)) = (response.clicked_by(egui::PointerButton::Primary), cursor) {
                 if let Some((click, inferred)) = tool.drawing_click(view, cursor, spacing) {
-                    tool.click_inferred(click, inferred);
+                    if let Some(said) = tool.take_click(click, inferred) {
+                        app.status = said;
+                    }
                 }
             }
         }

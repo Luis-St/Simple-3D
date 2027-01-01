@@ -3,7 +3,7 @@
 use super::*;
 
 /// A typed key as a window sends it: the press and, for a printable key, its text in the same frame.
-fn type_key(harness: &mut Harness<'_, App>, key: egui::Key, text: &str) {
+pub(crate) fn type_key(harness: &mut Harness<'_, App>, key: egui::Key, text: &str) {
     let modifiers = harness.input().modifiers;
     let input = harness.input_mut();
     input.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers });

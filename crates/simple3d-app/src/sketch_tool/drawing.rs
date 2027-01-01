@@ -190,6 +190,7 @@ impl SketchTool {
         }
         self.clicks.clear();
         self.inferred.clear();
+        self.entry = Default::default();
         // The picks of a dimension or constraint in progress go with it.
         if matches!(self.draw, Draw::Dimension | Draw::Constrain(_)) {
             self.selection.clear();

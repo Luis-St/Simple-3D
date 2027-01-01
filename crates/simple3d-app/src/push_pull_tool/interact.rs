@@ -1,4 +1,5 @@
-//! The tool's pointer: press on a face, drag along its normal, release to commit.
+//! The tool's pointer: press on a face, drag along its normal, release to commit; or click a face to
+//! pick it for the popup.
 
 use super::*;
 use crate::app::{App, Status};
@@ -9,6 +10,10 @@ use simple3d_core::unit::format_length;
 /// travel: the drag then reads the pointer's height on the screen instead.
 const EDGE_ON: f32 = 0.05;
 
+/// What to do with the tool, for the status line and the popup.
+pub(crate) const HINT: &str =
+    "Push / pull: click a flat face or a sketch region and type how far, or drag it out to add or in to cut away";
+
 /// The tool's pointer for one frame. Returns whether it took the pointer, so a release does not
 /// also select what is under it.
 pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Response, view: &View) -> bool {
@@ -17,29 +22,61 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
         app.status = Status::Info("Push / pull cancelled".into());
         return true;
     }
+    app.drop_stale_pick();
+    // Escape in the popup's field only leaves the field.
+    let escape = ui.input(|i| i.key_pressed(egui::Key::Escape)) && !app.fields.is_open(super::window::distance_id());
+    if (escape || response.clicked_by(egui::PointerButton::Secondary)) && app.push_pull.picked.take().is_some() {
+        app.status = Status::Info(HINT.into());
+        return true;
+    }
     let cursor = ui.input(|i| i.pointer.hover_pos());
+    if response.clicked_by(egui::PointerButton::Primary) {
+        return match ui.input(|i| i.pointer.interact_pos()).and_then(|at| app.push_target_under(view, at)) {
+            Some((Ok(target), grab)) => {
+                app.pick_push_target(target, grab);
+                true
+            }
+            Some((Err(why), _)) => {
+                app.status = Status::Warning(why.into());
+                true
+            }
+            None => false,
+        };
+    }
     if app.push_pull.drag.is_none() && response.drag_started_by(egui::PointerButton::Primary) {
         let press = ui.input(|i| i.pointer.press_origin()).or(cursor);
         if let Some(press) = press {
-            match app.push_target_under(view, press) {
-                Some((Ok(target), grab)) => {
-                    app.push_pull.drag = Some(PushDrag { target, grab, press, distance: 0.0, prism: None })
+            if let Some(drag) = app.drag_of_pick(view, press) {
+                app.push_pull.drag = Some(drag);
+            } else {
+                match app.push_target_under(view, press) {
+                    Some((Ok(target), grab)) => {
+                        // Another face than the picked one is dragged on its own.
+                        app.push_pull.picked = None;
+                        let drag = PushDrag { target, grab, press, from: 0.0, distance: 0.0, prism: None };
+                        app.push_pull.drag = Some(drag);
+                    }
+                    Some((Err(why), _)) => app.status = Status::Warning(why.into()),
+                    None => {}
                 }
-                Some((Err(why), _)) => app.status = Status::Warning(why.into()),
-                None => {}
             }
         }
     }
     if let Some(drag) = app.push_pull.drag.as_mut() {
         if let Some(cursor) = cursor {
-            let raw = travel(view, drag, cursor);
+            let raw = drag.from + travel(view, drag, cursor);
             let step = app.scene.settings.snap_step.max(1e-6);
             drag.distance = (raw / step).round() * step;
             drag.sweep();
+            // The popup follows the drag.
+            if let Some(picked) = app.push_pull.picked.as_mut() {
+                picked.distance = drag.distance;
+            }
         }
         let released = response.drag_stopped() || ui.input(|i| i.pointer.any_released());
         if released {
             let drag = app.push_pull.drag.take().expect("checked above");
+            app.push_pull.picked = None;
             commit(app, drag);
         }
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
@@ -57,7 +94,7 @@ pub(crate) fn interact(app: &mut App, ui: &mut egui::Ui, response: &egui::Respon
 fn travel(view: &View, drag: &PushDrag, cursor: egui::Pos2) -> f64 {
     let normal = drag.target.plane().normal;
     let ends = (view.project(drag.grab), view.project(drag.grab + normal));
-    let (Some((from, _)), Some((to, _))) = ends else { return drag.distance };
+    let (Some((from, _)), Some((to, _))) = ends else { return drag.distance - drag.from };
     let along = to - from;
     let moved = cursor - drag.press;
     if along.length() < EDGE_ON * view.pixels_per_mm() as f32 {

@@ -5,7 +5,7 @@ use simple3d_core::scene::Placing;
 use simple3d_geom::Vec3;
 
 /// The plate's top face centre on screen.
-fn top_of_plate(harness: &Harness<'_, App>) -> egui::Pos2 {
+pub(crate) fn top_of_plate(harness: &Harness<'_, App>) -> egui::Pos2 {
     let app = harness.state();
     let (lo, hi) = app.evaluated.bounds.unwrap();
     let top = Vec3::new((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0, hi.z);

@@ -8,6 +8,11 @@ impl FieldBuffers {
         self.editing.contains(&id).then(|| self.buffers.get(&id)).flatten().map(String::as_str)
     }
 
+    /// Whether field `id` is open for typing.
+    pub fn is_open(&self, id: egui::Id) -> bool {
+        self.editing.contains(&id)
+    }
+
     /// The field took the value: drop any mark.
     pub fn accept(&mut self, id: egui::Id) {
         self.errors.remove(&id);

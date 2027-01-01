@@ -2,12 +2,12 @@
 //! its size beside the pointer as it is drawn.
 
 use super::overlay::DRAWN_SEGMENTS;
-use super::shapes::{angle_of, arc_through, centred_rectangle, circle_through, gap, polygon};
+use super::shapes::{arc_through, centred_rectangle, circle_through, gap, polygon};
 use super::*;
 use crate::app::App;
 use crate::theme::token;
 use crate::view::View;
-use simple3d_core::unit::{format_angle, format_length};
+use simple3d_core::unit::format_length;
 use simple3d_sketch::{sample_curve, Shape};
 
 pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Option<egui::Pos2>) {
@@ -19,7 +19,8 @@ pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Optio
         return;
     }
     let spacing = super::grid_step(app, view);
-    let Some(cursor) = hover else { return };
+    // What is typed stays in view while the pointer is off the viewport.
+    let Some(cursor) = hover.or(tool.aim.filter(|_| tool.entry.open)) else { return };
     let Some((next, _)) = tool.drawing_click(view, cursor, spacing) else { return };
     let stroke = egui::Stroke::new(1.5_f32, token::ACCENT.gamma_multiply(0.8));
     let dashed = |sketch: &Sketch, curve: &simple3d_sketch::Curve| {
@@ -27,13 +28,18 @@ pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Optio
             sample_curve(sketch, curve, DRAWN_SEGMENTS).points.iter().filter_map(|&p| tool.screen(view, p)).collect();
         painter.extend(egui::Shape::dashed_line(&line, stroke, 6.0, 3.0));
     };
+    // The sizes the click sets, in the boxes they can be typed into, or what there is to read.
+    let say = |readout: &str| match tool.plan() {
+        Some(plan) => super::size_draw::draw(tool, painter, &plan, next.at, cursor),
+        None if readout.is_empty() => {}
+        None => super::readout::tag(painter, cursor + egui::vec2(16.0, 18.0), readout, token::ACCENT),
+    };
     if let Some((sketch, newest)) = preview_more(tool, next) {
         for curve in sketch.curves.iter().filter(|c| c.id > newest) {
             dashed(&sketch, curve);
         }
         let from = tool.clicks[tool.clicks.len() - 1].at;
-        let readout = format_length(gap(from, next.at), tool.unit);
-        super::readout::tag(painter, cursor + egui::vec2(16.0, 18.0), &readout, token::ACCENT);
+        say(&format_length(gap(from, next.at), tool.unit));
         return;
     }
     let mut sketch = Sketch::default();
@@ -49,26 +55,12 @@ pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Optio
     let mut readout = String::new();
     let shapes: Vec<Shape> = match tool.draw {
         Draw::Line => {
-            let from = ats[ats.len() - 2];
-            let turn = angle_of(from, last).to_degrees().rem_euclid(360.0);
-            readout = format!("{}  {}\u{00B0}", length(gap(from, last)), format_angle(turn));
             vec![Shape::Line { a: ids[ids.len() - 2], b: ids[ids.len() - 1] }]
         }
-        Draw::Rectangle => {
-            readout = format!("{} x {}", length((last[0] - first[0]).abs()), length((last[1] - first[1]).abs()));
-            loop_of(&mut sketch, vec![first, [last[0], first[1]], last, [first[0], last[1]]])
-        }
-        Draw::CenterRectangle => {
-            readout =
-                format!("{} x {}", length(2.0 * (last[0] - first[0]).abs()), length(2.0 * (last[1] - first[1]).abs()));
-            loop_of(&mut sketch, centred_rectangle(first, last).to_vec())
-        }
-        Draw::Polygon => {
-            readout = format!("R {}", length(gap(first, last)));
-            loop_of(&mut sketch, polygon(first, last, tool.settings.sides()))
-        }
+        Draw::Rectangle => loop_of(&mut sketch, vec![first, [last[0], first[1]], last, [first[0], last[1]]]),
+        Draw::CenterRectangle => loop_of(&mut sketch, centred_rectangle(first, last).to_vec()),
+        Draw::Polygon => loop_of(&mut sketch, polygon(first, last, tool.settings.sides())),
         Draw::Circle => {
-            readout = format!("R {}", length(gap(first, last)));
             vec![Shape::Circle { center: ids[0], radius: gap(first, last) }]
         }
         Draw::ThreePointCircle if ids.len() == 3 => match circle_through(ats[0], ats[1], ats[2]) {
@@ -87,11 +79,9 @@ pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Optio
             None => vec![Shape::Line { a: ids[0], b: ids[1] }],
         },
         Draw::Arc if ids.len() == 3 => {
-            readout = format!("R {}", length(gap(ats[0], ats[1])));
             vec![Shape::Arc { center: ids[0], start: ids[1], end: ids[2] }]
         }
         Draw::ThreePointCircle | Draw::ThreePointArc | Draw::Arc => {
-            readout = length(gap(first, last));
             vec![Shape::Line { a: ids[0], b: ids[1] }]
         }
         Draw::Spline => vec![Shape::Spline { points: ids.clone(), closed: false }],
@@ -101,9 +91,7 @@ pub(crate) fn draw(app: &App, painter: &egui::Painter, view: &View, hover: Optio
     for shape in shapes {
         dashed(&sketch, &simple3d_sketch::Curve { id: 0, shape, construction: false, reference: false });
     }
-    if !readout.is_empty() {
-        super::readout::tag(painter, cursor + egui::vec2(16.0, 18.0), &readout, token::ACCENT);
-    }
+    say(&readout);
 }
 
 /// The newer variants' preview: what the clicks so far and `next` build, into a copy of the sketch,
