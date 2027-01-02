@@ -7,13 +7,13 @@ use simple3d_core::unit::{format_angle, format_length, format_number};
 
 /// The saved-kind box's id on a custom pattern, for tests.
 pub(crate) fn saved_kind_id() -> egui::Id {
-    egui::Id::new("pattern-saved-kind-box")
+    egui::Id::unique("pattern-saved-kind-box")
 }
 
 /// A value field's scrub id, named after the value rather than its layout position, so a
 /// mid-drag relayout keeps the gesture (`App::scrub`); also lets tests find named fields.
 pub fn grip_id(name: &str) -> egui::Id {
-    egui::Id::new(("scrub-grip", name))
+    egui::Id::unique(("scrub-grip", name))
 }
 
 /// One value field, typed or dragged, named by `name` so the gesture survives relayout.

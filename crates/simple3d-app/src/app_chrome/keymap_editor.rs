@@ -129,7 +129,7 @@ impl App {
             label_cell(ui, "Search", label_column);
             let clear = 64.0;
             ui.add(
-                egui::TextEdit::singleline(&mut self.keymap_search)
+                crate::theme::text_field(&mut self.keymap_search)
                     .desired_width((full - label_column - clear - 32.0).max(120.0))
                     .hint_text("Filter by name"),
             );

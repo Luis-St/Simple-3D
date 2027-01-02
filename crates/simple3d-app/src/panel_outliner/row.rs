@@ -9,7 +9,7 @@ use simple3d_core::scene::NodeId;
 /// A stable id per row. The context menu is looked up by id on the next frame, and its selecting
 /// the row renumbered auto ids, so the menu closed before it was seen.
 pub fn row_id(id: NodeId) -> egui::Id {
-    egui::Id::new(("outliner-row", id))
+    egui::Id::unique(("outliner-row", id))
 }
 
 /// The opacity of a row while it is being dragged.
@@ -70,7 +70,7 @@ pub(crate) fn row(
     if has_children {
         let twisty = ui.interact(
             twisty_rect,
-            ui.id().with((id, "twisty")),
+            ui.scope_id().with((id, "twisty")),
             if shadowed { egui::Sense::hover() } else { egui::Sense::click() },
         );
         twisty_hovered = twisty.hovered() && !shadowed;
@@ -111,7 +111,7 @@ pub(crate) fn row(
             );
             let mut child = ui.new_child(egui::UiBuilder::new().max_rect(field));
             let response =
-                child.add(egui::TextEdit::singleline(buffer).desired_width(f32::INFINITY).font(egui::TextStyle::Body));
+                child.add(crate::theme::text_field(buffer).desired_width(f32::INFINITY).font(egui::TextStyle::Body));
             response.request_focus();
             if response.lost_focus() || child.input(|i| i.key_pressed(egui::Key::Enter)) {
                 let new_name = buffer.clone();

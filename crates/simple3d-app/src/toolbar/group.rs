@@ -66,7 +66,7 @@ impl<'a> Ribbon<'a> {
 
     /// Draw one group, and a divider after it.
     pub fn group(&mut self, ui: &mut egui::Ui, name: &str, tools: Vec<Tool>) {
-        let id = egui::Id::new(("toolbar-group", name));
+        let id = egui::Id::unique(("toolbar-group", name));
         // Smaller and dimmer than the short names over it, so the two rows do not read as one.
         let font = egui::FontId::proportional(theme::font::SMALL - 1.5);
         let galley = ui.painter().layout_no_wrap(name.to_string(), font, token::TEXT_LO.gamma_multiply(0.6));
@@ -99,7 +99,7 @@ impl<'a> Ribbon<'a> {
             let (rect, response) = ui.allocate_exact_size(egui::vec2(width, NAME_ROW), egui::Sense::hover());
             // A group without a name still keeps the row, so its icons stand level with the others.
             if !name.is_empty() {
-                response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, name));
+                response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, name));
                 ui.painter().galley(rect.center() - galley.size() / 2.0, galley, token::TEXT_LO);
             }
         });
@@ -111,9 +111,7 @@ impl<'a> Ribbon<'a> {
     /// One tool: its icon, and the chevron strip over the icon's bottom edge if it has a dropdown.
     fn tool(&mut self, ui: &mut egui::Ui, id: egui::Id, tool: &Tool) {
         let icon = icon::button_sensing(ui, id, tool.glyph, ICON, tool.active, tool.enabled, egui::Sense::click());
-        icon.widget_info(|| {
-            egui::WidgetInfo::selected(egui::WidgetType::Button, tool.enabled, tool.active, &tool.label)
-        });
+        icon.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, tool.enabled, tool.active, &tool.label));
         let icon = icon.on_hover_text(tool.tooltip());
         if icon.clicked() {
             self.actions.extend(tool.action);
@@ -129,7 +127,7 @@ impl<'a> Ribbon<'a> {
         let open = egui::Popup::is_id_open(ui.ctx(), popup);
         paint_chevron(ui.painter(), strip, tool, icon.hovered() || chevron.hovered(), chevron.hovered() || open);
         let name = format!("{} options", tool.label);
-        chevron.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name));
+        chevron.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
         // The icon of a tool without an action of its own opens the list too, and a right click on any.
         let asked = chevron.clicked() || icon.secondary_clicked() || (tool.action.is_none() && icon.clicked());
         let chevron = if open { chevron } else { chevron.on_hover_text(&name) };

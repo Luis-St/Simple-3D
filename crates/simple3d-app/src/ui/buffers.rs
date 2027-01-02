@@ -144,7 +144,7 @@ impl FieldBuffers {
         response.widget_info(|| egui::WidgetInfo {
             enabled,
             current_text_value: Some(shown.clone()),
-            ..egui::WidgetInfo::new(egui::WidgetType::DragValue)
+            ..egui::WidgetInfo::new(egui::Role::SpinButton)
         });
         response
     }
@@ -167,7 +167,7 @@ impl FieldBuffers {
                     visuals.selection.stroke = danger;
                 }
                 ui.add(
-                    egui::TextEdit::singleline(&mut text)
+                    crate::theme::text_field(&mut text)
                         .id(id)
                         // Tab is ours, not egui's: it moved focus to the next widget, which was a value
                         // box rather than a text field, so the keys typed next reached the keymap.
@@ -175,7 +175,7 @@ impl FieldBuffers {
                         .desired_width(f32::INFINITY)
                         // Tabular figures, so columns line up and digits do not shift during a scrub.
                         .font(egui::TextStyle::Monospace)
-                        .horizontal_align(egui::Align::RIGHT),
+                        .align(egui::Align2::RIGHT_CENTER),
                 )
             })
             .inner;

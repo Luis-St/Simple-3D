@@ -12,7 +12,8 @@ impl App {
 
     /// One frame of this window; the shell calls it for every window, each in its own viewport
     /// (issue 107).
-    pub(crate) fn run_frame(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+    pub(crate) fn run_frame(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
         // The GPU texture is registered with egui once, here, where `eframe::Frame` is available; the
         // test harness drives `App::ui` without one.
         self.prepare_gpu(frame);
@@ -65,7 +66,7 @@ impl App {
         }
         self.handle_shortcuts(ctx);
 
-        self.ui(ctx);
+        self.ui(root);
 
         // Confirmation on quit (spec section 7.4), including the window's close button. The close is
         // always cancelled and routed through the shell (issue 107), since a window cannot remove

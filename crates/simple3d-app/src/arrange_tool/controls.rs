@@ -9,7 +9,7 @@ use simple3d_core::primitive::ParamKind;
 pub(super) fn align_controls(app: &mut App, ui: &mut egui::Ui, tool: &mut ArrangeTool) {
     egui::Grid::new("arrange-align").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
         for axis in 0..3 {
-            theme::axis_chip(ui, ui.id().with(("arrange-axis", axis)), axis);
+            theme::axis_chip(ui, ui.scope_id().with(("arrange-axis", axis)), axis);
             ui.horizontal(|ui| {
                 if theme::choice(ui, tool.align[axis].is_none(), "Leave")
                     .on_hover_text("Do not move along this axis")

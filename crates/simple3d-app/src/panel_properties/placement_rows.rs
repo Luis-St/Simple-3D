@@ -15,7 +15,7 @@ pub fn step_row(app: &mut App, ui: &mut egui::Ui) {
         let kind = ParamKind::Length { min: 1e-6 };
         let snap = app.scene.settings.snap_step;
         let width = room_left(ui).max(40.0);
-        let field_id = ui.id().with("doc-step");
+        let field_id = ui.scope_id().with("doc-step");
         ui.scope(|ui| {
             ui.set_width(width);
             let field =
@@ -35,7 +35,7 @@ pub fn rotate_step_row(app: &mut App, ui: &mut egui::Ui) {
     let hover = "How far one nudge, and one snapped step of a rotate drag, turns.";
     field_row(ui, "Turn (deg)", hover, |ui| {
         let width = room_left(ui).max(40.0);
-        let field_id = ui.id().with("doc-rotate-step");
+        let field_id = ui.scope_id().with("doc-rotate-step");
         ui.scope(|ui| {
             ui.set_width(width);
             let field = Scalar {
@@ -71,7 +71,7 @@ pub(crate) fn axis_row(
             ui.vertical(|ui| {
                 for axis in 0..3 {
                     ui.horizontal(|ui| {
-                        theme::axis_chip(ui, ui.id().with((label, axis)), axis);
+                        theme::axis_chip(ui, ui.scope_id().with((label, axis)), axis);
                         let name = format!("{label}:{axis}");
                         field(app, ui, axis, &name);
                     });
@@ -81,7 +81,7 @@ pub(crate) fn axis_row(
         }
         for axis in 0..3 {
             // The chip labels the axis; the field carries the drag.
-            theme::axis_chip(ui, ui.id().with((label, axis)), axis);
+            theme::axis_chip(ui, ui.scope_id().with((label, axis)), axis);
             let name = format!("{label}:{axis}");
             ui.scope(|ui| {
                 ui.set_width(each);

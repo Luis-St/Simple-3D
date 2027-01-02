@@ -53,7 +53,7 @@ pub(crate) fn tools(app: &mut App, ui: &mut egui::Ui, tool: &mut SketchTool) {
 
 fn pointer_tile(ui: &mut egui::Ui, tool: &mut SketchTool) {
     let response = icon::button(ui, Draw::Select.glyph(), TILE, tool.draw == Draw::Select, true);
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, Draw::Select.label()));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, Draw::Select.label()));
     if response.on_hover_text(format!("{}\n{}", Draw::Select.named(), Draw::Select.hint())).clicked() {
         tool.set_draw(Draw::Select);
     }
@@ -67,7 +67,7 @@ fn tiles(ui: &mut egui::Ui, tool: &mut SketchTool, families: &[Family]) -> Optio
     for &family in families {
         let draw = if family.contains(&tool.draw) { tool.draw } else { tool.settings.variant(family) };
         let response = icon::button(ui, draw.glyph(), TILE, family.contains(&tool.draw), true);
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, draw.label()));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, draw.label()));
         let more = if family.len() > 1 { "\nThe kinds of it are shown under the tools." } else { "" };
         if response.on_hover_text(format!("{}\n{}{more}", draw.named(), draw.hint())).clicked() {
             said = tool.choose(draw);
@@ -87,7 +87,7 @@ fn variants(ui: &mut egui::Ui, tool: &mut SketchTool) -> Option<crate::app::Stat
         ui.spacing_mut().item_spacing = egui::vec2(2.0, 2.0);
         for &draw in family {
             let response = icon::button(ui, draw.glyph(), VARIANT_TILE, tool.draw == draw, true);
-            response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, draw.label()));
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, draw.label()));
             if response.on_hover_text(format!("{}\n{}", draw.label(), draw.hint())).clicked() {
                 said = tool.choose(draw);
             }

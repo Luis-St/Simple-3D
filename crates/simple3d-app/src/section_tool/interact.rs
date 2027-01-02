@@ -25,7 +25,7 @@ pub fn interact(app: &mut App, ui: &mut egui::Ui, view: &View) -> bool {
             let response = ui
                 .interact(
                     egui::Rect::from_center_size(screen, egui::Vec2::splat(GRIP + 5.0)),
-                    ui.id().with(("section-grip", which, index)),
+                    ui.scope_id().with(("section-grip", which, index)),
                     egui::Sense::drag(),
                 )
                 .on_hover_text(match section.tilted() {

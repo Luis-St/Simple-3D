@@ -71,19 +71,24 @@ fn harness_stepping(name: &str, step_dt: f32, setup: impl FnOnce(&mut App)) -> H
     setup(&mut app);
 
     let mut themed = false;
-    let mut harness = Harness::builder().with_size(egui::vec2(1400.0, 880.0)).with_step_dt(step_dt).build_state(
-        move |ctx, app: &mut App| {
-            if !themed {
-                // The harness makes its own context, so it is themed here, as `App::new` would.
-                crate::theme::apply(ctx);
-                themed = true;
-            }
-            // Keyboard before panels, as in the running window.
-            app.handle_shortcuts(ctx);
-            app.ui(ctx);
-        },
-        app,
-    );
+    let mut harness = Harness::builder()
+        .with_accessibility_check(false)
+        .with_size(egui::vec2(1400.0, 880.0))
+        .with_step_dt(step_dt)
+        .build_ui_state(
+            move |ui, app: &mut App| {
+                let ctx = &ui.ctx().clone();
+                if !themed {
+                    // The harness makes its own context, so it is themed here, as `App::new` would.
+                    crate::theme::apply(ctx);
+                    themed = true;
+                }
+                // Keyboard before panels, as in the running window.
+                app.handle_shortcuts(ctx);
+                whole_window(ui, |root| app.ui(root));
+            },
+            app,
+        );
     // Two frames: one to lay out, one to interact with that layout.
     harness.step();
     harness.step();
@@ -101,9 +106,26 @@ pub(crate) fn event(harness: &mut Harness<'_, App>, event: egui::Event) {
     harness.step();
 }
 
+/// The modifier keys held: those of an event still waiting for its frame, else the last frame's.
+pub(crate) fn held(harness: &Harness<'_, App>) -> egui::Modifiers {
+    let waiting = harness.input().events.iter().rev().find_map(|event| match event {
+        egui::Event::ModifiersChanged(modifiers) => Some(*modifiers),
+        _ => None,
+    });
+    waiting.unwrap_or_else(|| harness.ctx.input(|i| i.modifiers))
+}
+
+/// Draw `contents` in a `Ui` over the whole window, as eframe hands the application one; the harness's
+/// own has a margin.
+pub(crate) fn whole_window(ui: &egui::Ui, contents: impl FnOnce(&mut egui::Ui)) {
+    let ctx = ui.ctx();
+    let whole = egui::UiBuilder::new().layer_id(egui::LayerId::background()).max_rect(ctx.viewport_rect());
+    contents(&mut egui::Ui::new(ctx.clone(), egui::Id::unique("whole-window"), whole));
+}
+
 /// Hold or release modifier keys for everything that follows.
 pub(crate) fn modifiers(harness: &mut Harness<'_, App>, modifiers: egui::Modifiers) {
-    harness.input_mut().modifiers = modifiers;
+    harness.input_mut().events.push(egui::Event::ModifiersChanged(modifiers));
 }
 
 pub(crate) fn move_to(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
@@ -111,7 +133,7 @@ pub(crate) fn move_to(harness: &mut Harness<'_, App>, pos: egui::Pos2) {
 }
 
 pub(crate) fn button(harness: &mut Harness<'_, App>, pos: egui::Pos2, button: egui::PointerButton, pressed: bool) {
-    let modifiers = harness.input().modifiers;
+    let modifiers = held(harness);
     event(harness, egui::Event::PointerButton { pos, button, pressed, modifiers });
 }
 
@@ -153,13 +175,13 @@ pub(crate) fn replace_field(harness: &mut Harness<'_, App>, at: egui::Pos2, what
 
 /// Press or release one key and leave it so, for key combinations.
 pub(crate) fn hold_key(harness: &mut Harness<'_, App>, key: egui::Key, pressed: bool) {
-    let modifiers = harness.input().modifiers;
+    let modifiers = held(harness);
     event(harness, egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers });
     harness.step();
 }
 
 pub(crate) fn key(harness: &mut Harness<'_, App>, key: egui::Key) {
-    let modifiers = harness.input().modifiers;
+    let modifiers = held(harness);
     event(harness, egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers });
     event(harness, egui::Event::Key { key, physical_key: None, pressed: false, repeat: false, modifiers });
 }

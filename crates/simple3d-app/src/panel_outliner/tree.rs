@@ -99,7 +99,7 @@ pub(crate) fn drop_zone(available: f32) -> f32 {
 /// to (issue 50).
 pub(crate) fn row_width(app: &App, ui: &egui::Ui, id: NodeId) -> f32 {
     let node = app.scene.node(id);
-    let name = ui.fonts(|fonts| {
+    let name = ui.fonts_mut(|fonts| {
         fonts.layout_no_wrap(node.name.clone(), egui::FontId::proportional(theme::font::VALUE), token::TEXT_HI).size().x
     });
     // Margin, indent, twisty, glyph, name, one column per badge, and the eye's 28 px.

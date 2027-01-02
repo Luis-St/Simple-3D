@@ -43,9 +43,9 @@ fn drag_x_arrow(tag: &str, steps: usize, quick: bool) -> f64 {
         move_to(&mut harness, from + (to - from) * (step as f32 / steps as f32));
     }
     if quick {
+        let modifiers = crate::gestures::held(&harness);
         let input = harness.input_mut();
         input.events.push(egui::Event::PointerMoved(to));
-        let modifiers = input.modifiers;
         input.events.push(egui::Event::PointerButton {
             pos: to,
             button: egui::PointerButton::Primary,

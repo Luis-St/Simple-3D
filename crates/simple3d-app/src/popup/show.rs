@@ -22,7 +22,7 @@ pub fn show(
     let mut event = PopupEvent::Nothing;
     // No `constrain_to`: the clamp above is the constraint, and egui's would move the area without
     // updating the placement, which made rolled-up windows jump.
-    let area = egui::Area::new(egui::Id::new(("in-place-popup", spec.key)))
+    let area = egui::Area::new(egui::Id::unique(("in-place-popup", spec.key)))
         .order(egui::Order::Foreground)
         .movable(false)
         .fixed_pos(pos);

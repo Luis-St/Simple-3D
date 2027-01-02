@@ -25,6 +25,7 @@ fn switch_preset_keeps_custom() {
 
     combo_beside(&harness, "Preset").click();
     harness.step();
+    harness.step();
     harness.get_by_label(Preset::Cad.label()).click();
     harness.step();
     harness.step();
@@ -38,4 +39,20 @@ fn switch_preset_keeps_custom() {
         app.keymap.binding(Command::Export),
         app.status_text()
     );
+}
+
+#[test]
+fn a_dialog_inside_the_window_is_drawn_in_one_window() {
+    // Regression: egui wraps an embedded viewport in a window itself, which put an empty second one up.
+    let mut app = empty_app("dialog-embedded-once");
+    app.modal = Modal::Keymap;
+    let mut harness = harness_of(app, WINDOW);
+    harness.step();
+    let windows = harness.get_all_by_role(egui::accesskit::Role::Window);
+    let titled = windows
+        .filter(|window| {
+            egui_kittest::kittest::NodeT::accesskit_node(window).label().is_some_and(|label| label.contains("Keyboard"))
+        })
+        .count();
+    assert_eq!(titled, 1, "the dialog is drawn in {titled} windows");
 }

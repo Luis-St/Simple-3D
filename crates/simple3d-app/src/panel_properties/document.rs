@@ -47,7 +47,7 @@ fn basics(app: &mut App, ui: &mut egui::Ui) {
         let kind = ParamKind::Length { min: 1e-6 };
         let spacing = app.scene.settings.grid_spacing;
         let width = room_left(ui).max(40.0);
-        let id = ui.id().with("doc-grid");
+        let id = ui.scope_id().with("doc-grid");
         ui.scope(|ui| {
             ui.set_width(width);
             let field = Scalar { grip: "Grid", id, kind, current: spacing, step: ui::scrub_increment(kind, unit) };
@@ -165,7 +165,7 @@ fn rest(app: &mut App, ui: &mut egui::Ui) {
     field_row(ui, "Segments", "", |ui| {
         let segments = app.scene.settings.default_segments as f64;
         let width = room_left(ui).max(40.0);
-        let id = ui.id().with("doc-segments");
+        let id = ui.scope_id().with("doc-segments");
         ui.scope(|ui| {
             ui.set_width(width);
             let field = Scalar { grip: "Segments", id, kind: SEGMENTS, current: segments, step: 1.0 };

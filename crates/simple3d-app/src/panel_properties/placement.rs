@@ -31,7 +31,7 @@ pub(crate) fn transform(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId], st
 
     // Three columns, each fronted by its axis colour; dragging is on the fields themselves.
     axis_row(app, ui, &format!("Position ({})", unit.suffix()), |app, ui, axis, name| {
-        let field_id = ui.id().with((primary, "pos", axis));
+        let field_id = ui.scope_id().with((primary, "pos", axis));
         let shown = ui::shared_text(targets.iter().map(|t| format_length(app.scene.node(*t).position.get(axis), unit)));
         let step = unit.from_mm(app.move_snap());
         let outcome = value_field(app, ui, &scoped(style, name), field_id, &shown, step);
@@ -53,7 +53,7 @@ pub(crate) fn transform(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId], st
     // Wrapped into [0, 360) here too, since the ring and arrow keys also turn a body and 725 would describe
     // the gesture, not the model (issue 84).
     axis_row(app, ui, "Rotation (deg)", |app, ui, axis, name| {
-        let field_id = ui.id().with((primary, "rot", axis));
+        let field_id = ui.scope_id().with((primary, "rot", axis));
         let shown =
             ui::shared_text(targets.iter().map(|t| format_angle(wrap_degrees(app.scene.node(*t).rotation.get(axis)))));
         let step = app.settings.rotate_snap_deg.max(1.0);
@@ -75,7 +75,7 @@ pub(crate) fn transform(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId], st
 
     // Scale is a unitless factor, and the only way to resize a group, which has no dimensions.
     axis_row(app, ui, "Scale (x)", |app, ui, axis, name| {
-        let field_id = ui.id().with((primary, "scale", axis));
+        let field_id = ui.scope_id().with((primary, "scale", axis));
         let shown = ui::shared_text(
             targets.iter().map(|t| format_number(Node::sane_scale(app.scene.node(*t).scale).get(axis), 4)),
         );

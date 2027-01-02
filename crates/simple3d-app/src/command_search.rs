@@ -49,13 +49,13 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
     let Some(mut search) = app.command_search.take() else { return };
     let all = entries(app);
     let mut picked = None;
-    let area = egui::Area::new(egui::Id::new(("command-search", app.window_id)))
+    let area = egui::Area::new(egui::Id::unique(("command-search", app.window_id)))
         .order(egui::Order::Foreground)
         .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, metric::TOOLBAR + 24.0))
         .show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(10.0).show(ui, |ui| {
                 ui.set_width(WIDTH);
-                let field = egui::TextEdit::singleline(&mut search.text)
+                let field = crate::theme::text_field(&mut search.text)
                     .hint_text("Type what you want to do, such as hole, round or gear")
                     .font(egui::FontId::proportional(theme::font::TITLE))
                     .margin(egui::Margin::symmetric(10, 8))
@@ -99,9 +99,7 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
 fn row(ui: &mut egui::Ui, entry: &Entry, chosen: bool) -> bool {
     let size = egui::vec2(ui.available_width(), metric::TOOLBAR_CONTROL);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, entry.enabled, chosen, &entry.label)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, entry.enabled, chosen, &entry.label));
     if chosen || response.hovered() {
         let fill = if chosen { token::SCROLL_HANDLE } else { token::SURFACE_3 };
         ui.painter().rect_filled(rect, 3.0, fill);

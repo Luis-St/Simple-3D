@@ -36,7 +36,7 @@ enum Ask {
 }
 
 /// The row of open components: the root first, the others as opened, then the full list.
-pub fn show(app: &mut App, ctx: &egui::Context) {
+pub fn show(app: &mut App, root: &mut egui::Ui) {
     if !wanted(app) {
         return;
     }
@@ -72,7 +72,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut asked: Option<Ask> = None;
 
     let frame = egui::Frame::NONE.fill(token::SURFACE_1);
-    egui::TopBottomPanel::top("component-tabs").frame(frame).exact_height(metric::TAB_BAR).show(ctx, |ui| {
+    egui::Panel::top("component-tabs").frame(frame).exact_size(metric::TAB_BAR).show(root, |ui| {
         ui.painter().hline(
             ui.max_rect().x_range(),
             ui.max_rect().bottom() - 0.5,
@@ -106,7 +106,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
 
 /// A component tab's id, for tests.
 pub(crate) fn tab_id(id: ComponentId) -> egui::Id {
-    egui::Id::new(("component-tab", id))
+    egui::Id::unique(("component-tab", id))
 }
 
 /// One component's tab: like a document tab but quieter, closable except for the root.

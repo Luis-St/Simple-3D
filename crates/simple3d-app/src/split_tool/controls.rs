@@ -54,7 +54,7 @@ pub(crate) fn controls(app: &mut App, ui: &mut egui::Ui, tool: &mut SplitTool) {
         tool.plan.passes.truncate(1);
         for index in 0..cuts {
             for part in ["size", "depth", "angle", "layer", "offset-0", "offset-1"] {
-                app.fields.forget(egui::Id::new(("split-field", field_name(index, part))));
+                app.fields.forget(egui::Id::unique(("split-field", field_name(index, part))));
             }
         }
     }

@@ -55,17 +55,19 @@ pub(crate) fn harness_of(mut app: App, size: egui::Vec2) -> Harness<'static, App
     app.frame_all();
     app.history.clear();
     let mut themed = false;
-    let mut harness = Harness::builder().with_size(size).with_step_dt(0.25).build_state(
-        move |ctx, app: &mut App| {
-            if !themed {
-                crate::theme::apply(ctx);
-                themed = true;
-            }
-            app.handle_shortcuts(ctx);
-            app.ui(ctx);
-        },
-        app,
-    );
+    let mut harness =
+        Harness::builder().with_accessibility_check(false).with_size(size).with_step_dt(0.25).build_ui_state(
+            move |ui, app: &mut App| {
+                let ctx = &ui.ctx().clone();
+                if !themed {
+                    crate::theme::apply(ctx);
+                    themed = true;
+                }
+                app.handle_shortcuts(ctx);
+                crate::gestures::whole_window(ui, |root| app.ui(root));
+            },
+            app,
+        );
     harness.step();
     harness.step();
     harness
@@ -188,5 +190,5 @@ pub(crate) fn painted_texts(harness: &Harness<'_, App>) -> Vec<String> {
 
 /// Where the in-place popup of the tool with `key` was drawn in the last frame.
 pub(crate) fn popup_rect(harness: &Harness<'_, App>, key: &str) -> Option<egui::Rect> {
-    harness.ctx.memory(|memory| memory.area_rect(egui::Id::new(("in-place-popup", key))))
+    harness.ctx.memory(|memory| memory.area_rect(egui::Id::unique(("in-place-popup", key))))
 }

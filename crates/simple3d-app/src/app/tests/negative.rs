@@ -94,7 +94,7 @@ pub(crate) fn a_primitive_shortcut_recorded_on_its_tile_adds_the_shape() {
 fn shortcut_frame(app: &mut App, events: Vec<egui::Event>) {
     let ctx = egui::Context::default();
     let input = egui::RawInput { events, ..Default::default() };
-    let _ = ctx.run(input, |ctx| app.handle_shortcuts(ctx));
+    ctx.run_pass(input, |ctx| app.handle_shortcuts(ctx)).drop_without_applying_deltas();
 }
 
 #[test]

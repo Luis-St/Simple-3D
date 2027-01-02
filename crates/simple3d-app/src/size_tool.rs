@@ -55,7 +55,7 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
         }
         ui.end_row();
         for axis in 0..3 {
-            theme::axis_chip(ui, ui.id().with(("size-axis", axis)), axis);
+            theme::axis_chip(ui, ui.scope_id().with(("size-axis", axis)), axis);
             let sizeable = gizmo.as_ref().is_some_and(|gizmo| app.mode == Mode::Scale || gizmo.drivers[axis].is_some());
             match gizmo.as_ref().filter(|_| sizeable) {
                 Some(gizmo) => {

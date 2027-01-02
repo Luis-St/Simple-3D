@@ -25,7 +25,7 @@ pub(crate) fn start_card(app: &mut App, ui: &egui::Ui, viewport: egui::Rect) {
         .stroke(egui::Stroke::new(1.0_f32, token::SURFACE_3))
         .corner_radius(6.0)
         .inner_margin(14.0);
-    egui::Area::new(egui::Id::new(("start-card", app.window_id)))
+    egui::Area::new(egui::Id::unique(("start-card", app.window_id)))
         .order(egui::Order::Middle)
         .pivot(egui::Align2::CENTER_CENTER)
         .fixed_pos(viewport.center())

@@ -53,7 +53,7 @@ pub(crate) fn an_absolute_value_applies_to_the_whole_selection_and_a_delta_appli
     let (a, b) = two_plates(&mut app);
     let unit = app.unit();
     let param = width_spec();
-    let field = egui::Id::new("width-field");
+    let field = egui::Id::unique("width-field");
 
     set_shared_param(&mut app, &[a, b], param, param.kind, unit, field, "25".into());
     assert_eq!((width_of(&app, a), width_of(&app, b)), (25.0, 25.0), "an absolute value is one value for all");
@@ -77,7 +77,7 @@ pub(crate) fn an_em_dash_left_alone_edits_nothing() {
     let (a, b) = two_plates(&mut app);
     let unit = app.unit();
     let param = width_spec();
-    set_shared_param(&mut app, &[a, b], param, param.kind, unit, egui::Id::new("f"), ui::MIXED.into());
+    set_shared_param(&mut app, &[a, b], param, param.kind, unit, egui::Id::unique("f"), ui::MIXED.into());
     assert_eq!((width_of(&app, a), width_of(&app, b)), (40.0, 60.0));
 }
 
@@ -88,7 +88,7 @@ pub(crate) fn a_value_that_cannot_be_read_leaves_every_node_alone_and_marks_the_
     let (a, b) = two_plates(&mut app);
     let unit = app.unit();
     let param = width_spec();
-    let field = egui::Id::new("width-field");
+    let field = egui::Id::unique("width-field");
     let before = app.history.revision();
 
     set_shared_param(&mut app, &[a, b], param, param.kind, unit, field, "wide-ish".into());

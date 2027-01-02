@@ -92,7 +92,7 @@ fn point_rows(app: &mut App, ui: &mut egui::Ui, tool: &mut ArrangeTool) {
             let name = format!("Point {}", index + 1);
             point_fields(ui, &name, |ui, axis| {
                 let grip = format!("arrange-point-{index}:{axis}");
-                let id = ui.id().with(("arrange-point", index, axis));
+                let id = ui.scope_id().with(("arrange-point", index, axis));
                 let current = tool.points[index].get(axis);
                 // No undo step: the path belongs to the tool, not the scene.
                 scalar_field(app, ui, Scalar { grip: &grip, id, kind: POINT, current, step }, |_, mm, _| {

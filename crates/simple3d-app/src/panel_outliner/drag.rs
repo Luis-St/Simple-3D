@@ -63,7 +63,7 @@ pub(crate) fn drag_ghost(app: &App, ctx: &egui::Context, load: Carried, carried:
             simple3d_core::primitive::lookup(type_id).map(|spec| spec.label).unwrap_or(type_id).to_string(),
         ),
     };
-    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("outliner-drag-ghost")));
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("outliner-drag-ghost")));
     let galley = painter.layout_no_wrap(
         name,
         egui::FontId::proportional(theme::font::VALUE),

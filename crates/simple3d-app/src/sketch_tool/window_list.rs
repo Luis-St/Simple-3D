@@ -113,7 +113,7 @@ enum Asked {
 fn show_row(ui: &mut egui::Ui, row: Row, value: impl FnOnce(&mut egui::Ui) -> Option<f64>) -> (Asked, bool) {
     let height = metric::INPUT_ROW + 2.0;
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
-    let id = egui::Id::new(("sketch-constraint-row", row.id));
+    let id = egui::Id::unique(("sketch-constraint-row", row.id));
     let response = ui.interact(rect, id, egui::Sense::click());
     let painter = ui.painter();
     if row.selected {
@@ -137,7 +137,7 @@ fn show_row(ui: &mut egui::Ui, row: Row, value: impl FnOnce(&mut egui::Ui) -> Op
     let mut asked = if response.clicked() { Asked::Select } else { Asked::Nothing };
     let bin = egui::Rect::from_center_size(egui::pos2(rect.right() - 12.0, rect.center().y), egui::Vec2::splat(ICON));
     let drop = ui.interact(bin, id.with("drop"), egui::Sense::click()).on_hover_text("Remove this constraint");
-    drop.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Remove this constraint"));
+    drop.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Remove this constraint"));
     // Framed as a button, so it reads as one beside the plain row text.
     let frame = bin.expand(2.0);
     let (fill, edge, ink) = match drop.hovered() {

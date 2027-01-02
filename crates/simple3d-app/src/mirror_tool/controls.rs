@@ -106,7 +106,7 @@ fn end_rows(app: &mut App, ui: &mut egui::Ui, tool: &mut MirrorTool) {
         ui.horizontal(|ui| {
             point_fields(ui, name, |ui, axis| {
                 let grip = format!("mirror-end-{index}:{axis}");
-                let id = ui.id().with(("mirror-end", index, axis));
+                let id = ui.scope_id().with(("mirror-end", index, axis));
                 // No undo step: the line belongs to the tool, not the scene.
                 let current = at.get(axis);
                 scalar_field(app, ui, Scalar { grip: &grip, id, kind: POINT, current, step }, |_, mm, _| {

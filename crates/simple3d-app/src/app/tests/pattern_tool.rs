@@ -51,8 +51,8 @@ pub(crate) fn the_pattern_tool_fits_whatever_width_its_window_is_given() {
         };
         let (mut room, mut used) = (0.0_f32, 0.0_f32);
         let (mut row_room, mut row_used) = (0.0_f32, 0.0_f32);
-        let _ = ctx.run(input, |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        ctx.run_ui(input, |root| {
+            egui::CentralPanel::default().show(root, |ui| {
                 room = ui.max_rect().width();
                 crate::pattern_tool::body(&mut app, ui);
                 used = ui.min_rect().width();
@@ -63,7 +63,8 @@ pub(crate) fn the_pattern_tool_fits_whatever_width_its_window_is_given() {
                     row_used = ui.min_rect().width();
                 });
             });
-        });
+        })
+        .drop_without_applying_deltas();
         // Half a pixel of slack for rounding.
         assert!(used <= room + 0.5, "at {room} px of room the tool laid out {used} px of content");
         assert!(row_used <= row_room + 0.5, "at {row_room} px of room the button row took {row_used} px");
@@ -88,8 +89,8 @@ pub(crate) fn the_split_tool_fits_whatever_width_its_window_is_given() {
             };
             let (mut room, mut used) = (0.0_f32, 0.0_f32);
             let (mut row_room, mut row_used) = (0.0_f32, 0.0_f32);
-            let _ = ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            ctx.run_ui(input, |root| {
+                egui::CentralPanel::default().show(root, |ui| {
                     room = ui.max_rect().width();
                     crate::split_tool::body(&mut app, ui);
                     used = ui.min_rect().width();
@@ -100,7 +101,8 @@ pub(crate) fn the_split_tool_fits_whatever_width_its_window_is_given() {
                         row_used = ui.min_rect().width();
                     });
                 });
-            });
+            })
+            .drop_without_applying_deltas();
             assert!(used <= room + 0.5, "{kind:?} at {room} px of room laid out {used} px of content");
             assert!(row_used <= row_room + 0.5, "at {row_room} px of room the button row took {row_used} px");
         }

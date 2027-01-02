@@ -24,7 +24,7 @@ fn section_starting(
     starts_open: bool,
     add_contents: impl FnOnce(&mut egui::Ui),
 ) {
-    let id = ui.id().with(("section", name));
+    let id = ui.scope_id().with(("section", name));
     let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(starts_open);
     let header = theme::panel_header(ui, name, |ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());

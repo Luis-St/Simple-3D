@@ -112,7 +112,7 @@ pub(crate) fn param_field_on(
                 }
                 // The unit is in the name, so the field takes the whole column.
                 let field_width = room_left(ui).max(40.0);
-                let field_id = ui.id().with((id, param.key));
+                let field_id = ui.scope_id().with((id, param.key));
                 ui.scope(|ui| {
                     ui.set_width(field_width);
                     number_field(app, ui, targets, param, unit, style, field_id);
@@ -217,7 +217,7 @@ pub(crate) fn vector_row(
         point_fields(ui, &chips, |ui, axis| {
             let spec = specs[axis];
             // Named by value and scope, so the tool and the noise window can show the same number in one frame.
-            let field_id = egui::Id::new(("pattern-vector", id, spec.key, style.grip_scope));
+            let field_id = egui::Id::unique(("pattern-vector", id, spec.key, style.grip_scope));
             number_field(app, ui, &[id], spec, unit, style, field_id);
         });
     });

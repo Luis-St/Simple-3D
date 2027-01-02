@@ -67,25 +67,25 @@ impl Part {
 
 /// The id of the chip adding `part` in the builder under `scope` (tool and window can both be open).
 pub(crate) fn part_id(scope: &str, part: Part) -> egui::Id {
-    egui::Id::new(("noise-add-part", scope.to_string(), part.index()))
+    egui::Id::unique(("noise-add-part", scope.to_string(), part.index()))
 }
 
 /// The id of the chip adding a turn about the next free axis.
 pub(crate) fn add_turn_id(scope: &str) -> egui::Id {
-    egui::Id::new(("noise-add-turn", scope.to_string()))
+    egui::Id::unique(("noise-add-turn", scope.to_string()))
 }
 
 /// The id of the chip moving a turn onto `axis`.
 pub(crate) fn turn_axis_id(scope: &str, from: usize, to: usize) -> egui::Id {
-    egui::Id::new(("noise-turn-axis", scope.to_string(), from, to))
+    egui::Id::unique(("noise-turn-axis", scope.to_string(), from, to))
 }
 
 /// The id of the cross removing `part`.
 pub(crate) fn drop_part_id(scope: &str, part: Part) -> egui::Id {
-    egui::Id::new(("noise-drop-part", scope.to_string(), part.index()))
+    egui::Id::unique(("noise-drop-part", scope.to_string(), part.index()))
 }
 
 /// The id of the button stepping the seed.
 pub(crate) fn shuffle_id(scope: &str) -> egui::Id {
-    egui::Id::new(("noise-shuffle", scope.to_string()))
+    egui::Id::unique(("noise-shuffle", scope.to_string()))
 }

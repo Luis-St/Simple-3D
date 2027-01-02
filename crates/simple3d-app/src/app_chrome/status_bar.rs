@@ -25,14 +25,14 @@ impl App {
         self.persist();
     }
 
-    pub(crate) fn status_bar(&mut self, ctx: &egui::Context) {
+    pub(crate) fn status_bar(&mut self, root: &mut egui::Ui) {
         let frame = egui::Frame::NONE.fill(theme::token::SURFACE_2).inner_margin(egui::Margin {
             left: 8,
             right: 8,
             top: 0,
             bottom: 0,
         });
-        egui::TopBottomPanel::bottom("status").frame(frame).exact_height(theme::metric::STATUS_BAR).show(ctx, |ui| {
+        egui::Panel::bottom("status").frame(frame).exact_size(theme::metric::STATUS_BAR).show(root, |ui| {
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(6.0, 0.0);
 

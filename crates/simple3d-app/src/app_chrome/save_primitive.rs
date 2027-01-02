@@ -33,7 +33,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.label("Name");
             let field =
-                ui.add(egui::TextEdit::singleline(&mut self.primitive_name).desired_width(240.0).hint_text("Bracket"));
+                ui.add(crate::theme::text_field(&mut self.primitive_name).desired_width(240.0).hint_text("Bracket"));
             field.request_focus();
             if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 self.confirm_save_primitive();

@@ -123,7 +123,7 @@ fn seed_row(app: &mut App, ui: &mut egui::Ui, id: NodeId, style: RowStyle, ask: 
             let width = (room_left(ui) - SHUFFLE - ui.spacing().item_spacing.x).max(40.0);
             ui.scope(|ui| {
                 ui.set_width(width);
-                number_field(app, ui, &[id], spec, unit, style, egui::Id::new(("noise-seed", id, scope)));
+                number_field(app, ui, &[id], spec, unit, style, egui::Id::unique(("noise-seed", id, scope)));
             });
             let shuffle = ui
                 .add_sized(egui::vec2(SHUFFLE, theme::metric::INPUT_ROW), egui::Button::new("Shuffle"))

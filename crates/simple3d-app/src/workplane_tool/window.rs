@@ -47,7 +47,7 @@ fn rows(app: &mut App, ui: &mut egui::Ui, plane: &mut Workplane) {
     let unit = app.unit().suffix();
     egui::Grid::new("workplane-tool").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
         popup::label(ui, "Name", "What the workplane is called in the Workplanes panel.");
-        ui.add(egui::TextEdit::singleline(&mut plane.name).desired_width(2.0 * FIELD_WIDTH));
+        ui.add(crate::theme::text_field(&mut plane.name).desired_width(2.0 * FIELD_WIDTH));
         ui.end_row();
         for (axis, name, hover) in [
             (0, "X", "Slide it along its own X, the face's level direction."),

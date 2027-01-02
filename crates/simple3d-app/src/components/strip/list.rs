@@ -21,7 +21,7 @@ pub(super) fn list(ui: &mut egui::Ui, listed: &[Listed], asked: &mut Option<Ask>
         let widest = listed
             .iter()
             .map(|entry| {
-                ui.fonts(|fonts| fonts.layout_no_wrap(entry.name.clone(), font.clone(), token::TEXT_HI).size().x)
+                ui.fonts_mut(|fonts| fonts.layout_no_wrap(entry.name.clone(), font.clone(), token::TEXT_HI).size().x)
             })
             .fold(0.0_f32, f32::max);
         let width = (widest + LIST_ROOM).clamp(220.0, 360.0);
@@ -50,7 +50,7 @@ const LIST_ROOM: f32 = 96.0;
 
 /// A component's list row id, for tests.
 pub(crate) fn list_row_id(id: ComponentId) -> egui::Id {
-    egui::Id::new(("component-list-row", id))
+    egui::Id::unique(("component-list-row", id))
 }
 
 /// One component in the list: the row opens it, the bin deletes it. The active one is lit, and
@@ -102,7 +102,7 @@ fn list_row(ui: &mut egui::Ui, entry: &Listed, width: f32, asked: &mut Option<As
     job.wrap.max_width = (bin_rect.left() - 6.0 - (rect.left() + 30.0)).max(8.0);
     job.wrap.max_rows = 1;
     job.wrap.break_anywhere = true;
-    let galley = ui.fonts(|fonts| fonts.layout_job(job));
+    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
     painter.galley(egui::pos2(rect.left() + 30.0, rect.center().y - galley.size().y * 0.5), galley, text_colour);
 
     if let Some(bin) = bin {

@@ -24,7 +24,7 @@ pub(crate) fn pattern_grips_interact(app: &mut App, ui: &mut egui::Ui, view: &Vi
         let Some((screen, _)) = view.project(grip.at) else { continue };
         let rect = egui::Rect::from_center_size(screen, egui::Vec2::splat(16.0));
         let response = ui
-            .interact(rect, ui.id().with((id, "pattern-grip", grip.label)), egui::Sense::drag())
+            .interact(rect, ui.scope_id().with((id, "pattern-grip", grip.label)), egui::Sense::drag())
             .on_hover_text(grip.label);
         if response.hovered() || response.dragged() {
             ui.ctx().set_cursor_icon(match grip.turn {

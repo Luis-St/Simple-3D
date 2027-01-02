@@ -57,7 +57,8 @@ pub fn menu_entry(ui: &mut egui::Ui, label: &str, enabled: bool) -> egui::Respon
     let response = ui.add_enabled(enabled, button);
     if !shortcut.is_empty() {
         // Painted after the button, so it can only be a stroke; a fill would cover the text.
-        let width = ui.fonts(|fonts| fonts.layout_no_wrap(shortcut.to_string(), font, egui::Color32::WHITE).size().x);
+        let width =
+            ui.fonts_mut(|fonts| fonts.layout_no_wrap(shortcut.to_string(), font, egui::Color32::WHITE).size().x);
         let right = response.rect.right() - ui.spacing().button_padding.x;
         let box_rect = egui::Rect::from_center_size(
             egui::pos2(right - width / 2.0, response.rect.center().y),

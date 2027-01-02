@@ -70,7 +70,7 @@ pub(crate) fn a_narrow_properties_panel_stacks_its_rows_instead_of_overflowing()
     }
     // None past the panel's right edge.
     let right = harness.state().settings.properties_width;
-    let screen = harness.ctx.screen_rect().right();
+    let screen = harness.ctx.viewport_rect().right();
     for grip in &grips {
         assert!(grip.right() <= screen - 4.0, "a field ran off the screen: {grip:?}");
         assert!(grip.width() >= 44.0, "a field was squeezed below being readable: {grip:?} in {right}");
@@ -90,7 +90,7 @@ pub(crate) fn a_point_row_keeps_all_three_of_its_fields_on_the_panel() {
             app.selection.clear();
         });
         harness.step();
-        let edge = harness.ctx.screen_rect().right();
+        let edge = harness.ctx.viewport_rect().right();
         for row in ["3D cursor", "View centre"] {
             let fields: Vec<egui::Rect> = (0..3)
                 .map(|axis| rect_of(&harness, crate::panel_properties::grip_id(&format!("{row}:{axis}"))))
@@ -120,7 +120,7 @@ pub(crate) fn every_value_field_stays_inside_the_properties_panel_at_any_width()
     // past the window edge. Checked across widths, since the wide ones overflowed.
     for width in [200.0_f32, 320.0, 420.0, 522.0, 700.0] {
         let harness = harness_configured("properties-width", |app| app.settings.properties_width = width);
-        let edge = harness.ctx.screen_rect().right();
+        let edge = harness.ctx.viewport_rect().right();
         let mut fields: Vec<(String, egui::Rect)> = Vec::new();
         for axis in 0..3 {
             for row in ["Position (mm)", "Rotation (deg)", "Scale (x)"] {

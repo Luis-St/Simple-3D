@@ -91,7 +91,7 @@ pub(crate) enum Action {
 
 /// The id the chosen tab is kept under, per window.
 fn tab_id() -> egui::Id {
-    egui::Id::new("toolbar-tab")
+    egui::Id::unique("toolbar-tab")
 }
 
 /// The tab the toolbar shows.
@@ -114,12 +114,13 @@ pub(crate) fn groups_of(ribbon: &Ribbon<'_>, tab: Tab) -> Vec<Group> {
     }
 }
 
-pub fn show(app: &mut App, ctx: &egui::Context) {
+pub fn show(app: &mut App, root: &mut egui::Ui) {
+    let ctx = &root.ctx().clone();
     let frame = egui::Frame::NONE.fill(token::SURFACE_2).inner_margin(egui::Margin::symmetric(6, 0));
     let mut tab = current_tab(ctx);
     let mut ribbon = Ribbon::new(app);
     let simple = ribbon.app.settings.interface == Interface::Simple;
-    egui::TopBottomPanel::top("toolbar").frame(frame).exact_height(metric::TOOLBAR).show(ctx, |ui| {
+    egui::Panel::top("toolbar").frame(frame).exact_size(metric::TOOLBAR).show(root, |ui| {
         // The switch and the search stand in the same place in both, so neither moves when switching.
         let mut area = ui.available_rect_before_wrap();
         let controls = egui::Rect::from_min_size(

@@ -22,9 +22,9 @@ pub(crate) fn common(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId]) {
         } else {
             // Typed into a buffer and taken on Enter or leaving the field, so an empty or duplicate name
             // can be refused or numbered rather than stored as typed.
-            let buffer = ui.id().with(("name-buffer", id));
+            let buffer = ui.scope_id().with(("name-buffer", id));
             let mut text = ui.data(|data| data.get_temp::<String>(buffer)).unwrap_or_else(|| name.clone());
-            let response = ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+            let response = ui.add(crate::theme::text_field(&mut text).desired_width(f32::INFINITY));
             if response.lost_focus() {
                 ui.data_mut(|data| data.remove::<String>(buffer));
                 app.rename_node(id, &text);

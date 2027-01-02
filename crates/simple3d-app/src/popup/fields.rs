@@ -27,7 +27,7 @@ pub(crate) fn number(
         // Percentages and counts are whole numbers.
         _ => format!("{}", value.round() as i64),
     };
-    let id = egui::Id::new((scope, name));
+    let id = egui::Id::unique((scope, name));
     let step = ui::scrub_increment(kind, unit);
     // The scrub state is lifted out so the field can borrow the buffers without borrowing the app twice.
     let mut scrub = app.scrub;
@@ -76,7 +76,7 @@ pub(crate) fn drop_button(ui: &mut egui::Ui, label: &str) -> bool {
     let stroke = egui::Stroke::new(1.4_f32, colour);
     ui.painter().line_segment([arm.left_top(), arm.right_bottom()], stroke);
     ui.painter().line_segment([arm.right_top(), arm.left_bottom()], stroke);
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     response.on_hover_text(label).clicked()
 }
 

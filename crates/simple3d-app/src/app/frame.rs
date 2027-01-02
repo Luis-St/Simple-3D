@@ -39,7 +39,8 @@ impl App {
 
     /// Everything the window is, in stacking order. Separate from `update` so tests can drive a
     /// real frame against a headless context.
-    pub fn ui(&mut self, ctx: &egui::Context) {
+    pub fn ui(&mut self, root: &mut egui::Ui) {
+        let ctx = &root.ctx().clone();
         // Before the panels, so changes are written the next frame. Only the root viewport's window
         // persists geometry and settings (issue 107); the shell spreads changes to every window.
         if self.root_window {
@@ -49,15 +50,15 @@ impl App {
         // Before anything else reads the keys the search is steered by.
         crate::command_search::keys(self, ctx);
         // At the top and over the full width, before the docks claim the sides (issue 78).
-        crate::toolbar::show(self, ctx);
-        self.status_bar(ctx);
-        crate::dock::show(self, ctx, Side::Left);
-        crate::dock::show(self, ctx, Side::Right);
+        crate::toolbar::show(self, root);
+        self.status_bar(root);
+        crate::dock::show(self, root, Side::Left);
+        crate::dock::show(self, root, Side::Right);
         // After the docks, so the tab row spans only the workspace it belongs to.
-        crate::tabs::show(self, ctx);
+        crate::tabs::show(self, root);
         // The project's components, under its tab (issue 113).
-        crate::components::strip::show(self, ctx);
-        panel_viewport::show(self, ctx);
+        crate::components::strip::show(self, root);
+        panel_viewport::show(self, root);
         // Drawn after the viewport, as the layer above it (issue 82).
         crate::split_tool::show(self, ctx);
         crate::arrange_tool::show(self, ctx);
@@ -86,7 +87,7 @@ impl App {
         // Block the main window's pointer while a dialog is open, so the document cannot be edited
         // behind it. Drawn before the dialog so an embedded dialog stays above and live.
         if self.modal != Modal::None {
-            egui::Modal::new(egui::Id::new("dialog-backdrop"))
+            egui::Modal::new(egui::Id::unique("dialog-backdrop"))
                 .backdrop_color(egui::Color32::from_black_alpha(64))
                 .frame(egui::Frame::NONE)
                 .show(ctx, |_ui| {});

@@ -8,8 +8,8 @@ impl App {
     /// One of the application's dialogs as a real window (issue 53).
     ///
     /// `show_viewport_immediate` builds it in the same pass, so it can use app state directly (the
-    /// deferred kind needs a `'static` callback). Backends without viewports, and headless tests, get
-    /// `Embedded` and draw it in the main window. Centring and staying above the parent are requested
+    /// deferred kind needs a `'static` callback). Where viewports are embedded, by the setting or for want
+    /// of them as in headless tests, it is drawn in the main window. Centring and staying above the parent are requested
     /// by hand, since egui offers no transient-for or modal flag; Wayland ignores both.
     ///
     /// Buttons sit right-aligned in a panel along the foot under a rule (issue 63), so they never move
@@ -35,6 +35,50 @@ impl App {
         if let Some(min) = min_size {
             builder = builder.with_min_inner_size(min);
         }
+        // Drawn in a window of our own: egui would put one around an embedded viewport, without the close
+        // button and the placing.
+        if ctx.embed_viewports() {
+            let mut open = true;
+            let mut window = egui::Window::new(title)
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(resizable)
+                // Above the backdrop layer blocking the main window; the default `Middle` would be unclickable.
+                .order(egui::Order::Foreground)
+                .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO);
+            // Given its requested size: an auto-sized window has no content size to fit a body that lays
+            // out against the room it gets (the pattern tool came out too narrow and dropped its preview).
+            if resizable {
+                window = window.default_size(size);
+                if let Some(min) = min_size {
+                    window = window.min_size(min);
+                }
+            } else {
+                // Short forms auto-size their height; only the width needs saying.
+                window = window.default_width(size.x);
+            }
+            window.show(ctx, |ui| {
+                if resizable {
+                    // The buttons are a foot panel taken out before the body, as in a real window; stacked under a
+                    // filling body they grew the window every frame.
+                    egui::Panel::bottom("dialog-actions-embedded")
+                        .frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 8, bottom: 0 }))
+                        .exact_size(theme::metric::DIALOG_ACTIONS)
+                        .show_separator_line(true)
+                        .show(ui, |ui| action_row(ui, |ui| actions(self, ui)));
+                    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| body(self, ui));
+                } else {
+                    // Content-height dialogs put the buttons under the body.
+                    body(self, ui);
+                    ui.separator();
+                    action_row(ui, |ui| actions(self, ui));
+                }
+            });
+            if !open {
+                self.dismiss_modal();
+            }
+            return;
+        }
         // Placed once on open; re-sending position and size every frame snapped it back and could make
         // the window manager resize it.
         if self.dialog_placed != Some(id) {
@@ -43,54 +87,8 @@ impl App {
             }
             self.dialog_placed = Some(id);
         }
-        ctx.show_viewport_immediate(id, builder, |ctx, class| {
-            if class == egui::ViewportClass::Embedded {
-                let mut open = true;
-                let mut window = egui::Window::new(title)
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(resizable)
-                    // Above the backdrop layer blocking the main window; the default `Middle` would be unclickable.
-                    .order(egui::Order::Foreground)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO);
-                // Given its requested size: an auto-sized window has no content size to fit a body that lays
-                // out against the room it gets (the pattern tool came out too narrow and dropped its preview).
-                if resizable {
-                    window = window.default_size(size);
-                    if let Some(min) = min_size {
-                        window = window.min_size(min);
-                    }
-                } else {
-                    // Short forms auto-size their height; only the width needs saying.
-                    window = window.default_width(size.x);
-                }
-                window.show(ctx, |ui| {
-                    if resizable {
-                        // The buttons are a foot panel taken out before the body, as in a real window; stacked under a
-                        // filling body they grew the window every frame.
-                        egui::TopBottomPanel::bottom("dialog-actions-embedded")
-                            .frame(egui::Frame::NONE.inner_margin(egui::Margin {
-                                left: 0,
-                                right: 0,
-                                top: 8,
-                                bottom: 0,
-                            }))
-                            .exact_height(theme::metric::DIALOG_ACTIONS)
-                            .show_separator_line(true)
-                            .show_inside(ui, |ui| action_row(ui, |ui| actions(self, ui)));
-                        egui::CentralPanel::default().frame(egui::Frame::NONE).show_inside(ui, |ui| body(self, ui));
-                    } else {
-                        // Content-height dialogs put the buttons under the body.
-                        body(self, ui);
-                        ui.separator();
-                        action_row(ui, |ui| actions(self, ui));
-                    }
-                });
-                if !open {
-                    self.dismiss_modal();
-                }
-                return;
-            }
+        ctx.show_viewport_immediate(id, builder, |root, _class| {
+            let ctx = &root.ctx().clone();
             let pad = theme::metric::DIALOG_PAD;
             let footer = egui::Frame::NONE.fill(theme::token::SURFACE_1).inner_margin(egui::Margin {
                 left: pad as i8,
@@ -98,15 +96,15 @@ impl App {
                 top: 8,
                 bottom: 8,
             });
-            egui::TopBottomPanel::bottom("dialog-actions")
+            egui::Panel::bottom("dialog-actions")
                 .frame(footer)
-                .exact_height(theme::metric::DIALOG_ACTIONS)
+                .exact_size(theme::metric::DIALOG_ACTIONS)
                 .show_separator_line(true)
-                .show(ctx, |ui| action_row(ui, |ui| actions(self, ui)));
+                .show(root, |ui| action_row(ui, |ui| actions(self, ui)));
             let frame = egui::Frame::NONE.fill(theme::token::SURFACE_1).inner_margin(egui::Margin::same(pad as i8));
             let used = egui::CentralPanel::default()
                 .frame(frame)
-                .show(ctx, |ui| {
+                .show(root, |ui| {
                     body(self, ui);
                     // The height the contents took, less the trailing item gap.
                     ui.cursor().top() - ui.max_rect().top() - ui.spacing().item_spacing.y
@@ -115,7 +113,7 @@ impl App {
             // Content-height dialogs ask for their measured height, so margins stay even.
             if fit_height {
                 let want = (used + pad * 2.0 + theme::metric::DIALOG_ACTIONS).ceil();
-                if (want - ctx.screen_rect().height()).abs() > 1.0 {
+                if (want - ctx.viewport_rect().height()).abs() > 1.0 {
                     ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(size.x, want)));
                 }
             }

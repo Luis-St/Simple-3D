@@ -175,13 +175,14 @@ pub(crate) fn the_tool_fits_its_width_with_every_stage_section_open() {
                 ..Default::default()
             };
             let (mut room, mut used) = (0.0_f32, 0.0_f32);
-            let _ = ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            ctx.run_ui(input, |root| {
+                egui::CentralPanel::default().show(root, |ui| {
                     room = ui.max_rect().width();
                     crate::pattern_tool::body(&mut app, ui);
                     used = ui.min_rect().width();
                 });
-            });
+            })
+            .drop_without_applying_deltas();
             let what = if asking { "the question" } else { "the stages" };
             assert!(used <= room + 0.5, "{what} at {room} px of room laid out {used} px of content");
             if !asking {
@@ -226,8 +227,10 @@ pub(crate) fn a_scrolling_tool_keeps_its_field_widths_and_no_ids_clash() {
                 time: Some(frame as f64 * 0.1),
                 ..Default::default()
             };
-            let out = ctx.run(input, |ctx| crate::pattern_tool::show(&mut app, ctx));
-            let mut shapes: Vec<egui::Shape> = out.shapes.into_iter().map(|clipped| clipped.shape).collect();
+            let mut out = ctx.run_pass(input, |ctx| crate::pattern_tool::show(&mut app, ctx));
+            out.textures_delta.clear();
+            let mut shapes: Vec<egui::Shape> =
+                std::mem::take(&mut out.shapes).into_iter().map(|clipped| clipped.shape).collect();
             while let Some(shape) = shapes.pop() {
                 match shape {
                     egui::Shape::Vec(inner) => shapes.extend(inner),

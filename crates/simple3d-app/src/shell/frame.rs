@@ -9,7 +9,27 @@ impl eframe::App for Shell {
         self.windows[0].clear_colour(visuals)
     }
 
-    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+    /// Called before every frame, and alone while the window is minimised or covered, when no frame is
+    /// drawn. Closing it from the taskbar then would end the process past the question about unsaved
+    /// changes, so the close is held back here and the window brought up to ask.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let (closing, hidden) = ctx.input(|i| {
+            let viewport = i.viewport();
+            (viewport.close_requested(), viewport.visible() == Some(false))
+        });
+        if closing && hidden && !self.windows[0].leaving {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.windows[0].request_close_window();
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            // The answer, or the close itself with nothing unsaved, is carried out by a frame.
+            ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
+            ctx.request_repaint();
+        }
+    }
+
+    fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
         // Read every frame so the setting applies to the next dialog. With embedded dialogs there are no
         // viewports, so extra windows are folded back into the first.
         ctx.set_embed_viewports(self.settings.embed_dialogs);
@@ -20,22 +40,20 @@ impl eframe::App for Shell {
 
         let root_id = self.windows[0].window_id;
         self.windows[0].root_window = true;
-        self.windows[0].run_frame(ctx, frame);
+        self.windows[0].run_frame(root, frame);
 
         for index in 1..self.windows.len() {
             let viewport = self.viewport_of(index);
             let window = &mut self.windows[index];
             window.root_window = false;
             let builder = builder_for(window);
-            ctx.show_viewport_immediate(viewport, builder, |ctx, class| {
-                // No viewports after all (backend or setting changed), so this window's documents go back to
-                // the visible one.
-                if class == egui::ViewportClass::Embedded {
-                    window.window_request = Some(WindowRequest::MoveAll(root_id));
-                    return;
-                }
-                window.run_frame(ctx, frame);
-            });
+            // No viewports after all (backend or setting changed), so this window's documents go back to the
+            // visible one.
+            if ctx.embed_viewports() {
+                window.window_request = Some(WindowRequest::MoveAll(root_id));
+                continue;
+            }
+            ctx.show_viewport_immediate(viewport, builder, |root, _class| window.run_frame(root, frame));
         }
 
         self.share_settings();

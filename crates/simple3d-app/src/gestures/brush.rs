@@ -127,7 +127,13 @@ fn ctrl_and_the_wheel_size_the_brush_instead_of_zooming() {
     let delta = egui::vec2(0.0, 120.0);
     event(
         &mut harness,
-        egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta, modifiers: egui::Modifiers::COMMAND },
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta,
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
+            modifiers: egui::Modifiers::COMMAND,
+        },
     );
     for _ in 0..6 {
         harness.step();

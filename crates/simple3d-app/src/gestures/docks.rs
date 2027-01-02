@@ -79,3 +79,20 @@ pub(crate) fn tab_pressed_again_brings_the_docks_back() {
     assert!(harness.state().settings.layout.docks_hidden, "the third Tab did not hide them again");
     assert!(harness.ctx.memory(|memory| memory.focused()).is_none(), "Tab left the keyboard on a widget");
 }
+
+#[test]
+pub(crate) fn a_dock_keeps_its_width_from_launch_to_launch() {
+    // Regression: egui counts the line along a dock's edge into its width, so the width written to the
+    // settings was not the one read from them, and a dock grew or shrank a little with every launch.
+    for width in [200.0_f32, 260.0, 320.0] {
+        let mut harness = harness_configured("dock-width-kept", |app| {
+            app.settings.outliner_width = width;
+            app.settings.properties_width = width;
+        });
+        for _ in 0..6 {
+            harness.step();
+        }
+        let settings = &harness.state().settings;
+        assert_eq!((settings.outliner_width, settings.properties_width), (width, width));
+    }
+}

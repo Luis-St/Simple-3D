@@ -15,7 +15,7 @@ const ICON_STEP: f32 = 20.0;
 
 /// A workplane's row, by its id rather than its place in the list.
 pub(crate) fn row_id(plane: WorkplaneId) -> egui::Id {
-    egui::Id::new(("workplane-row", plane))
+    egui::Id::unique(("workplane-row", plane))
 }
 
 /// A row's pencil, which changes the workplane.
@@ -45,7 +45,7 @@ pub fn show_inside(app: &mut App, ui: &mut egui::Ui) {
         ui.set_style(restore);
         let active = app.scene.settings.active_workplane;
         let ground = "The scene's own ground grid, at the Document panel's spacing";
-        if let Some(now) = row(ui, egui::Id::new("workplane-scene"), "Scene", active.is_none(), ground, None) {
+        if let Some(now) = row(ui, egui::Id::unique("workplane-scene"), "Scene", active.is_none(), ground, None) {
             asked = Some(now);
         }
         for plane in &app.scene.settings.workplanes {
@@ -138,7 +138,7 @@ fn add_row(app: &App, ui: &mut egui::Ui) -> bool {
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(egui::vec2(width, metric::ROW), egui::Sense::hover());
     let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
-    let response = ui.interact(rect, egui::Id::new("workplane-add"), sense).on_hover_text(hover);
+    let response = ui.interact(rect, egui::Id::unique("workplane-add"), sense).on_hover_text(hover);
     let painter = ui.painter();
     let colour = if !enabled {
         token::TEXT_LO.gamma_multiply(0.45)

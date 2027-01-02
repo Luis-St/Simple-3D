@@ -29,7 +29,7 @@ impl App {
                 ctx.memory_mut(|memory| memory.surrender_focus(id));
             }
         }
-        if ctx.wants_keyboard_input() || self.fields.opening_one(ctx) {
+        if ctx.egui_wants_keyboard_input() || self.fields.opening_one(ctx) {
             self.shortcut_mods.reset();
             self.cancel_repeat_hold();
             return;

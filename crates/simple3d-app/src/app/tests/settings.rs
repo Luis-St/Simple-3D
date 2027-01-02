@@ -22,7 +22,7 @@ pub(crate) fn a_setting_changed_in_the_panel_is_on_disk_before_the_application_c
         screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 800.0))),
         ..Default::default()
     };
-    let _ = ctx.run(input, |ctx| app.ui(ctx));
+    ctx.run_ui(input, |ui| app.ui(ui)).drop_without_applying_deltas();
     drop(app);
 
     let next = app_in(dir.clone());
@@ -55,7 +55,7 @@ pub(crate) fn the_window_size_and_maximized_state_are_remembered_for_the_next_ru
             viewports,
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| app.ui(ctx));
+        ctx.run_ui(input, |ui| app.ui(ui)).drop_without_applying_deltas();
     };
 
     frame(&mut app, egui::vec2(1000.0, 700.0), false);

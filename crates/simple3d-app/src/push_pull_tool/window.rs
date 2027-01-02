@@ -24,7 +24,7 @@ const FIELD_WIDTH: f32 = 100.0;
 const KIND: ParamKind = ParamKind::Length { min: f64::NEG_INFINITY };
 
 pub(crate) fn distance_id() -> egui::Id {
-    egui::Id::new(DISTANCE)
+    egui::Id::unique(DISTANCE)
 }
 
 /// Whether a tool opened over this one has the viewport's clicks.

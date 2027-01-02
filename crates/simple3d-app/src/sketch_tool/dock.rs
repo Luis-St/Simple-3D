@@ -22,17 +22,17 @@ pub(crate) fn dock_panel(app: &mut App, ui: &mut egui::Ui) {
         top: 6,
         bottom: 8,
     });
-    egui::TopBottomPanel::top("sketch-dock-hint").frame(hint).show_inside(ui, |ui| super::window::hint_line(app, ui));
+    egui::Panel::top("sketch-dock-hint").frame(hint).show(ui, |ui| super::window::hint_line(app, ui));
     let frame = egui::Frame::NONE.fill(token::SURFACE_1).inner_margin(egui::Margin {
         left: pad,
         right: pad,
         top: 0,
         bottom: 8,
     });
-    egui::TopBottomPanel::bottom("sketch-dock-actions").frame(frame).show_inside(ui, |ui| {
+    egui::Panel::bottom("sketch-dock-actions").frame(frame).show(ui, |ui| {
         crate::popup::action_row(ui, |ui| super::window::actions(app, ui));
     });
-    egui::CentralPanel::default().frame(egui::Frame::NONE).show_inside(ui, |ui| {
+    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
         let (area, restore) = theme::list_scroll_area(ui);
         area.id_salt("sketch-dock-body").show(ui, |ui| {
             ui.set_style(restore);

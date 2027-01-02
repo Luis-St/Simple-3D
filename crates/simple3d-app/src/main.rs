@@ -98,7 +98,7 @@ fn main() -> eframe::Result<()> {
         // forever waiting for a frame callback, freezing the main loop (issue 53). Nothing is lost, since
         // the viewport repaints on demand. (An idle CPU spin once blamed on this was the title being
         // re-sent every frame; see `app/run_loop.rs`.)
-        vsync: false,
+        glow_options: eframe::egui_glow::GlowConfiguration { vsync: false, ..Default::default() },
         ..Default::default()
     };
 

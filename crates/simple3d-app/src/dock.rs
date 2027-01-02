@@ -29,5 +29,5 @@ pub fn drop_index(headers: &[f32], y: f32) -> usize {
 
 /// A panel header's id: the grip clicked to roll up and dragged to move.
 pub fn header_id(panel: Panel) -> egui::Id {
-    egui::Id::new(("dock-header", panel))
+    egui::Id::unique(("dock-header", panel))
 }

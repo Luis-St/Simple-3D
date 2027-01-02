@@ -4,8 +4,8 @@ use super::*;
 use crate::app::App;
 use std::hash::{Hash, Hasher};
 
-pub fn show(app: &mut App, ctx: &egui::Context) {
-    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| {
+pub fn show(app: &mut App, root: &mut egui::Ui) {
+    egui::CentralPanel::default().frame(egui::Frame::NONE).show(root, |ui| {
         let rect = ui.available_rect_before_wrap();
         app.viewport_rect = rect;
         let response = ui.allocate_rect(rect, egui::Sense::click_and_drag());

@@ -5,7 +5,7 @@ use egui::{CornerRadius, Margin, Stroke, Vec2};
 
 /// Install the palette and metrics on a context, once at startup.
 pub fn apply(ctx: &egui::Context) {
-    let mut style = (*ctx.style()).clone();
+    let mut style = (*ctx.global_style()).clone();
 
     style.spacing.item_spacing = Vec2::new(metric::GAP, metric::GAP);
     style.spacing.button_padding = Vec2::new(6.0, 2.0);
@@ -40,7 +40,7 @@ pub fn apply(ctx: &egui::Context) {
     visuals.window_fill = token::SURFACE_1;
     visuals.faint_bg_color = token::SURFACE_2;
     visuals.extreme_bg_color = token::SURFACE_2;
-    visuals.code_bg_color = token::SURFACE_2;
+    visuals.code.bg_color = token::SURFACE_2;
     visuals.window_stroke = Stroke::new(1.0_f32, token::SURFACE_3);
     visuals.window_corner_radius = CornerRadius::same(3);
     visuals.menu_corner_radius = CornerRadius::same(3);
@@ -54,12 +54,12 @@ pub fn apply(ctx: &egui::Context) {
     visuals.button_frame = true;
     visuals.collapsing_header_frame = false;
     visuals.indent_has_left_vline = false;
-    visuals.striped = false;
+    visuals.grid.striped = false;
+    visuals.table.striped = false;
     visuals.slider_trailing_fill = true;
     visuals.text_cursor.stroke = Stroke::new(1.0_f32, token::ACCENT);
     visuals.selection.bg_fill = token::ACCENT.gamma_multiply(0.30);
     visuals.selection.stroke = Stroke::new(1.0_f32, token::ACCENT);
-    visuals.clip_rect_margin = 1.0;
     visuals.resize_corner_size = 8.0;
 
     let radius = CornerRadius::same(3);
@@ -109,5 +109,5 @@ pub fn apply(ctx: &egui::Context) {
     style.visuals = visuals;
     // Panels butt against each other; only the dock edge is draggable, drawn as a line.
     style.interaction.selectable_labels = false;
-    ctx.set_style(style);
+    ctx.set_global_style(style);
 }

@@ -50,7 +50,7 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
         };
         field_row(ui, &named(label, unit.suffix()), &hover, |ui| {
             point_fields(ui, label, |ui, axis| {
-                let field_id = ui.id().with(("measure", index, axis));
+                let field_id = ui.scope_id().with(("measure", index, axis));
                 let grip = format!("{label}:{axis}");
                 if !enabled {
                     ui.disable();

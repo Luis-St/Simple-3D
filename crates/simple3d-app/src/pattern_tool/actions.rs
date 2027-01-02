@@ -25,10 +25,9 @@ pub(crate) fn actions(app: &mut App, ui: &mut egui::Ui) {
     }
     let field = ui.available_width().clamp(60.0, 220.0);
     ui.add(
-        egui::TextEdit::singleline(&mut app.pattern_tool_name)
+        crate::theme::text_field(&mut app.pattern_tool_name)
             .desired_width(field)
             .min_size(egui::vec2(field, theme::metric::DIALOG_BUTTON))
-            .vertical_align(egui::Align::Center)
             .hint_text("Name this rule"),
     );
 }

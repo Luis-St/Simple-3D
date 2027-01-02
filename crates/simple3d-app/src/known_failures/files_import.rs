@@ -170,29 +170,31 @@ fn huge_file() {
     // the button and clicking it.
     let hold = std::rc::Rc::new(std::cell::Cell::new(false));
     let held = hold.clone();
-    let mut harness = Harness::builder().with_size(WINDOW).with_step_dt(0.25).build_state(
-        move |ctx, app: &mut App| {
-            if !themed {
-                crate::theme::apply(ctx);
-                themed = true;
-            }
-            if !held.get() {
-                if let Some((result, renderable)) = app.worker.poll() {
-                    app.evaluated = result;
-                    app.evaluation_generation += 1;
-                    app.scene_renderable = renderable;
+    let mut harness =
+        Harness::builder().with_accessibility_check(false).with_size(WINDOW).with_step_dt(0.25).build_ui_state(
+            move |ui, app: &mut App| {
+                let ctx = &ui.ctx().clone();
+                if !themed {
+                    crate::theme::apply(ctx);
+                    themed = true;
                 }
-            }
-            if app.dirty {
-                app.worker.submit(&app.scene);
-                app.dirty = false;
-            }
-            app.poll_import();
-            app.handle_shortcuts(ctx);
-            app.ui(ctx);
-        },
-        app,
-    );
+                if !held.get() {
+                    if let Some((result, renderable)) = app.worker.poll() {
+                        app.evaluated = result;
+                        app.evaluation_generation += 1;
+                        app.scene_renderable = renderable;
+                    }
+                }
+                if app.dirty {
+                    app.worker.submit(&app.scene);
+                    app.dirty = false;
+                }
+                app.poll_import();
+                app.handle_shortcuts(ctx);
+                crate::gestures::whole_window(ui, |root| app.ui(root));
+            },
+            app,
+        );
 
     let until = std::time::Instant::now() + std::time::Duration::from_secs(120);
     loop {

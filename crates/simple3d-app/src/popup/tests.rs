@@ -74,7 +74,7 @@ fn a_popup_taller_than_the_viewport_ends_inside_it() {
                 time: Some(frame as f64 * 0.1),
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
+            ctx.run_pass(input, |ctx| {
                 let spec = PopupSpec { key: "tall", title: "Tall", width: 430.0 };
                 show(ctx, bounds, &mut placement, spec, |ui| {
                     scrolling_body(ui, bounds, |ui| {
@@ -86,9 +86,10 @@ fn a_popup_taller_than_the_viewport_ends_inside_it() {
                         let _ = ui.button("Done");
                     });
                 });
-            });
+            })
+            .drop_without_applying_deltas();
         }
-        let window = ctx.memory(|m| m.area_rect(egui::Id::new(("in-place-popup", "tall")))).unwrap();
+        let window = ctx.memory(|m| m.area_rect(egui::Id::unique(("in-place-popup", "tall")))).unwrap();
         assert!(
             window.top() >= bounds.top() && window.bottom() <= bounds.bottom() + 0.5,
             "at {tall} px the window spans {:?} in a viewport spanning {:?}",

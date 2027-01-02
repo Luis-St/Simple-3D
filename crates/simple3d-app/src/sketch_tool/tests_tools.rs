@@ -235,9 +235,10 @@ fn letters_pick_tools_and_esc_steps_back_to_selecting() {
             modifiers: egui::Modifiers::NONE,
         };
         let input = egui::RawInput { events: vec![event], ..Default::default() };
-        let _ = ctx.run(input, |ctx| {
+        ctx.run_pass(input, |ctx| {
             app.sketch_keys(ctx);
-        });
+        })
+        .drop_without_applying_deltas();
     };
     press(&mut app, egui::Key::T);
     assert_eq!(app.sketch_tool.as_ref().unwrap().draw, Draw::Trim);

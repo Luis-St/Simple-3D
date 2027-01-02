@@ -119,7 +119,7 @@ pub(crate) fn draw_one_frame(app: &mut App) {
         screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 880.0))),
         ..Default::default()
     };
-    let _ = ctx.run(input, |ctx| app.ui(ctx));
+    ctx.run_ui(input, |ui| app.ui(ui)).drop_without_applying_deltas();
 }
 
 /// Draw one frame with given modifiers and key events, so modifier-only bindings can be typed
@@ -129,11 +129,10 @@ fn draw_frame_with(app: &mut App, modifiers: egui::Modifiers, events: Vec<egui::
     crate::theme::apply(&ctx);
     let input = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 880.0))),
-        modifiers,
-        events,
+        events: std::iter::once(egui::Event::ModifiersChanged(modifiers)).chain(events).collect(),
         ..Default::default()
     };
-    let _ = ctx.run(input, |ctx| app.ui(ctx));
+    ctx.run_ui(input, |ui| app.ui(ui)).drop_without_applying_deltas();
 }
 
 impl App {

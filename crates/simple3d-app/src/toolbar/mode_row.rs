@@ -18,7 +18,7 @@ pub(super) fn tab_name(ui: &mut egui::Ui, name: &str, chosen: bool) -> egui::Res
     let galley = ui.painter().layout_no_wrap(name.to_string(), font, token::TEXT_HI);
     let size = egui::vec2(galley.size().x + 20.0, metric::TOOLBAR_TABS);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, chosen, name));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, chosen, name));
     let colour = if chosen || response.hovered() { token::TEXT_HI } else { token::TEXT_LO };
     if response.hovered() && !chosen {
         ui.painter().rect_filled(rect.shrink2(egui::vec2(0.0, 3.0)), 3.0, token::SURFACE_3);
@@ -77,7 +77,7 @@ fn switch(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui, rect: egui::Rect) {
 fn search(ribbon: &mut Ribbon<'_>, ui: &mut egui::Ui, rect: egui::Rect) {
     const TEXT: &str = "Search commands";
     let response = ui.allocate_rect(rect, egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, TEXT));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, TEXT));
     let edge = if response.hovered() { token::ACCENT } else { token::SURFACE_3 };
     ui.painter().rect(rect, 4.0, token::SURFACE_1, egui::Stroke::new(1.0_f32, edge), egui::StrokeKind::Inside);
     // A magnifier, painted since the font has none.

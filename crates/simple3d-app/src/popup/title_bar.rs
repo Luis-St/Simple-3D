@@ -29,7 +29,7 @@ pub(crate) fn title_bar(
 
     // The chevron rolls the window up, keeping what was typed.
     let chevron = egui::Rect::from_min_size(egui::pos2(rect.left() + 5.0, rect.top() + 6.0), egui::Vec2::splat(14.0));
-    let roll = ui.interact(chevron, ui.id().with((key, "roll")), egui::Sense::click());
+    let roll = ui.interact(chevron, ui.scope_id().with((key, "roll")), egui::Sense::click());
     theme::twisty(
         &painter,
         chevron.center(),
@@ -43,7 +43,7 @@ pub(crate) fn title_bar(
 
     // The cross closes it.
     let cross = egui::Rect::from_min_size(egui::pos2(rect.right() - 21.0, rect.top() + 6.0), egui::Vec2::splat(14.0));
-    let close = ui.interact(cross, ui.id().with((key, "close")), egui::Sense::click());
+    let close = ui.interact(cross, ui.scope_id().with((key, "close")), egui::Sense::click());
     let colour = if close.hovered() { token::DANGER } else { token::TEXT_LO };
     let arm = cross.shrink(3.5);
     let stroke = egui::Stroke::new(1.4_f32, colour);

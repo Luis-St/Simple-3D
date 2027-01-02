@@ -9,42 +9,42 @@ use simple3d_core::scene::NodeId;
 
 /// A "start from" chip's id. Named, since the properties panel has a Kind row with the same words.
 pub(crate) fn template_id(kind: u32) -> egui::Id {
-    egui::Id::new(("pattern-start-from", kind))
+    egui::Id::unique(("pattern-start-from", kind))
 }
 
 /// A ready-made layout's id.
 pub(crate) fn preset_id(preset: usize) -> egui::Id {
-    egui::Id::new(("pattern-start-preset", preset))
+    egui::Id::unique(("pattern-start-preset", preset))
 }
 
 /// The id of the cross dropping stage `index`, for tests.
 pub(crate) fn drop_stage_id(index: usize) -> egui::Id {
-    egui::Id::new(("pattern-drop-stage", index))
+    egui::Id::unique(("pattern-drop-stage", index))
 }
 
 /// The id of the arrow moving stage `index` up or down.
 pub(crate) fn move_stage_id(index: usize, up: bool) -> egui::Id {
-    egui::Id::new(("pattern-move-stage", index, up))
+    egui::Id::unique(("pattern-move-stage", index, up))
 }
 
 /// The id of the heading folding stage `index`.
 pub(crate) fn fold_stage_id(index: usize) -> egui::Id {
-    egui::Id::new(("pattern-fold-stage", index))
+    egui::Id::unique(("pattern-fold-stage", index))
 }
 
 /// The id of the chip adding a stage doing `mode` (issue 79).
 pub(crate) fn add_stage_id(mode: pattern::StageMode) -> egui::Id {
-    egui::Id::new(("pattern-add-stage", mode.index()))
+    egui::Id::unique(("pattern-add-stage", mode.index()))
 }
 
 /// The id of the chip adding a `what` variation to stage `index`.
 pub(crate) fn add_variation_id(index: usize, what: pattern::Vary) -> egui::Id {
-    egui::Id::new(("pattern-add-variation", index, what.index()))
+    egui::Id::unique(("pattern-add-variation", index, what.index()))
 }
 
 /// The id of the cross removing variation `slot` from stage `index`.
 pub(crate) fn drop_variation_id(index: usize, slot: usize) -> egui::Id {
-    egui::Id::new(("pattern-drop-variation", index, slot))
+    egui::Id::unique(("pattern-drop-variation", index, slot))
 }
 
 /// The tool's window over the viewport, while open (issues 67, 96).
@@ -107,7 +107,7 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
         ui.add_space(6.0);
         crate::panel_properties::field_row(ui, "Rule name", "The name Save keeps this rule under", |ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut app.pattern_tool_name)
+                crate::theme::text_field(&mut app.pattern_tool_name)
                     .desired_width(ui.available_width())
                     .hint_text("Name this rule"),
             );
@@ -170,7 +170,7 @@ pub(crate) fn presets(app: &mut App, ui: &mut egui::Ui, id: NodeId) {
 
 /// The "Your kinds" dropdown's id. Named, since the properties panel has one showing the same text.
 pub(crate) fn saved_start_id() -> egui::Id {
-    egui::Id::new("pattern-start-saved")
+    egui::Id::unique("pattern-start-saved")
 }
 
 /// The user's saved kinds as a third starting point (issue 79), in the same dropdown as the

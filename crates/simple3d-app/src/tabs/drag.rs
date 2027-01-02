@@ -95,7 +95,7 @@ pub fn resolve_drag(app: &mut App, ctx: &egui::Context) {
     let drop = drop_of(
         drag.pos,
         app.strip_rect,
-        ctx.screen_rect(),
+        ctx.viewport_rect(),
         app.window_rect.map(|rect| rect.min),
         &app.other_windows,
         drag.whole_window,
@@ -127,10 +127,10 @@ fn ghost(app: &App, ctx: &egui::Context, drag: TabDrag, drop: TabDrop) {
             format!("Into {}", into.map_or_else(|| "the other window".to_string(), |other| other.name.clone()))
         }
     };
-    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("tab-drag")));
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("tab-drag")));
     let title = egui::FontId::proportional(theme::font::VALUE);
     let caption = egui::FontId::proportional(theme::font::SMALL);
-    let width = ctx.fonts(|fonts| {
+    let width = ctx.fonts_mut(|fonts| {
         let name = fonts.layout_no_wrap(name.clone(), title.clone(), token::TEXT_HI).size().x;
         let says = fonts.layout_no_wrap(says.clone(), caption.clone(), token::TEXT_LO).size().x;
         name.max(says) + 20.0

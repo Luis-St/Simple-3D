@@ -78,7 +78,7 @@ impl App {
 
             ui.label("Scale");
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.export_scale).desired_width(70.0));
+                ui.add(crate::theme::text_field(&mut self.export_scale).desired_width(70.0));
                 ui.label(match simple3d_core::unit::parse_number(&self.export_scale) {
                     Some(v) if v > 0.0 => format!("x{}", format_number(v, 4)),
                     _ => "must be a positive number".to_string(),

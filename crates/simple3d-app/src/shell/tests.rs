@@ -204,3 +204,33 @@ fn the_window_a_tab_came_from_does_not_claim_it() {
 
 // The visual test failures that need the shell's private state; see `crate::known_failures`.
 mod known_failures;
+
+#[test]
+fn closing_a_minimised_window_with_unsaved_changes_still_asks() {
+    // eframe draws no frame for a hidden window, and ended the process unless the close was held back
+    // in `logic`.
+    let ctx = egui::Context::default();
+    let mut shell = Shell::in_config_dir(&ctx, temp_config_dir("close-minimised"));
+    shell.windows[0].run(simple3d_core::keymap::Command::New);
+    let root = shell.windows[0].scene.root();
+    shell.windows[0].edit("Add", None);
+    shell.windows[0].scene.add_primitive("box", root, 0).unwrap();
+    assert!(shell.windows[0].any_unsaved(), "the test has nothing unsaved to lose");
+
+    let root_window = egui::ViewportInfo {
+        minimized: Some(true),
+        occluded: Some(false),
+        events: vec![egui::ViewportEvent::Close],
+        ..Default::default()
+    };
+    let input = egui::RawInput {
+        viewports: [(egui::ViewportId::ROOT, root_window)].into_iter().collect(),
+        ..Default::default()
+    };
+    let mut frame = eframe::Frame::_new_kittest();
+    let out = ctx.run_logic(&input, |ctx| eframe::App::logic(&mut shell, ctx, &mut frame));
+    let sent = out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default();
+    assert!(sent.contains(&egui::ViewportCommand::CancelClose), "the window closes without asking: {sent:?}");
+    assert!(sent.contains(&egui::ViewportCommand::Minimized(false)), "the question is asked where nobody sees it");
+    assert_eq!(shell.windows[0].modal, crate::app::Modal::ConfirmQuit);
+}

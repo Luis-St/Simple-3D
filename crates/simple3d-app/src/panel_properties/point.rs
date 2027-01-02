@@ -15,7 +15,7 @@ pub(crate) fn point_fields(ui: &mut egui::Ui, name: &str, mut field: impl FnMut(
         ui.vertical(|ui| {
             for axis in 0..3 {
                 ui.horizontal(|ui| {
-                    theme::axis_chip(ui, ui.id().with((name, axis)), axis);
+                    theme::axis_chip(ui, ui.scope_id().with((name, axis)), axis);
                     field(ui, axis);
                 });
             }
@@ -23,7 +23,7 @@ pub(crate) fn point_fields(ui: &mut egui::Ui, name: &str, mut field: impl FnMut(
         return;
     }
     for axis in 0..3 {
-        theme::axis_chip(ui, ui.id().with((name, axis)), axis);
+        theme::axis_chip(ui, ui.scope_id().with((name, axis)), axis);
         ui.scope(|ui| {
             ui.set_width(each);
             field(ui, axis);
@@ -49,7 +49,7 @@ pub(crate) fn cursor_rows(app: &mut App, ui: &mut egui::Ui) {
              Shift+right-click in the viewport puts it under the pointer.",
         |ui| {
             point_fields(ui, "3D cursor", |ui, axis| {
-                let field_id = ui.id().with(("cursor", axis));
+                let field_id = ui.scope_id().with(("cursor", axis));
                 // Named like `axis_row`'s fields, so one cannot answer another's gesture.
                 let grip = format!("3D cursor:{axis}");
                 let field = Scalar { grip: &grip, id: field_id, kind: POINT, current: at.get(axis), step };
@@ -98,7 +98,7 @@ pub(crate) fn view_centre_rows(app: &mut App, ui: &mut egui::Ui) {
             // that snap back.
             let locked = app.settings.lock_view_centre;
             point_fields(ui, "View centre", |ui, axis| {
-                let field_id = ui.id().with(("view-centre", axis));
+                let field_id = ui.scope_id().with(("view-centre", axis));
                 let grip = format!("View centre:{axis}");
                 // A stacked field's chip keeps its colour; only the number is greyed.
                 if locked {

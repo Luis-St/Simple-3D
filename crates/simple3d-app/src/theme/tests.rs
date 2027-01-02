@@ -14,9 +14,9 @@ fn rects(contents: impl FnOnce(&mut egui::Ui)) -> Vec<egui::epaint::RectShape> {
     };
     // `run` may call the closure repeatedly, but the contents are drawn once, on the first frame.
     let mut contents = Some(contents);
-    let output = ctx.run(input, move |ctx| {
+    let mut output = ctx.run_ui(input, move |root| {
         if let Some(contents) = contents.take() {
-            egui::CentralPanel::default().show(ctx, contents);
+            egui::CentralPanel::default().show(root, contents);
         }
     });
     let mut found = Vec::new();
@@ -30,6 +30,8 @@ fn rects(contents: impl FnOnce(&mut egui::Ui)) -> Vec<egui::epaint::RectShape> {
     for clipped in &output.shapes {
         walk(&clipped.shape, &mut found);
     }
+    // Nothing uploads the textures, and egui insists on being told so.
+    output.textures_delta.clear();
     found
 }
 

@@ -37,6 +37,24 @@ pub fn twisty(painter: &egui::Painter, centre: egui::Pos2, open: bool, colour: C
     painter.add(egui::Shape::convex_polygon(points, colour, Stroke::NONE));
 }
 
+/// A single-line text field, its text in the middle of its height; egui puts it at the top.
+pub fn text_field(text: &mut dyn egui::TextBuffer) -> egui::TextEdit<'_> {
+    egui::TextEdit::singleline(text).align(egui::Align2::LEFT_CENTER)
+}
+
+/// A small button with a triangle pointing up or down, painted since the font has neither; `name` is
+/// what it does.
+pub fn arrow_button(ui: &mut egui::Ui, enabled: bool, up: bool, name: &str) -> egui::Response {
+    let response = ui.add_enabled(enabled, egui::Button::new("").small().min_size(egui::vec2(18.0, 16.0)));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
+    let colour = if enabled { token::TEXT_HI } else { token::TEXT_LO.gamma_multiply(0.5) };
+    let (centre, r) = (response.rect.center(), 3.5);
+    let down = if up { -1.0 } else { 1.0 };
+    let points = [(-r, -r * 0.5), (r, -r * 0.5), (0.0, r * 0.7)].map(|(x, y)| centre + egui::vec2(x, y * down));
+    ui.painter().add(egui::Shape::convex_polygon(points.to_vec(), colour, Stroke::NONE));
+    response.on_hover_text(name)
+}
+
 /// The colour chip identifying an axis field.
 pub fn axis_colour(axis: usize) -> Color32 {
     match axis {

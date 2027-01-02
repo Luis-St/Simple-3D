@@ -10,7 +10,7 @@ use crate::theme::{self, metric, token};
 /// Also where documents leave the window: dragged off, onto another window's row, or the whole
 /// window via the empty space (issue 107). Drags are resolved in [`super::drag`]; this only
 /// reports what was asked.
-pub fn show(app: &mut App, ctx: &egui::Context) {
+pub fn show(app: &mut App, root: &mut egui::Ui) {
     // Read up front so the menus below need no second borrow of the app.
     let summaries: Vec<(String, bool)> = (0..app.tab_count()).map(|index| app.tab_summary(index)).collect();
     let others = app.other_windows.clone();
@@ -19,7 +19,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut asked: Option<Ask> = None;
 
     let frame = egui::Frame::NONE.fill(token::SURFACE_1);
-    let panel = egui::TopBottomPanel::top("tabs").frame(frame).exact_height(metric::TAB_BAR).show(ctx, |ui| {
+    let panel = egui::Panel::top("tabs").frame(frame).exact_size(metric::TAB_BAR).show(root, |ui| {
         ui.painter().hline(
             ui.max_rect().x_range(),
             ui.max_rect().bottom() - 0.5,
@@ -48,9 +48,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     });
     // The row's rect, for drag measurement and as a drop target for other windows.
     app.strip_rect = panel.response.rect;
-    app.window_rect = ctx.input(|i| i.viewport().inner_rect);
+    app.window_rect = root.input(|i| i.viewport().inner_rect);
     // Whether the pointer is on it, to claim a tab another window holds out (issue 107).
-    app.pointer_on_strip = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|pos| app.strip_rect.contains(pos));
+    app.pointer_on_strip = root.input(|i| i.pointer.latest_pos()).is_some_and(|pos| app.strip_rect.contains(pos));
 
     match asked {
         // After drawing, so closing a tab cannot renumber ones still being drawn.
@@ -81,12 +81,12 @@ const MIN_SHARE: f32 = 48.0;
 
 /// A tab's id, stable so tests can find it.
 pub(crate) fn tab_id(index: usize) -> egui::Id {
-    egui::Id::new(("tab", index))
+    egui::Id::unique(("tab", index))
 }
 
 /// The id of the row's empty part.
 pub(crate) fn rest_id() -> egui::Id {
-    egui::Id::new("tab-strip-rest")
+    egui::Id::unique("tab-strip-rest")
 }
 
 /// One tab: its response (for the menu) and what was done to it.
@@ -143,7 +143,7 @@ pub(crate) fn paint_tab(
 
     let font = egui::FontId::proportional(theme::font::VALUE);
     let label = if unsaved { format!("{name} \u{2022}") } else { name.to_string() };
-    let text_width = ui.fonts(|fonts| fonts.layout_no_wrap(label.clone(), font.clone(), token::TEXT_HI).size().x);
+    let text_width = ui.fonts_mut(|fonts| fonts.layout_no_wrap(label.clone(), font.clone(), token::TEXT_HI).size().x);
     let room = if look.closable { CLOSE + 24.0 } else { 20.0 };
     let width = (text_width + room).clamp(look.min, look.max.min(ui.available_width().max(look.min)));
     let height = ui.available_height();
@@ -176,7 +176,7 @@ pub(crate) fn paint_tab(
     job.wrap.max_width = (text_right - rect.left() - 16.0).max(8.0);
     job.wrap.max_rows = 1;
     job.wrap.break_anywhere = true;
-    let galley = ui.fonts(|fonts| fonts.layout_job(job));
+    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
     ui.painter().galley(egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y * 0.5), galley, text_colour);
 
     if !look.closable {

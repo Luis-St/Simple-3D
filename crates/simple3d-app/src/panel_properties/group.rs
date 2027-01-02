@@ -58,11 +58,11 @@ pub(crate) fn group(app: &mut App, ui: &mut egui::Ui, id: NodeId, current: Group
             };
             // Reorder buttons first, pinned right, so a long name cannot push them out of reach (issue 51).
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add_enabled(index + 1 < children.len(), egui::Button::new("\u{25BE}").small()).clicked() {
+                if theme::arrow_button(ui, index + 1 < children.len(), false, "Move down").clicked() {
                     app.edit("Reorder", None);
                     app.scene.reorder(child, 1);
                 }
-                if ui.add_enabled(index > 0, egui::Button::new("\u{25B4}").small()).clicked() {
+                if theme::arrow_button(ui, index > 0, true, "Move up").clicked() {
                     app.edit("Reorder", None);
                     app.scene.reorder(child, -1);
                 }

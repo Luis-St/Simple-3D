@@ -21,14 +21,14 @@ pub fn resolve_drag(app: &mut App, ctx: &egui::Context) {
             .iter()
             .find(|(_, rect)| rect.contains(pointer))
             .map(|(side, _)| *side)
-            .unwrap_or(if pointer.x < ctx.screen_rect().center().x { Side::Left } else { Side::Right });
+            .unwrap_or(if pointer.x < ctx.viewport_rect().center().x { Side::Left } else { Side::Right });
         let centres = app.dock_headers.iter().find(|(s, _)| *s == side).map(|(_, c)| c.clone()).unwrap_or_default();
         let index = drop_index(&centres, pointer.y);
         app.dock_drag.target = Some((side, index));
 
         if let Some((_, rect)) = app.dock_rects.iter().find(|(s, _)| *s == side) {
             let y = centres.get(index).copied().unwrap_or(rect.bottom() - 1.0) - metric::ROW / 2.0;
-            let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("dock-drop")));
+            let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("dock-drop")));
             painter.hline(rect.x_range(), y, egui::Stroke::new(2.0_f32, token::ACCENT));
         }
     }

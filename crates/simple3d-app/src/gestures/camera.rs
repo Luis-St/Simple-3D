@@ -61,8 +61,17 @@ pub(crate) fn a_middle_drag_on_the_viewport_moves_the_camera_over_the_ground() {
 /// A wheel turn over the viewport, as the window gets it.
 pub(crate) fn wheel(harness: &mut Harness<'_, App>, at: egui::Pos2, delta: egui::Vec2) {
     move_to(harness, at);
-    let modifiers = harness.input().modifiers;
-    event(harness, egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta, modifiers });
+    let modifiers = held(harness);
+    event(
+        harness,
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta,
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
+            modifiers,
+        },
+    );
 }
 
 /// Issue 72: the wheel zooms about the pointer, but since issue 97 only while the zoom hold is down,
@@ -152,7 +161,7 @@ pub(crate) fn the_picture_is_drawn_from_the_camera_the_frames_own_orbit_left_beh
         (rect.width() * pixels_per_point).round().max(1.0) as usize,
         (rect.height() * pixels_per_point).round().max(1.0) as usize,
     ];
-    let dark = harness.ctx.style().visuals.dark_mode;
+    let dark = harness.ctx.global_style().visuals.dark_mode;
     let app = harness.state();
     assert_eq!(
         app.image_key,

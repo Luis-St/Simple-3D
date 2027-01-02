@@ -12,7 +12,7 @@ const ANGLE: ParamKind = ParamKind::Angle { min: 0.0, max: 180.0, wrap: false };
 
 /// The id of dimension `id`'s value field in the popup, to open it for typing.
 pub(crate) fn value_field(id: ConstraintId) -> egui::Id {
-    egui::Id::new(("sketch-inspect", format!("value-{id}")))
+    egui::Id::unique(("sketch-inspect", format!("value-{id}")))
 }
 
 pub(crate) fn constraint(app: &mut App, ui: &mut egui::Ui, tool: &mut SketchTool, id: ConstraintId) -> Option<Status> {

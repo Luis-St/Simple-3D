@@ -47,7 +47,7 @@ pub(crate) fn face_edits(app: &mut App, ui: &mut egui::Ui, id: NodeId) {
     for (index, (name, help, size)) in edits.into_iter().enumerate() {
         let label = format!("{} {name}", index + 1);
         field_row(ui, &named(&label, unit.suffix()), help, |ui| {
-            let field_id = ui.id().with(("face-edit", id, index));
+            let field_id = ui.scope_id().with(("face-edit", id, index));
             // Each row's own grip, or two rows would scrub as one widget.
             let grip = format!("Edit size {}", index + 1);
             ui.scope(|ui| {

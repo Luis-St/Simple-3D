@@ -10,7 +10,7 @@ use simple3d_geom::Vec3;
 
 /// The orientation cube's id, fixed so it is stable and tests can click it.
 pub fn cube_id() -> egui::Id {
-    egui::Id::new("view-cube")
+    egui::Id::unique("view-cube")
 }
 
 /// What the frame's pointer told the cube: where it is, which zone is hovered, whether it took the

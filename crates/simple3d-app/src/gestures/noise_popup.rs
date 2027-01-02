@@ -39,7 +39,7 @@ pub(crate) fn the_scatter_is_edited_in_a_window_over_the_viewport() {
     // Kept inside the viewport it floats over.
     let window = harness
         .ctx
-        .memory(|memory| memory.area_rect(egui::Id::new(("in-place-popup", "pattern-noise"))))
+        .memory(|memory| memory.area_rect(egui::Id::unique(("in-place-popup", "pattern-noise"))))
         .expect("the popup was not drawn");
     let viewport = harness.state().viewport_rect;
     assert!(

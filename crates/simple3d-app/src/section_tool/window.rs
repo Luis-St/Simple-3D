@@ -68,7 +68,7 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
     field_row(ui, &named("At", unit.suffix()), "Where the plane sits along its axis", |ui| {
         let step = unit.from_mm(app.move_snap()).max(1e-6);
         let width = room_left(ui).max(40.0);
-        let id = ui.id().with(("section-offset", app.section_tab));
+        let id = ui.scope_id().with(("section-offset", app.section_tab));
         ui.scope(|ui| {
             ui.set_width(width);
             let field = Scalar { grip: "Section", id, kind: POINT, current: app.section().offset, step };
@@ -80,7 +80,7 @@ pub(crate) fn body(app: &mut App, ui: &mut egui::Ui) {
     axis_row(app, ui, "Turn (deg)", |app, ui, axis, name| {
         let field = Scalar {
             grip: name,
-            id: ui.id().with(("section-tilt", app.section_tab, axis)),
+            id: ui.scope_id().with(("section-tilt", app.section_tab, axis)),
             kind: TILT,
             current: app.section().tilt[axis],
             step: app.settings.rotate_snap_deg.max(1.0),
@@ -175,7 +175,7 @@ fn size_rows(app: &mut App, ui: &mut egui::Ui) {
     {
         field_row(ui, &named(name, unit.suffix()), hover, |ui| {
             let width = room_left(ui).max(40.0);
-            let id = ui.id().with(("section-size", app.section_tab, index));
+            let id = ui.scope_id().with(("section-size", app.section_tab, index));
             ui.scope(|ui| {
                 ui.set_width(width);
                 let current = app.section().size[index];

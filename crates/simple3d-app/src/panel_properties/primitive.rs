@@ -59,7 +59,7 @@ pub(crate) fn primitive_as(app: &mut App, ui: &mut egui::Ui, targets: &[NodeId],
             let default = app.scene.settings.default_segments;
             match app.scene.node(id).segments {
                 Some(current) => {
-                    let field_id = ui.id().with((id, "segments"));
+                    let field_id = ui.scope_id().with((id, "segments"));
                     let grip = scoped(style, "Object segments");
                     let width = room_left(ui).max(40.0);
                     ui.scope(|ui| {

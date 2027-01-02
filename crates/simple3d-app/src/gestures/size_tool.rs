@@ -25,7 +25,7 @@ pub(crate) fn the_resize_tool_shows_its_popup_until_closed_and_again_when_picked
         harness.step();
     }
     assert!(harness.query_by_label("Stays put").is_some(), "the resize popup did not open");
-    harness.get_by_label("Close").click();
+    harness.get_all_by_label("Close").last().expect("the popup has a Close button").click();
     harness.step();
     harness.step();
     assert!(harness.query_by_label("Stays put").is_none(), "Close left the popup open");

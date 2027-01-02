@@ -16,7 +16,7 @@ const DRAG_OR_CLICK: egui::Sense = egui::Sense::CLICK.union(egui::Sense::DRAG);
 
 /// A tile's id, by the shape it offers rather than its grid position.
 pub fn tile_id(type_id: &str) -> egui::Id {
-    egui::Id::new(("palette-tile", type_id))
+    egui::Id::unique(("palette-tile", type_id))
 }
 
 /// Tiles across a palette `width` wide: up to eight, fewer when narrow, never zero.
@@ -107,7 +107,7 @@ fn saved_block(app: &mut App, ui: &mut egui::Ui) {
 }
 
 fn category_block(app: &mut App, ui: &mut egui::Ui, category: &'static str, force_open: bool) {
-    let id = ui.id().with(("palette", category));
+    let id = ui.scope_id().with(("palette", category));
     let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(true) || force_open;
 
     let full = ui.available_width();

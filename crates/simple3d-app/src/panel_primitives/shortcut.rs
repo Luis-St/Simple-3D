@@ -40,7 +40,7 @@ pub(super) fn prompt(app: &mut App, ui: &egui::Ui, tile: egui::Rect, spec: &Prim
     if !recording && conflict.is_none() {
         return;
     }
-    egui::Area::new(egui::Id::new(("palette-shortcut", spec.type_id)))
+    egui::Area::new(egui::Id::unique(("palette-shortcut", spec.type_id)))
         .order(egui::Order::Foreground)
         .fixed_pos(tile.right_top() + egui::vec2(6.0, 0.0))
         .show(ui.ctx(), |ui| {

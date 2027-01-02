@@ -30,8 +30,8 @@ pub(crate) fn toggles(
         )
     };
     let (eye_rect, cut_rect) = (at(0.0), at(1.0));
-    let eye = ui.interact(eye_rect, ui.id().with((id, "eye")), sense);
-    let cut = ui.interact(cut_rect, ui.id().with((id, "negative")), sense);
+    let eye = ui.interact(eye_rect, ui.scope_id().with((id, "eye")), sense);
+    let cut = ui.interact(cut_rect, ui.scope_id().with((id, "negative")), sense);
     // The root has neither, but keeps the space so names line up.
     if is_root {
         return (cut_rect.left(), false);

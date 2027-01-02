@@ -25,7 +25,7 @@ pub(crate) fn the_pattern_tool_goes_up_over_the_viewport_rather_than_in_front_of
     // Kept inside the viewport it floats over.
     let window = harness
         .ctx
-        .memory(|memory| memory.area_rect(egui::Id::new(("in-place-popup", "pattern-tool"))))
+        .memory(|memory| memory.area_rect(egui::Id::unique(("in-place-popup", "pattern-tool"))))
         .expect("the popup was not drawn");
     let viewport = harness.state().viewport_rect;
     assert!(

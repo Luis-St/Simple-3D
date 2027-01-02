@@ -22,9 +22,10 @@ pub(crate) fn the_cross_that_drops_a_stage_lines_up_with_the_fields_under_it() {
         screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 900.0))),
         ..Default::default()
     };
-    let _ = ctx.run(input, |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| crate::pattern_tool::body(&mut app, ui));
-    });
+    ctx.run_ui(input, |root| {
+        egui::CentralPanel::default().show(root, |ui| crate::pattern_tool::body(&mut app, ui));
+    })
+    .drop_without_applying_deltas();
 
     let cross = ctx.read_response(crate::pattern_tool::drop_stage_id(1)).expect("the cross was not drawn").rect;
     let field = ctx
