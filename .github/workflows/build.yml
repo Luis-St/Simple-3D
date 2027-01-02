@@ -1,0 +1,25 @@
+# Fails when a newer version of a direct dependency exists, in any crate of the
+# workspace. Tags are checked by release.yml.
+name: dependencies
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cargo-outdated
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-outdated
+
+      - name: Check the dependencies
+        run: cargo outdated --root-deps-only --exit-code 1

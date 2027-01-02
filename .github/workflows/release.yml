@@ -20,6 +20,22 @@ permissions:
   contents: write
 
 jobs:
+  # The check build.yml runs on every commit. Nothing is published while a newer
+  # version of a direct dependency exists, but the build itself does not wait for
+  # it, so the packaging path can still be exercised on demand.
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cargo-outdated
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-outdated
+
+      - name: Check the dependencies
+        run: cargo outdated --root-deps-only --exit-code 1
+
   build:
     strategy:
       fail-fast: false
@@ -149,7 +165,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [dependencies, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     steps:
@@ -166,7 +182,7 @@ jobs:
   # The same .deb the release carries, also put into the Debian repository on
   # artifact.luis-st.net so it can be installed and updated through apt.
   publish-deb:
-    needs: build
+    needs: [dependencies, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     environment: Default
