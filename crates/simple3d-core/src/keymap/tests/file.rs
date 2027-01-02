@@ -51,3 +51,15 @@ pub(crate) fn an_imported_map_naming_a_retired_command_keeps_the_rest_of_itself(
     let map = Keymap::from_text(text).expect("a retired name is ours to have retired, not a broken file");
     assert_eq!(map.binding(Command::Save), Some(&Chord::ctrl_shift("S")), "the map the user chose did not survive");
 }
+
+#[test]
+pub(crate) fn a_resize_key_from_before_the_size_tool_picks_it() {
+    // Resize and scale became one tool: the key given to resize keeps working, scale's is let go.
+    let text = r#"{
+      "preset": "default",
+      "bindings": { "mode_resize": "Ctrl+Alt+R", "mode_scale": "T" },
+      "nav": { "orbit": { "button": "right" }, "pan": { "button": "middle" }, "invert_zoom": false }
+    }"#;
+    let map = Keymap::from_text(text).expect("an older file still loads");
+    assert_eq!(map.binding(Command::ModeSize), Some(&"Ctrl+Alt+R".parse().unwrap()));
+}

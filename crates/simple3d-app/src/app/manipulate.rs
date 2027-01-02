@@ -7,8 +7,8 @@ use simple3d_core::scene::NodeId;
 use simple3d_geom::Vec3;
 
 impl App {
-    /// Nudge the selection along the two axes most aligned with the screen; in rotate and resize
-    /// modes the keys rotate and resize instead (spec section 6.2).
+    /// Nudge the selection along the two axes most aligned with the screen; in rotate and size
+    /// modes the keys rotate and size instead (spec section 6.2).
     pub(super) fn nudge(&mut self, command: Command) {
         let Some(id) = self.primary() else { return };
         let Some(gizmo) = self.gizmo_for(id) else { return };
@@ -27,7 +27,7 @@ impl App {
 
         if let gizmo::Nudge::NoDimension { axis } = step {
             self.status = Status::Info(format!(
-                "{} has no dimension on the {} axis",
+                "{} has no extent on the {} axis",
                 self.scene.node(id).name,
                 gizmo::axis_name(axis)
             ));
@@ -145,8 +145,7 @@ impl App {
                     match self.mode {
                         Mode::Move => "Move",
                         Mode::Rotate => "Rotate",
-                        Mode::Resize => "Resize",
-                        Mode::Scale => "Scale",
+                        Mode::Size => "Size",
                         Mode::PushPull => "Push / pull",
                         Mode::Revolve => "Revolve",
                         Mode::Brush => "Brush",
@@ -190,8 +189,7 @@ impl App {
     /// Whether the drag rewrites a dimension. Then the evaluation draws every step, the steps that
     /// happen to leave the body as evaluated too: switching between the two made the picture jump.
     pub(super) fn resizing(&self) -> bool {
-        let sizes = |drag: &Drag| matches!(drag.handle, Handle::ResizeFace(..) | Handle::ResizeCorner(_));
-        self.mode == Mode::Resize && self.drag.as_ref().is_some_and(sizes)
+        self.drag.as_ref().is_some_and(Drag::rewrites_a_dimension)
     }
 
     /// [`App::live_drag`], a shape being put onto a surface (issue 117), or a just-released body

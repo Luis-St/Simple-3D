@@ -74,7 +74,7 @@ impl Drag {
                 let applied = self.size_axis(scene, axis, outward, mods.symmetric, positive);
                 self.readout = match applied {
                     Some(extent) => format!("{} {}", axis_name(axis), format_length(extent, unit)),
-                    None => "not resizable on this axis".to_string(),
+                    None => "nothing to size on this axis".to_string(),
                 };
             }
             Handle::ResizeCorner(sides) => {
@@ -97,9 +97,6 @@ impl Drag {
                 self.symmetric = false;
                 let mut parts: Vec<String> = Vec::new();
                 for axis in 0..3 {
-                    if !self.sizeable(axis) {
-                        continue;
-                    }
                     let outward = match ratio {
                         Some(r) => self.start_extent(axis) * (r - 1.0),
                         None => mods.snap(raw.dot(gizmo.axes[axis]), move_snap) * if sides[axis] { 1.0 } else { -1.0 },

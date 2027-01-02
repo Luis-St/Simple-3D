@@ -1,4 +1,4 @@
-//! The resize and scale tools' in-place popup (issue 120): per axis, the size to type, and for every
+//! The size tool's in-place popup (issue 120): per axis, the size to type, and for every
 //! axis at once, what stays put while a handle is pulled. It lives here beside the tool rather than in
 //! the document settings.
 
@@ -19,13 +19,12 @@ const WIDTH: f32 = 260.0;
 /// A size field's width: enough for a length with its unit.
 const FIELD_WIDTH: f32 = 90.0;
 
-/// The popup over the viewport while resize or scale is the tool and something is selected.
+/// The popup over the viewport while size is the tool and something is selected.
 pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
-    if !matches!(app.mode, Mode::Resize | Mode::Scale) || app.size_tool_hidden || app.primary().is_none() {
+    if app.mode != Mode::Size || app.size_tool_hidden || app.primary().is_none() {
         return;
     }
-    let title = if app.mode == Mode::Resize { "Resize" } else { "Scale" };
-    let spec = PopupSpec { key: KEY, title, width: WIDTH };
+    let spec = PopupSpec { key: KEY, title: "Size", width: WIDTH };
     if app.tool_popup(ctx, spec, body, actions) == PopupEvent::Closed {
         app.size_tool_hidden = true;
     }
@@ -56,10 +55,11 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
         ui.end_row();
         for axis in 0..3 {
             theme::axis_chip(ui, ui.scope_id().with(("size-axis", axis)), axis);
-            let sizeable = gizmo.as_ref().is_some_and(|gizmo| app.mode == Mode::Scale || gizmo.drivers[axis].is_some());
+            let extent = gizmo.as_ref().map_or(0.0, |gizmo| gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis));
+            let sizeable = extent > 0.0;
             match gizmo.as_ref().filter(|_| sizeable) {
                 Some(gizmo) => {
-                    let start = (gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis)) * gizmo.axis_scale[axis];
+                    let start = extent * gizmo.axis_scale[axis];
                     let start = app.shown_size(axis, start);
                     let mut extent = start;
                     let field = ("size-tool-field", &*format!("size-{axis}"));
@@ -69,8 +69,8 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
                     }
                 }
                 None => {
-                    ui.add(egui::Label::new(theme::hint("no dimension")).selectable(false))
-                        .on_hover_text("No parameter governs this axis; the scale tool can still stretch it.");
+                    ui.add(egui::Label::new(theme::hint("no size")).selectable(false))
+                        .on_hover_text("There is nothing here to size.");
                 }
             }
             if one_sided && sizeable {
@@ -86,14 +86,11 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
     if selected.len() > 1 {
         let hint = "A typed size applies to every selected object.";
         ui.add(egui::Label::new(theme::hint(hint)).selectable(false));
-        // Which of them a resize leaves alone, by name, since nothing on screen says so otherwise.
-        if app.mode == Mode::Resize {
-            for id in selected {
-                if let Some(why) = unresizable(app, id) {
-                    let line = format!("{} cannot be resized: {why}", app.scene.node(id).name);
-                    ui.add(egui::Label::new(egui::RichText::new(line).color(theme::token::ACCENT)).selectable(false));
-                }
-            }
+    }
+    // Which sizes are a scale factor rather than a dimension, since the fields look alike.
+    for id in selected {
+        if let Some(how) = stretched(app, id) {
+            ui.add(egui::Label::new(theme::hint(how)).wrap().selectable(false));
         }
     }
 }
@@ -119,19 +116,17 @@ fn moving_side(app: &mut App, ui: &mut egui::Ui, axis: usize) {
     });
 }
 
-/// Why the resize tool cannot size `id` on any axis, or `None` when it can on one.
-fn unresizable(app: &App, id: NodeId) -> Option<&'static str> {
-    if app.gizmo_for(id).is_some_and(|gizmo| gizmo.drivers.iter().any(Option::is_some)) {
-        return None;
+/// What sizing `id` stretches by a scale factor, having no dimension to rewrite there, or `None` when
+/// it has one on every axis.
+fn stretched(app: &App, id: NodeId) -> Option<String> {
+    let gizmo = app.gizmo_for(id)?;
+    let free: Vec<&str> = (0..3).filter(|&axis| gizmo.drivers[axis].is_none()).map(crate::gizmo::axis_name).collect();
+    let name = &app.scene.node(id).name;
+    match free.len() {
+        0 => None,
+        3 => Some(format!("{name} has no dimensions of its own, so it is scaled.")),
+        _ => Some(format!("{name} has no dimension along {}, so it is scaled there.", free.join(" and "))),
     }
-    let node = app.scene.node(id);
-    Some(if node.is_group() || node.is_split() {
-        "a group has no dimensions of its own. The scale tool can stretch it."
-    } else if node.is_mesh() {
-        "a mesh has no dimensions. The scale tool can stretch it."
-    } else {
-        "no dimension governs its size. The scale tool can stretch it."
-    })
 }
 
 fn actions(app: &mut App, ui: &mut egui::Ui) {
@@ -178,7 +173,6 @@ impl App {
     /// Give every selected object `extent` world millimetres along its own `axis`, moving the side
     /// chosen in the popup or both about the centre; one undo step per axis while a field is scrubbed.
     pub(crate) fn set_size(&mut self, axis: usize, extent: f64) {
-        let label = if self.mode == Mode::Scale { "Scale" } else { "Resize" };
         let targets: Vec<NodeId> = self.top_level_selection();
         let plus = self.settings.size_moves_plus[axis];
         let current = self.size_run.take().filter(|run| run.axis == axis && self.size_run_current(run, &targets));
@@ -194,7 +188,7 @@ impl App {
                 SizeRun { axis, drags, wrote: Vec::new(), last: extent }
             }
         };
-        self.edit(label, Some(&format!("size:{axis}:{targets:?}")));
+        self.edit("Size", Some(&format!("size:{axis}:{targets:?}")));
         let mut sized = 0;
         for drag in &run.drags {
             let outward =

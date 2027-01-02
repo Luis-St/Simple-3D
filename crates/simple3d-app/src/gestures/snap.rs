@@ -95,7 +95,7 @@ pub(crate) fn a_face_pulled_with_ctrl_held_resizes_about_the_centre() {
         app.select_only(block);
     });
     let block = harness.state().primary().unwrap();
-    in_mode_and_framed(&mut harness, crate::gizmo::Mode::Resize);
+    in_mode_and_framed(&mut harness, crate::gizmo::Mode::Size);
 
     let view = harness.state().current_view();
     let gizmo = harness.state().gizmo_for(block).expect("a gizmo for the selected box");

@@ -69,8 +69,7 @@ impl Command {
             CommandSearch => "Search commands",
             ModeMove => "Manipulator: move",
             ModeRotate => "Manipulator: rotate",
-            ModeResize => "Manipulator: resize",
-            ModeScale => "Manipulator: scale",
+            ModeSize => "Manipulator: size",
             ModePushPull => "Push / pull a face",
             ModeRevolve => "Revolve a face or sketch region",
             ModeBrush => "Brush a mesh",
@@ -105,10 +104,11 @@ impl Command {
             | ViewRight | ViewIsometric | ToggleGrid | ToggleAxisX | ToggleAxisY | ToggleAxisZ | ToggleSection
             | AddWorkplane | DisplayShaded | DisplayShadedEdges | DisplayWireframe | ToggleBoundingBox
             | ToggleDocks | ResetLayout | ToggleInterface | CommandSearch => Area::View,
-            ModeMove | ModeRotate | ModeResize | ModeScale | ModePushPull | ModeRevolve | ModeBrush | BrushSmaller
-            | BrushLarger | BrushWeaker | BrushStronger | MeasureTool | AlignDistribute | OntoFace | Mirror
-            | SnapToGeometry | AddWithSettings | NudgeLeft | NudgeRight | NudgeUp | NudgeDown | NudgeAway
-            | NudgeToward => Area::Manipulate,
+            ModeMove | ModeRotate | ModeSize | ModePushPull | ModeRevolve | ModeBrush | BrushSmaller | BrushLarger
+            | BrushWeaker | BrushStronger | MeasureTool | AlignDistribute | OntoFace | Mirror | SnapToGeometry
+            | AddWithSettings | NudgeLeft | NudgeRight | NudgeUp | NudgeDown | NudgeAway | NudgeToward => {
+                Area::Manipulate
+            }
         }
     }
 }

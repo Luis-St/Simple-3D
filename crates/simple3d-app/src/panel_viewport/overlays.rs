@@ -30,7 +30,7 @@ pub(crate) fn overlays(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, view:
     // While sketching or drilling the clicks are the tool's, so the manipulator would only be in the way.
     if let Some(id) = app.primary().filter(|_| app.sketch_tool.is_none() && app.hole_tool.is_none()) {
         if let Some(gizmo) = app.gizmo_for(id) {
-            draw_gizmo(app, &painter, ui, &gizmo, view, app.scene.node(id).is_group() || app.scene.node(id).is_split());
+            draw_gizmo(app, &painter, ui, &gizmo, view);
         }
     }
 
@@ -125,33 +125,9 @@ pub(crate) fn overlays(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, view:
     }
 }
 
-pub(crate) fn draw_gizmo(
-    app: &App,
-    painter: &egui::Painter,
-    ui: &egui::Ui,
-    gizmo: &Gizmo,
-    view: &View,
-    is_group: bool,
-) {
-    let handles = gizmo.handles(is_group);
+pub(crate) fn draw_gizmo(app: &App, painter: &egui::Painter, ui: &egui::Ui, gizmo: &Gizmo, view: &View) {
+    let handles = gizmo.handles();
     if handles.is_empty() {
-        if app.mode == gizmo::Mode::Resize {
-            // Say why resizing is unavailable.
-            let Some((origin, _)) = view.project(gizmo.origin) else { return };
-            // On its own plate, since plain weak text vanished over grey faces.
-            let galley = painter.layout_no_wrap(
-                if is_group { "Groups have no resize handles" } else { "This shape has no resizable axis" }.to_string(),
-                egui::FontId::proportional(11.0),
-                ui.visuals().weak_text_color(),
-            );
-            let at = origin + egui::vec2(12.0, 12.0);
-            painter.rect_filled(
-                egui::Rect::from_min_size(at, galley.size()).expand2(egui::vec2(6.0, 3.0)),
-                3.0,
-                token::SURFACE_1.gamma_multiply(0.85),
-            );
-            painter.galley(at, galley, ui.visuals().weak_text_color());
-        }
         return;
     }
     let Some((origin, _)) = view.project(gizmo.origin) else { return };

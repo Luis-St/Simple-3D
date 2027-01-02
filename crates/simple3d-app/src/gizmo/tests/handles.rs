@@ -5,37 +5,44 @@ use crate::view::View;
 use simple3d_geom::Vec3;
 
 #[test]
-pub(crate) fn no_resize_handle_is_offered_on_an_axis_no_parameter_governs() {
-    // A torus's X and Y extents combine two diameters, so those handles are withdrawn.
-    let f = Fixture::new("torus");
-    let gizmo = f.gizmo(Mode::Resize);
-    let handles = gizmo.handles(false);
-    assert!(handles.contains(&Handle::ResizeFace(2, true)), "the Z handle should be offered");
-    assert!(!handles.contains(&Handle::ResizeFace(0, true)), "an X handle was offered on a torus");
-    assert!(!handles.contains(&Handle::ResizeFace(1, false)));
-    // With one drivable axis, corners have nothing to do.
-    assert!(!handles.iter().any(|h| matches!(h, Handle::ResizeCorner(_))));
+pub(crate) fn every_shape_and_group_is_offered_all_size_handles() {
+    // A torus has a dimension along Z only, a polyhedron and a group none: what has none is stretched.
+    for (type_id, grouped, governed) in
+        [("box", false, 3), ("torus", false, 1), ("icosahedron", false, 0), ("box", true, 0)]
+    {
+        let f = Fixture::of(type_id, grouped);
+        let gizmo = f.gizmo(Mode::Size);
+        assert_eq!(gizmo.drivers.iter().flatten().count(), governed, "{type_id}");
+        assert_eq!(gizmo.handles().len(), 14, "{type_id}, grouped {grouped}: not every face and corner");
+        assert_eq!(f.gizmo(Mode::Move).handles().len(), 6);
+        assert_eq!(f.gizmo(Mode::Rotate).handles().len(), 3);
+    }
 }
 
 #[test]
-pub(crate) fn a_polyhedron_offers_no_resize_handles_at_all() {
-    let f = Fixture::new("icosahedron");
-    assert!(f.gizmo(Mode::Resize).handles(false).is_empty());
-    // It can still be moved and rotated.
-    assert_eq!(f.gizmo(Mode::Move).handles(false).len(), 6);
-    assert_eq!(f.gizmo(Mode::Rotate).handles(false).len(), 3);
+pub(crate) fn an_empty_group_has_nothing_to_size() {
+    let mut f = Fixture::of("box", true);
+    f.scene.remove(f.shape);
+    f.reevaluate();
+    assert!(f.gizmo(Mode::Size).handles().is_empty());
 }
 
 #[test]
-pub(crate) fn groups_get_move_and_rotate_but_not_resize() {
-    // Spec section 6.2: no resize handles on groups.
-    let f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
-    assert!(gizmo.handles(true).is_empty());
-    assert!(!gizmo.handles(false).is_empty());
-    let move_gizmo = f.gizmo(Mode::Move);
-    assert_eq!(move_gizmo.handles(true).len(), 6);
-    assert_eq!(f.gizmo(Mode::Rotate).handles(true).len(), 3);
+pub(crate) fn a_shape_is_sized_by_its_dimension_where_it_has_one_and_by_a_factor_elsewhere() {
+    let mut f = Fixture::new("torus");
+    let (lo, hi) = f.world_bounds();
+    for axis in [2, 0] {
+        let handle = Handle::ResizeFace(axis, true);
+        let mut by = Vec3::ZERO;
+        by.set(axis, 10.0);
+        let target = f.gizmo(Mode::Size).handle_point(handle, &f.view) + by;
+        drag_to(&mut f, handle, target, Mods::default(), 1.0);
+        let scale = f.scene.node(f.node).scale;
+        assert_eq!(scale.z, 1.0, "the axis with a dimension was scaled");
+        assert_eq!(scale.x > 1.0, axis == 0, "after axis {axis} the scale is {scale:?}");
+    }
+    let (lo_after, hi_after) = f.world_bounds();
+    assert!((hi_after.z - lo_after.z - (hi.z - lo.z) - 10.0).abs() < 0.2, "Z did not grow by 10 mm");
 }
 
 #[test]
@@ -63,18 +70,18 @@ pub(crate) fn hit_testing_finds_the_handle_under_the_cursor_and_nothing_far_from
     let gizmo = f.gizmo(Mode::Move);
     for handle in [Handle::MoveAxis(0), Handle::MoveAxis(2), Handle::MovePlane(1)] {
         let screen = f.view.project(gizmo.handle_point(handle, &f.view)).unwrap().0;
-        assert_eq!(gizmo.hit_test(&f.view, screen, false), Some(handle), "{handle:?}");
+        assert_eq!(gizmo.hit_test(&f.view, screen), Some(handle), "{handle:?}");
     }
-    assert_eq!(gizmo.hit_test(&f.view, egui::pos2(5.0, 5.0), false), None);
+    assert_eq!(gizmo.hit_test(&f.view, egui::pos2(5.0, 5.0)), None);
 }
 
 #[test]
 pub(crate) fn a_corner_wins_over_the_face_it_sits_on() {
     let f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let corner = Handle::ResizeCorner([true, true, true]);
     let screen = f.view.project(gizmo.handle_point(corner, &f.view)).unwrap().0;
-    assert_eq!(gizmo.hit_test(&f.view, screen, false), Some(corner));
+    assert_eq!(gizmo.hit_test(&f.view, screen), Some(corner));
 }
 
 #[test]
@@ -84,7 +91,7 @@ pub(crate) fn a_rotate_ring_is_grabbable_along_its_whole_circumference() {
     let points = gizmo.ring_points(1, &f.view, 24);
     for (i, point) in points.iter().enumerate() {
         let screen = f.view.project(*point).unwrap().0;
-        let hit = gizmo.hit_test(&f.view, screen, false);
+        let hit = gizmo.hit_test(&f.view, screen);
         assert!(matches!(hit, Some(Handle::RotateRing(_))), "{point:?} grabbed {hit:?}");
         // Rings cross near the axes, where the nearest may win; elsewhere it must be this ring.
         let near_axis = i % 6 <= 1 || i % 6 >= 5;
@@ -127,7 +134,7 @@ pub(crate) fn a_plane_handle_seen_edge_on_is_neither_drawn_nor_grabbed() {
         let (u, v) = (gizmo.axes[1], gizmo.axes[2]);
         let arm = gizmo.arm(&f.view) * crate::gizmo::PLANE_FRACTION;
         let at = f.view.project(gizmo.origin + (u + v) * (arm * t)).unwrap().0;
-        assert_ne!(gizmo.hit_test(&f.view, at, false), Some(Handle::MovePlane(0)), "the edge-on handle was grabbed");
+        assert_ne!(gizmo.hit_test(&f.view, at), Some(Handle::MovePlane(0)), "the edge-on handle was grabbed");
     }
 
     f.scene.camera.yaw = -70.0;

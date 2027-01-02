@@ -47,7 +47,7 @@ fn group_tool(ribbon: &Ribbon<'_>) -> Tool {
 /// The keys that change a drag, for the move tool's tooltip.
 pub(super) fn drag_keys(app: &App) -> String {
     let mut text =
-        "Hold Alt to drag freely, Shift to snap coarsely,\nCtrl to resize about the centre or keep proportions."
+        "Hold Alt to drag freely, Shift to snap coarsely,\nCtrl to size about the centre or keep proportions."
             .to_string();
     let snap_key = app.keymap.shortcut_text(Command::SnapToGeometry);
     if app.settings.geometry_snap == SnapMode::WhileHeld && !snap_key.is_empty() {
@@ -126,7 +126,7 @@ pub(super) fn solid(ribbon: &Ribbon<'_>) -> Vec<Group> {
 
     groups.push(Group::new("COMBINE", booleans(ribbon)));
 
-    let transform = [Mode::Rotate, Mode::Resize, Mode::Scale].map(|mode| mode_tool(ribbon, mode));
+    let transform = [Mode::Rotate, Mode::Size].map(|mode| mode_tool(ribbon, mode));
     groups.push(Group::new("TRANSFORM", transform.into()));
 
     let arrange = vec![

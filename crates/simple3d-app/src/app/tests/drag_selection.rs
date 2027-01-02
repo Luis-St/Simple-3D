@@ -69,22 +69,33 @@ pub(crate) fn a_rotate_drag_turns_the_whole_selection_about_the_pivot() {
     assert!((a1 - a0).length() > 1.0, "the other box turned in place instead of about the pivot");
 }
 
-/// Scale gives every node the same factor along the pulled axis.
+/// A group is stretched by a factor, and everything carried with it by the same one.
 #[test]
 pub(crate) fn a_scale_drag_scales_the_whole_selection_by_the_same_factor() {
-    let (mut app, a, b) = both_selected("carry-scale", Mode::Scale);
+    let (mut app, a, b) = both_selected("carry-scale", Mode::Size);
+    // The dragged one in a group of its own, which has no dimension to rewrite.
+    let root = app.scene.root();
+    let b = {
+        let group = app.scene.add_group(simple3d_core::scene::GroupOp::Union, root, 0);
+        app.scene.reparent(b, group, 0).unwrap();
+        group
+    };
+    app.selection = vec![a, b];
+    app.reevaluate_for_test();
+    let wa = extent(&app, a, 0);
     let gizmo = app.gizmo_for(b).unwrap();
     let face = gizmo.handle_point(Handle::ResizeFace(0, true), &app.current_view());
     drag_gesture(&mut app, b, Handle::ResizeFace(0, true), face + Vec3::new(10.0, 0.0, 0.0), 3);
     let factor = app.scene.node(b).scale.x;
     assert!((factor - 1.0).abs() > 0.05, "the drag did not scale the dragged box");
-    assert!((app.scene.node(a).scale.x - factor).abs() < 1e-9, "the other box was not scaled by the same factor");
+    app.reevaluate_for_test();
+    assert!((extent(&app, a, 0) - wa * factor).abs() < 1e-6, "the other box was not sized by the same factor");
 }
 
-/// Resize grows every node by the same millimetres along the pulled axis.
+/// A dimension grows every node by the same millimetres along the pulled axis.
 #[test]
 pub(crate) fn a_resize_drag_grows_the_whole_selection_by_the_same_length() {
-    let (mut app, a, b) = both_selected("carry-resize", Mode::Resize);
+    let (mut app, a, b) = both_selected("carry-size", Mode::Size);
     let (wa, wb) = (extent(&app, a, 0), extent(&app, b, 0));
     let gizmo = app.gizmo_for(b).unwrap();
     let face = gizmo.handle_point(Handle::ResizeFace(0, true), &app.current_view());

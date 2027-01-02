@@ -19,4 +19,4 @@ Arrow keys and Page Up or Page Down step the selection by the move step, default
 - The box moves 3 mm along X and 1 mm along the third axis.
 - Holding the key keeps stepping.
 - One undo takes back the whole held nudge.
-- With the resize tool only the side chosen under Moves in its popup moves, by 1 mm.
+- With the size tool only the side chosen under Moves in its popup moves, by 1 mm.

@@ -15,7 +15,7 @@ Each test case is one Markdown file named after what it checks.
 | `primitives` | Adding shapes, where they land, every primitive's parameters and the primitive library |
 | `booleans` | Union, difference, intersection, hull, operand order and negative parts |
 | `structure` | Groups, components, visibility, colour, converting to a mesh, split pieces and the outliner |
-| `manipulation` | Move, rotate, resize and scale handles, multi selection, nudging and duplicating |
+| `manipulation` | Move, rotate and size handles, multi selection, nudging and duplicating |
 | `editing` | Undo, redo, the clipboard and deleting |
 | `value-fields` | Expressions, units, deltas, scrubbing and committing in numeric fields |
 | `snapping` | Snapping to corners, edges, grid lines and other bodies |

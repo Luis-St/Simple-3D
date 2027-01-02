@@ -16,7 +16,7 @@ The simple interface shows one row of tools that fit what is selected.
 
 ## Expected result
 
-- With one box selected the row offers Rotate, Resize, Mirror, Pattern, Negative, Duplicate and Delete.
+- With one box selected the row offers Rotate, Size, Mirror, Pattern, Negative, Duplicate and Delete.
 - With both selected it offers Union, Difference, Intersection, Group and Align, and leaves out the face tools.
 - With nothing selected that group is gone, and the shapes have not moved.
 - The row fits a window 1400 pixels wide.

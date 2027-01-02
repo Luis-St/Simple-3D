@@ -27,19 +27,28 @@ struct Fixture {
     pub(super) evaluator: Evaluator,
     pub(super) evaluated: Evaluated,
     pub(super) node: NodeId,
+    /// The primitive whose dimensions `param` reads: `node`, or what the group `node` holds.
+    pub(super) shape: NodeId,
     pub(super) view: View,
 }
 
 impl Fixture {
     pub(super) fn new(type_id: &str) -> Fixture {
+        Fixture::of(type_id, false)
+    }
+
+    /// A shape sized by its dimensions, or, `grouped`, a group holding it, which is sized by a factor.
+    pub(super) fn of(type_id: &str, grouped: bool) -> Fixture {
         let mut scene = Scene::new();
         let root = scene.root();
-        let node = scene.add_primitive(type_id, root, 0).unwrap();
+        let group = grouped.then(|| scene.add_group(simple3d_core::scene::GroupOp::Union, root, 0));
+        let shape = scene.add_primitive(type_id, group.unwrap_or(root), 0).unwrap();
+        let node = group.unwrap_or(shape);
         scene.camera = Camera { yaw: -55.0, pitch: 28.0, distance: 160.0, ..Camera::default() };
         let mut evaluator = Evaluator::new();
         let evaluated = evaluator.evaluate(&scene, &Cancel::new());
         let view = View::new(scene.camera, egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0)));
-        Fixture { scene, evaluator, evaluated, node, view }
+        Fixture { scene, evaluator, evaluated, node, shape, view }
     }
 
     pub(super) fn reevaluate(&mut self) {
@@ -51,11 +60,11 @@ impl Fixture {
     }
 
     pub(super) fn param(&self, key: &str) -> f64 {
-        self.scene.node(self.node).params().unwrap().num(key)
+        self.scene.node(self.shape).params().unwrap().num(key)
     }
 
     pub(super) fn world_bounds(&self) -> (Vec3, Vec3) {
-        self.evaluated.node_meshes[&self.node].bounds().unwrap()
+        self.evaluated.node_world_bounds[&self.node]
     }
 }
 
@@ -64,7 +73,7 @@ fn drag_to(f: &mut Fixture, handle: Handle, target: Vec3, mods: Mods, snap: f64)
     let mode = match handle {
         Handle::MoveAxis(_) | Handle::MovePlane(_) => Mode::Move,
         Handle::RotateRing(_) => Mode::Rotate,
-        _ => Mode::Resize,
+        _ => Mode::Size,
     };
     drag_in(f, mode, handle, target, mods, snap)
 }

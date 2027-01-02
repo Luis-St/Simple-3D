@@ -1,4 +1,4 @@
-//! Scaling: a factor on the node, never a dimension.
+//! Sizing what has no dimension: a factor on the node, and never on one that has.
 
 use super::*;
 use crate::view::View;
@@ -10,16 +10,16 @@ use simple3d_geom::Vec3;
 
 #[test]
 pub(crate) fn a_scale_drag_writes_a_factor_and_leaves_the_dimension_alone() {
-    // Resize rewrites the defining number; scale multiplies and leaves it.
-    let mut f = Fixture::new("box");
+    // A group's own factor changes and the dimensions inside it stay.
+    let mut f = Fixture::of("box", true);
     let width = f.param("width");
     let (lo, hi) = f.world_bounds();
     let handle = Handle::ResizeFace(0, true);
-    let gizmo = f.gizmo(Mode::Scale);
+    let gizmo = f.gizmo(Mode::Size);
     let face = gizmo.handle_point(handle, &f.view);
 
     // Out along +X by the width again: twice as wide.
-    drag_in(&mut f, Mode::Scale, handle, face + Vec3::new(width, 0.0, 0.0), Mods::default(), 1.0);
+    drag_in(&mut f, Mode::Size, handle, face + Vec3::new(width, 0.0, 0.0), Mods::default(), 1.0);
 
     assert!((f.param("width") - width).abs() < 1e-9, "scaling rewrote the dimension");
     let scale = f.scene.node(f.node).scale;
@@ -33,8 +33,8 @@ pub(crate) fn a_scale_drag_writes_a_factor_and_leaves_the_dimension_alone() {
 }
 
 #[test]
-pub(crate) fn a_group_can_be_scaled_although_it_cannot_be_resized() {
-    // A group cannot be resized, but a factor needs nothing from its descendants.
+pub(crate) fn a_group_is_sized_by_a_factor() {
+    // A group has no dimension of its own, and a factor needs nothing from its descendants.
     let mut scene = Scene::new();
     let root = scene.root();
     let group = scene.add_group(simple3d_core::scene::GroupOp::Union, root, 0);
@@ -45,12 +45,8 @@ pub(crate) fn a_group_can_be_scaled_although_it_cannot_be_resized() {
     let evaluated = evaluator.evaluate(&scene, &Cancel::new());
     let view = View::new(scene.camera, egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0)));
 
-    assert!(
-        Gizmo::build(&scene, &evaluated, group, Mode::Resize).unwrap().handles(true).is_empty(),
-        "resize offered a group handles"
-    );
-    let gizmo = Gizmo::build(&scene, &evaluated, group, Mode::Scale).unwrap();
-    assert!(!gizmo.handles(true).is_empty(), "scale offered a group no handles");
+    let gizmo = Gizmo::build(&scene, &evaluated, group, Mode::Size).unwrap();
+    assert!(!gizmo.handles().is_empty(), "a group is offered no handles");
 
     let handle = Handle::ResizeFace(0, true);
     let face = gizmo.handle_point(handle, &view);
@@ -72,14 +68,14 @@ pub(crate) fn a_resize_on_a_scaled_node_still_lands_on_the_dimension_that_was_dr
     f.scene.get_mut(f.node).unwrap().scale = Vec3::new(2.0, 1.0, 1.0);
     f.reevaluate();
     let handle = Handle::ResizeFace(0, true);
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let face = gizmo.handle_point(handle, &f.view);
     let width = f.param("width");
 
     // Ten world millimetres is five of the node's own at factor 2.
     drag_in(
         &mut f,
-        Mode::Resize,
+        Mode::Size,
         handle,
         face + Vec3::new(10.0, 0.0, 0.0),
         Mods { free: true, ..Default::default() },
@@ -91,14 +87,14 @@ pub(crate) fn a_resize_on_a_scaled_node_still_lands_on_the_dimension_that_was_dr
 
 #[test]
 pub(crate) fn a_scale_cannot_be_dragged_to_zero_or_through_it() {
-    let mut f = Fixture::new("box");
+    let mut f = Fixture::of("box", true);
     let handle = Handle::ResizeFace(0, true);
-    let gizmo = f.gizmo(Mode::Scale);
+    let gizmo = f.gizmo(Mode::Size);
     let face = gizmo.handle_point(handle, &f.view);
     // Far past the opposite face, which would invert the solid.
     drag_in(
         &mut f,
-        Mode::Scale,
+        Mode::Size,
         handle,
         face - Vec3::new(500.0, 0.0, 0.0),
         Mods { free: true, ..Default::default() },
@@ -110,12 +106,12 @@ pub(crate) fn a_scale_cannot_be_dragged_to_zero_or_through_it() {
 
 #[test]
 pub(crate) fn escape_puts_a_scale_back_where_a_drag_found_it() {
-    let mut f = Fixture::new("box");
+    let mut f = Fixture::of("box", true);
     f.scene.get_mut(f.node).unwrap().scale = Vec3::new(1.5, 1.0, 1.0);
     f.reevaluate();
     let handle = Handle::ResizeFace(0, true);
-    let target = f.gizmo(Mode::Scale).handle_point(handle, &f.view) + Vec3::new(25.0, 0.0, 0.0);
-    let drag = drag_in(&mut f, Mode::Scale, handle, target, Mods::default(), 1.0);
+    let target = f.gizmo(Mode::Size).handle_point(handle, &f.view) + Vec3::new(25.0, 0.0, 0.0);
+    let drag = drag_in(&mut f, Mode::Size, handle, target, Mods::default(), 1.0);
     assert_ne!(f.scene.node(f.node).scale.x, 1.5);
     drag.cancel(&mut f.scene);
     assert_eq!(f.scene.node(f.node).scale, Vec3::new(1.5, 1.0, 1.0));
@@ -125,7 +121,7 @@ pub(crate) fn escape_puts_a_scale_back_where_a_drag_found_it() {
 pub(crate) fn resizing_never_writes_a_scale_factor_into_the_project() {
     // Criterion 24: the saved file has no scale anywhere.
     let mut f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeFace(2, true);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(&mut f, handle, start + Vec3::new(0.0, 0.0, 20.0), Mods::default(), 10.0);

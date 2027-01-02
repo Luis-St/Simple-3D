@@ -22,7 +22,7 @@ pub enum Nudge {
     Resize { axis: usize, driver: AxisDriver, extent: f64, shift: Vec3 },
     /// Set the node's own scale factor on `axis` to `factor`, and move it by `shift` likewise.
     Scale { axis: usize, factor: f64, shift: Vec3 },
-    /// A resize on an axis no parameter governs; the caller reports it.
+    /// A size change on an axis with no extent; the caller reports it.
     NoDimension { axis: usize },
 }
 
@@ -100,7 +100,7 @@ pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, 
             Nudge::Move { axis, world_delta: gizmo.axes[axis] * (move_snap * sign) }
         }
         Mode::Rotate => Nudge::Rotate { axis, degrees: rotate_snap_deg * sign },
-        Mode::Resize => match gizmo.drivers[axis] {
+        Mode::Size => match gizmo.drivers[axis] {
             Some(driver) => {
                 let extent = gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis);
                 // The step is in world millimetres, the dimension in the node's own.
@@ -109,21 +109,20 @@ pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, 
                 let shift = anchor_shift(gizmo, axis, if extent > MIN_EXTENT { target / extent } else { 1.0 });
                 Nudge::Resize { axis, driver, extent: target, shift }
             }
-            None => Nudge::NoDimension { axis },
-        },
-        // A scale nudge moves the face by one step, expressed as the factor that achieves it.
-        Mode::Scale => {
-            let local = gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis);
-            let world = local * gizmo.axis_scale[axis];
-            if world <= MIN_EXTENT {
-                Nudge::NoDimension { axis }
-            } else {
-                let factor = ((world + move_snap * growing).max(MIN_EXTENT)) / world;
-                let grown = Node::sane_factor(gizmo.own_scale.get(axis) * factor);
-                let shift = anchor_shift(gizmo, axis, grown / gizmo.own_scale.get(axis));
-                Nudge::Scale { axis, factor: grown, shift }
+            // No dimension: the face moves by one step, expressed as the factor that achieves it.
+            None => {
+                let local = gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis);
+                let world = local * gizmo.axis_scale[axis];
+                if world <= MIN_EXTENT {
+                    Nudge::NoDimension { axis }
+                } else {
+                    let factor = ((world + move_snap * growing).max(MIN_EXTENT)) / world;
+                    let grown = Node::sane_factor(gizmo.own_scale.get(axis) * factor);
+                    let shift = anchor_shift(gizmo, axis, grown / gizmo.own_scale.get(axis));
+                    Nudge::Scale { axis, factor: grown, shift }
+                }
             }
-        }
+        },
     })
 }
 

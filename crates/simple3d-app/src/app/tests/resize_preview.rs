@@ -22,7 +22,7 @@ fn resizing_a_cutter() -> (App, NodeId, egui::Pos2) {
     app.scene.get_mut(cutter).unwrap().negative = true;
     app.reevaluate_for_test();
     app.select_only(cutter);
-    app.mode = Mode::Resize;
+    app.mode = Mode::Size;
     let from = on_screen(&app, cutter, RIGHT, 0.0);
     step(&mut app, cutter, DragPhase::Begin, from);
     (app, cutter, from)

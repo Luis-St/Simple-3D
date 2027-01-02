@@ -1,8 +1,9 @@
-//! On-screen manipulators (spec section 6.2): move, rotate and resize.
+//! On-screen manipulators (spec section 6.2): move, rotate and size.
 //!
-//! **Resize writes dimensions, never a scale factor**: dragging a box's right face changes its
+//! **Sizing writes a dimension wherever there is one**: dragging a box's right face changes its
 //! width and leaves the left face in place. Which parameter drives which extent comes from the
-//! registry's `axes` declaration, so handles appear only on governed axes.
+//! registry's `axes` declaration; an axis it leaves out, and every axis of a group or a mesh, is
+//! stretched by a scale factor instead.
 //!
 //! | Modifier | Effect |
 //! |---|---|

@@ -131,7 +131,7 @@ fn the_move_handles_follow_the_workplane_and_resizing_keeps_the_shapes_own_axes(
     app.mode = Mode::Move;
     let gizmo = app.gizmo_for(a).unwrap();
     assert!((gizmo.axes[0] - turned).length() < 1e-9, "move X runs along {:?}", gizmo.axes[0]);
-    app.mode = Mode::Resize;
+    app.mode = Mode::Size;
     let gizmo = app.gizmo_for(a).unwrap();
     assert!(near(gizmo.axes[0], v(1.0, 0.0, 0.0)), "resize X left the box's own axis");
 }

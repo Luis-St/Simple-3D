@@ -91,7 +91,7 @@ pub struct App {
     pub(crate) renderable_key: u64,
 
     pub mode: Mode,
-    /// The resize and scale popup was closed; it comes back when either tool is picked again (issue 120).
+    /// The size popup was closed; it comes back when the tool is picked again (issue 120).
     pub(crate) size_tool_hidden: bool,
     /// The size change being typed or scrubbed in that popup, measured from where it began.
     pub(crate) size_run: Option<crate::size_tool::SizeRun>,

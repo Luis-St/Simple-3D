@@ -116,8 +116,7 @@ impl App {
             // A transform tool puts the measure tool away: only one can own a click.
             ModeMove => self.pick_transform(Mode::Move),
             ModeRotate => self.pick_transform(Mode::Rotate),
-            ModeResize => self.pick_transform(Mode::Resize),
-            ModeScale => self.pick_transform(Mode::Scale),
+            ModeSize => self.pick_transform(Mode::Size),
             ModePushPull => self.pick_transform(Mode::PushPull),
             ModeRevolve => self.pick_transform(Mode::Revolve),
             ModeBrush => self.pick_transform(Mode::Brush),

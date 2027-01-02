@@ -43,12 +43,6 @@ pub(crate) fn paint(pen: &Pen<'_>, glyph: Glyph) {
             pen.line(&[(0.62, 0.86), (0.86, 0.86), (0.86, 0.62)]);
             pen.arrow((0.52, 0.52), (0.84, 0.84));
         }
-        // Resize's glyph pulls a corner; Scale's grows a small square into the frame of a larger one.
-        Glyph::Scale => {
-            pen.closed(&[(0.08, 0.08), (0.92, 0.08), (0.92, 0.92), (0.08, 0.92)]);
-            pen.closed(&[(0.08, 0.56), (0.44, 0.56), (0.44, 0.92), (0.08, 0.92)]);
-            pen.arrow((0.44, 0.56), (0.82, 0.18));
-        }
         // A ruler with ticks: the tool measures, it does not change the model.
         Glyph::Measure => {
             pen.closed(&[(0.10, 0.62), (0.62, 0.10), (0.90, 0.38), (0.38, 0.90)]);

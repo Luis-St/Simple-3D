@@ -90,19 +90,19 @@ fn mixed_kinds() {
     let _ = inside;
     app.selection = vec![shape, group, mesh];
     let mut harness = harness_of(app, WINDOW);
-    harness.state_mut().run(Command::ModeResize);
+    harness.state_mut().run(Command::ModeSize);
     harness.step();
     harness.step();
 
     assert!(shows(&harness, "every selected object"), "the resize popup did not open on the three");
     for name in ["Holder", "Scan"] {
-        assert!(shows_all(&harness, &[name, "resiz"]), "resize does not explain that {name} cannot be resized");
+        assert!(shows_all(&harness, &[name, "scaled"]), "nothing says that {name} is scaled");
     }
 }
 
 #[test]
 fn resize_about_centre() {
-    let (mut harness, id) = box_in("resize-about-centre", Mode::Resize);
+    let (mut harness, id) = box_in("resize-about-centre", Mode::Size);
     let (from, to) = handle_on_screen(&harness, id, Handle::ResizeFace(0, true), Vec3::new(1.0, 0.0, 0.0), 10.0);
     modifiers(&mut harness, egui::Modifiers::COMMAND);
     press(&mut harness, from);
@@ -132,8 +132,7 @@ fn scale_group() {
     app.reevaluate_for_test();
     app.frame_all();
     let view = app.current_view();
-    let gizmo =
-        crate::gizmo::Gizmo::build(&app.scene, &app.evaluated, group, Mode::Scale).expect("a scale manipulator");
+    let gizmo = crate::gizmo::Gizmo::build(&app.scene, &app.evaluated, group, Mode::Size).expect("a scale manipulator");
 
     // Outwards from the centre through the top corner, with Ctrl held for even proportions.
     let corner = Handle::ResizeCorner([true, true, true]);

@@ -19,21 +19,19 @@ pub(crate) fn manipulate(app: &mut App, ui: &mut egui::Ui, response: &egui::Resp
         app.grabbed = None;
         return false;
     };
-    // A split counts as a group: it has no dimensions, and its pieces are meshes.
-    let is_group = app.scene.node(id).is_group() || app.scene.node(id).is_split();
     let cursor = ui.input(|i| i.pointer.hover_pos());
     let dragging = app.drag.is_some();
 
     // Hover hit-testing only matters while not dragging.
     if !dragging {
-        app.hover_handle = cursor.and_then(|cursor| gizmo.hit_test(view, cursor, is_group));
+        app.hover_handle = cursor.and_then(|cursor| gizmo.hit_test(view, cursor));
     }
 
     // Remember what was under the pointer at press: a drag starts only past the threshold, by which
     // time the pointer has often left the 9 px handle.
     let (pressed, press_origin) = ui.input(|i| (i.pointer.primary_pressed(), i.pointer.press_origin()));
     if pressed {
-        app.grabbed = press_origin.and_then(|at| gizmo.hit_test(view, at, is_group));
+        app.grabbed = press_origin.and_then(|at| gizmo.hit_test(view, at));
     }
 
     // All the pointer facts for this frame, read in one place.

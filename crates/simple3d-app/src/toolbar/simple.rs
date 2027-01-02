@@ -77,7 +77,7 @@ fn several(ribbon: &Ribbon<'_>) -> Vec<Tool> {
 }
 
 fn turn_and_size(ribbon: &Ribbon<'_>) -> [Tool; 2] {
-    [Mode::Rotate, Mode::Resize].map(|mode| tab_solid::mode_tool(ribbon, mode))
+    [Mode::Rotate, Mode::Size].map(|mode| tab_solid::mode_tool(ribbon, mode))
 }
 
 fn copy_and_delete(ribbon: &Ribbon<'_>) -> [Tool; 2] {

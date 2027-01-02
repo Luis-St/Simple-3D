@@ -12,8 +12,7 @@ pub fn tool(mode: Mode) -> (Glyph, Command) {
     match mode {
         Mode::Move => (Glyph::Move, Command::ModeMove),
         Mode::Rotate => (Glyph::Rotate, Command::ModeRotate),
-        Mode::Resize => (Glyph::Resize, Command::ModeResize),
-        Mode::Scale => (Glyph::Scale, Command::ModeScale),
+        Mode::Size => (Glyph::Resize, Command::ModeSize),
         Mode::PushPull => (Glyph::PushPull, Command::ModePushPull),
         Mode::Revolve => (Glyph::Revolve, Command::ModeRevolve),
         Mode::Brush => (Glyph::Brush, Command::ModeBrush),
@@ -58,7 +57,7 @@ pub(super) fn active(app: &App, command: Command) -> bool {
     use Command::*;
     let settings = &app.scene.settings;
     match command {
-        ModeMove | ModeRotate | ModeResize | ModeScale | ModePushPull | ModeRevolve | ModeBrush => {
+        ModeMove | ModeRotate | ModeSize | ModePushPull | ModeRevolve | ModeBrush => {
             Mode::ALL.iter().any(|&mode| mode == app.mode && tool(mode).1 == command)
         }
         ToggleSection => settings.section.enabled,

@@ -10,9 +10,10 @@ A selection of a shape, a group and a mesh must still move and rotate together.
 ## Steps
 
 1. Move them.
-2. Press R for resize.
+2. Press R for the size tool and type a size.
 
 ## Expected result
 
 - All three move together.
-- Resize explains which of them cannot be resized.
+- All three take the size.
+- The popup names the group and the mesh as scaled, since they have no dimensions.

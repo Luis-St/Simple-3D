@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 
 /// Command names earlier builds wrote that no longer exist. Those bindings are dropped and the rest
 /// load; an unknown name that was never ours stays a hard error.
-pub(crate) const RETIRED: [&str; 4] = ["toggle_projection", "toggle_ghosts", "break_apart", "toggle_handle_frame"];
+pub(crate) const RETIRED: [&str; 5] =
+    ["toggle_projection", "toggle_ghosts", "break_apart", "toggle_handle_frame", "mode_scale"];
 
 /// Old defaults this build has moved. Keymap files carry the whole default set, so a binding still
 /// exactly at the old default is moved; one the user changed is kept. Snap moved from V to Ctrl

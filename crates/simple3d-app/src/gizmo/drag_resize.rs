@@ -11,9 +11,10 @@ impl Drag {
         self.gizmo.drivers[axis]
     }
 
-    /// Whether this axis can be sized in the current mode: resize needs a parameter, scale nothing.
-    pub(super) fn sizeable(&self, axis: usize) -> bool {
-        self.gizmo.mode == Mode::Scale || self.drivable(axis).is_some()
+    /// Whether the handle rewrites a dimension on any axis it pulls.
+    pub(crate) fn rewrites_a_dimension(&self) -> bool {
+        let sizes = matches!(self.handle, Handle::ResizeFace(..) | Handle::ResizeCorner(_));
+        sizes && self.handle.axes().into_iter().any(|axis| self.drivable(axis).is_some())
     }
 
     /// The node's extent along an own axis in world millimetres at drag start. Converted back to a
@@ -82,8 +83,8 @@ impl Drag {
     }
 
     /// Grow `axis` by `outward` world millimetres, the distance the pulled side travelled, and return
-    /// the extent reached. Resize solves the driver for the value giving that extent; scale multiplies
-    /// the own factor. Both then shift the node so the side the anchor holds stays put (issue 120).
+    /// the extent reached. A governed axis solves its driver for the value giving that extent; any other
+    /// multiplies the own factor. Both then shift the node so the side the anchor holds stays put (issue 120).
     pub(crate) fn size_axis(
         &self,
         scene: &mut Scene,
@@ -92,7 +93,7 @@ impl Drag {
         symmetric: bool,
         positive: bool,
     ) -> Option<f64> {
-        let scaling = self.gizmo.mode == Mode::Scale;
+        let scaling = self.drivable(axis).is_none();
         let start_extent = self.start_extent(axis);
         let fixed = self.fixed(positive, symmetric);
         // Clamped so the generator never produces inverted geometry.

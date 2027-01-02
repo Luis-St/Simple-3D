@@ -11,7 +11,7 @@ A typed size pulls no handle, so the popup chooses per axis which side it moves.
 
 1. Press R and type 0.6 into the Z size of the popup.
 2. Undo, choose -Z under Moves and type 0.6 again.
-3. Undo, press T and repeat both steps with the scale tool.
+3. Undo, put the box in a group and repeat both steps with the group selected.
 
 ## Expected result
 

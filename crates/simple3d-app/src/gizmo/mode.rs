@@ -5,10 +5,9 @@ pub enum Mode {
     #[default]
     Move,
     Rotate,
-    /// Rewrite the defining dimension; exact, and only on axes a parameter governs.
-    Resize,
-    /// Multiply by a factor; works on groups and ungoverned axes.
-    Scale,
+    /// Set the size: an axis a parameter governs gets that dimension rewritten, exactly; any other, such
+    /// as a group's or a mesh's, is stretched by a factor.
+    Size,
     /// Drag a face of the model along its normal (issue 73); no handles, the faces are the handles.
     PushPull,
     /// Turn a face or sketch region about a line (issue 74); no handles either.
@@ -18,15 +17,13 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Mode; 7] =
-        [Mode::Move, Mode::Rotate, Mode::Resize, Mode::Scale, Mode::PushPull, Mode::Revolve, Mode::Brush];
+    pub const ALL: [Mode; 6] = [Mode::Move, Mode::Rotate, Mode::Size, Mode::PushPull, Mode::Revolve, Mode::Brush];
 
     pub fn label(self) -> &'static str {
         match self {
             Mode::Move => "Move",
             Mode::Rotate => "Rotate",
-            Mode::Resize => "Resize",
-            Mode::Scale => "Scale",
+            Mode::Size => "Size",
             Mode::PushPull => "Push / pull",
             Mode::Revolve => "Revolve",
             Mode::Brush => "Brush",

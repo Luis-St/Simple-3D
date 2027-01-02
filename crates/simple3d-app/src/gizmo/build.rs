@@ -24,7 +24,7 @@ pub struct Gizmo {
     pub parent: Xform,
     pub local_lo: Vec3,
     pub local_hi: Vec3,
-    /// Which parameter governs each local extent; `None` means no resize handle on that axis.
+    /// Which parameter governs each local extent; `None` means that axis is stretched.
     pub drivers: [Option<AxisDriver>; 3],
     /// The node's own scale factors.
     pub own_scale: Vec3,
@@ -94,7 +94,7 @@ impl Gizmo {
     }
 
     /// The handles to draw and hit-test, smaller and more specific first so corners beat faces.
-    pub fn handles(&self, is_group: bool) -> Vec<Handle> {
+    pub fn handles(&self) -> Vec<Handle> {
         match self.mode {
             Mode::Move => {
                 let mut out: Vec<Handle> = (0..3).map(Handle::MovePlane).collect();
@@ -103,32 +103,17 @@ impl Gizmo {
             }
             Mode::Rotate => (0..3).map(Handle::RotateRing).collect(),
             Mode::PushPull | Mode::Revolve | Mode::Brush => Vec::new(),
-            // Scale works on every axis and corner, for groups as well as primitives.
-            Mode::Scale => {
-                let mut out: Vec<Handle> = CORNERS.iter().map(|c| Handle::ResizeCorner(*c)).collect();
-                for axis in 0..3 {
-                    out.push(Handle::ResizeFace(axis, false));
-                    out.push(Handle::ResizeFace(axis, true));
-                }
-                out
-            }
-            Mode::Resize => {
-                // No resize handles on groups: resizing one truthfully rewrites every descendant (spec section 6.2).
-                if is_group {
+            // Every axis and corner, for groups as well: what no parameter governs is stretched.
+            Mode::Size => {
+                // Nothing to take hold of on an empty group.
+                let extent = |axis: usize| self.local_hi.get(axis) - self.local_lo.get(axis);
+                if (0..3).all(|axis| extent(axis) <= 0.0) {
                     return Vec::new();
                 }
-                let mut out = Vec::new();
-                for corner in CORNERS {
-                    // A corner needs at least two drivable axes; one is a face handle's job.
-                    if (0..3).filter(|&a| self.drivers[a].is_some()).count() >= 2 {
-                        out.push(Handle::ResizeCorner(corner));
-                    }
-                }
-                for axis in 0..3 {
-                    if self.drivers[axis].is_some() {
-                        out.push(Handle::ResizeFace(axis, false));
-                        out.push(Handle::ResizeFace(axis, true));
-                    }
+                let mut out: Vec<Handle> = CORNERS.iter().map(|c| Handle::ResizeCorner(*c)).collect();
+                for axis in (0..3).filter(|&axis| extent(axis) > 0.0) {
+                    out.push(Handle::ResizeFace(axis, false));
+                    out.push(Handle::ResizeFace(axis, true));
                 }
                 out
             }

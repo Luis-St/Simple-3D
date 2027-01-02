@@ -72,8 +72,9 @@ pub enum Command {
 
     ModeMove,
     ModeRotate,
-    ModeResize,
-    ModeScale,
+    /// Resize and scale were two tools; keymap files keep the first one's name.
+    #[serde(rename = "mode_resize")]
+    ModeSize,
     ModePushPull,
     ModeRevolve,
     ModeBrush,

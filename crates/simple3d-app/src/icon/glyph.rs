@@ -7,7 +7,6 @@ pub enum Glyph {
     Move,
     Rotate,
     Resize,
-    Scale,
     Measure,
     /// A face pulled out of a slab: the push/pull tool (issue 73).
     PushPull,

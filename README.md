@@ -9,9 +9,9 @@ in as well, so a model from somebody else's program is something to build on.
 Nothing has to be entered as a scale factor: a 40 mm box is 40 mm because its
 width parameter says 40, and dragging its right face rewrites that parameter
 rather than stretching anything. Every dimension typed in is reproduced exactly
-in the exported mesh. A scale tool exists alongside that, for the question
-dimensions cannot answer — making a whole *group* a proportion of what it was —
-and it is a factor the node carries, never something a resize writes.
+in the exported mesh. Only what has no dimension of its own, such as a whole
+*group* or a mesh, is sized by a scale factor the node carries, and the same
+size tool does both.
 
 The camera is orthographic, always. Parallel lines stay parallel, so the origin
 axes lie along the grid lines they belong to and two edges of the same length
@@ -67,10 +67,10 @@ portable.
   or a delta (`+2`, `- 5`) that resolves against each selected shape separately.
   A field is also its own slider: drag it to scrub the value, click it to type
   into it. Shift is fine, Ctrl is coarse.
-- **Direct manipulation writes parameters.** Move, rotate and resize handles
+- **Direct manipulation writes parameters.** Move, rotate and size handles
   rewrite the shape's own dimensions and position — a completed drag is one undo
-  step, and Escape during one puts everything back. The fourth tool, scale,
-  writes a factor instead, and is the one that works on a group.
+  step, and Escape during one puts everything back. On a group or a mesh, which
+  has no dimensions, the size handles write a scale factor instead.
 - **Paint what you are working on.** An object or a whole group takes a colour —
   the full picker, eight presets, or one already used in this session — and it
   follows each surface through a boolean: after a painted cutter drills a painted

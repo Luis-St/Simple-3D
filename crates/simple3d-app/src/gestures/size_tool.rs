@@ -1,4 +1,4 @@
-//! The resize and scale popup (issue 120) and putting objects onto a face (issue 118).
+//! The size popup (issue 120) and putting objects onto a face (issue 118).
 
 use super::*;
 use crate::arrange_tool::{Arrange, Landing};
@@ -18,32 +18,37 @@ fn with_box(name: &str) -> Harness<'static, App> {
 }
 
 #[test]
-pub(crate) fn the_resize_tool_shows_its_popup_until_closed_and_again_when_picked() {
+pub(crate) fn the_size_tool_shows_its_popup_until_closed_and_again_when_picked() {
     let mut harness = with_box("size-popup");
-    harness.state_mut().run(Command::ModeResize);
+    harness.state_mut().run(Command::ModeSize);
     for _ in 0..4 {
         harness.step();
     }
-    assert!(harness.query_by_label("Stays put").is_some(), "the resize popup did not open");
+    assert!(harness.query_by_label("Stays put").is_some(), "the size popup did not open");
     harness.get_all_by_label("Close").last().expect("the popup has a Close button").click();
     harness.step();
     harness.step();
     assert!(harness.query_by_label("Stays put").is_none(), "Close left the popup open");
-    harness.state_mut().run(Command::ModeScale);
+    harness.state_mut().run(Command::ModeSize);
     harness.step();
     harness.step();
-    assert!(harness.query_by_label("Stays put").is_some(), "picking scale did not bring it back");
+    assert!(harness.query_by_label("Stays put").is_some(), "picking the tool again did not bring it back");
 }
 
 #[test]
 pub(crate) fn a_typed_size_moves_only_the_chosen_side() {
     // Regression: a typed size always grew about the centre, so the bottom moved with the top.
-    for command in [Command::ModeResize, Command::ModeScale] {
+    for grouped in [false, true] {
         for plus in [true, false] {
             let mut harness = with_box("size-typed-side");
-            harness.state_mut().run(command);
+            harness.state_mut().run(Command::ModeSize);
             harness.step();
             let app = harness.state_mut();
+            if grouped {
+                // A group has no dimension, so its size is a factor.
+                app.run(Command::Group);
+                app.evaluated = Evaluator::new().evaluate(&app.scene, &Cancel::new());
+            }
             app.settings.size_moves_plus[2] = plus;
             let id = app.primary().unwrap();
             let (lo, hi) = app.evaluated.node_world_bounds[&id];
@@ -52,7 +57,7 @@ pub(crate) fn a_typed_size_moves_only_the_chosen_side() {
             app.evaluated = Evaluator::new().evaluate(&app.scene, &Cancel::new());
             let (lo_after, hi_after) = app.evaluated.node_world_bounds[&id];
             let (held, held_after) = if plus { (lo.z, lo_after.z) } else { (hi.z, hi_after.z) };
-            assert!((held_after - held).abs() < 1e-9, "{command:?} {plus}: the held side went to {held_after}");
+            assert!((held_after - held).abs() < 1e-9, "grouped {grouped}, {plus}: the held side went to {held_after}");
             assert!((hi_after.z - lo_after.z - 0.6).abs() < 1e-9, "the height is {}", hi_after.z - lo_after.z);
         }
     }
@@ -61,7 +66,7 @@ pub(crate) fn a_typed_size_moves_only_the_chosen_side() {
 #[test]
 pub(crate) fn the_popup_chooses_the_side_a_typed_size_moves() {
     let mut harness = with_box("size-side-chips");
-    harness.state_mut().run(Command::ModeResize);
+    harness.state_mut().run(Command::ModeSize);
     for _ in 0..4 {
         harness.step();
     }
@@ -78,7 +83,7 @@ pub(crate) fn the_popup_chooses_the_side_a_typed_size_moves() {
 #[test]
 pub(crate) fn a_typed_size_grows_about_the_centre_when_that_stays_put() {
     let mut harness = with_box("size-typed");
-    harness.state_mut().run(Command::ModeResize);
+    harness.state_mut().run(Command::ModeSize);
     harness.step();
     let app = harness.state_mut();
     let id = app.primary().unwrap();
@@ -98,7 +103,7 @@ pub(crate) fn a_typed_size_grows_about_the_centre_when_that_stays_put() {
 #[test]
 pub(crate) fn the_anchor_chips_set_every_axis_at_once() {
     let mut harness = with_box("size-chips");
-    harness.state_mut().run(Command::ModeScale);
+    harness.state_mut().run(Command::ModeSize);
     for _ in 0..4 {
         harness.step();
     }

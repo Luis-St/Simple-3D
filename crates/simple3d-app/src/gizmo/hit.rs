@@ -42,9 +42,9 @@ impl Gizmo {
         (twice_area.abs() * 0.5 >= facing * PLANE_MIN_FACING).then_some(quad)
     }
 
-    pub fn hit_test(&self, view: &View, cursor: egui::Pos2, is_group: bool) -> Option<Handle> {
+    pub fn hit_test(&self, view: &View, cursor: egui::Pos2) -> Option<Handle> {
         let mut best: Option<(f32, Handle)> = None;
-        for handle in self.handles(is_group) {
+        for handle in self.handles() {
             let distance = match handle {
                 Handle::RotateRing(axis) => {
                     let points = self.ring_points(axis, view, 72);

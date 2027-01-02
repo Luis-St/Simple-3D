@@ -131,8 +131,7 @@ impl Keymap {
             Preset::Default => {
                 set(ModeMove, Chord::key("W"));
                 set(ModeRotate, Chord::key("E"));
-                set(ModeResize, Chord::key("R"));
-                set(ModeScale, Chord::key("T"));
+                set(ModeSize, Chord::key("R"));
                 set(MeasureTool, Chord::key("M"));
                 NavMap {
                     orbit: Drag::new(MouseButton::Right),
@@ -145,8 +144,7 @@ impl Keymap {
             Preset::MeshEditor => {
                 set(ModeMove, Chord::key("G"));
                 set(ModeRotate, Chord::key("R"));
-                set(ModeResize, Chord::key("S"));
-                set(ModeScale, Chord::shift("S"));
+                set(ModeSize, Chord::key("S"));
                 set(MeasureTool, Chord::key("M"));
                 NavMap {
                     orbit: Drag::new(MouseButton::Middle),
@@ -157,8 +155,7 @@ impl Keymap {
             Preset::Cad => {
                 set(ModeMove, Chord::key("M"));
                 set(ModeRotate, Chord::key("R"));
-                set(ModeResize, Chord::key("T"));
-                set(ModeScale, Chord::shift("T"));
+                set(ModeSize, Chord::key("T"));
                 // M is move in this preset, so measure takes K.
                 set(MeasureTool, Chord::key("K"));
                 NavMap {

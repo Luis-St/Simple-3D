@@ -1,6 +1,6 @@
 # Choose what stays put while resizing
 
-The resize and scale popup chooses whether the side across from the moving one or the centre stays fixed.
+The size popup chooses whether the side across from the moving one or the centre stays fixed.
 
 ## Preconditions
 
@@ -9,7 +9,7 @@ The resize and scale popup chooses whether the side across from the moving one o
 
 ## Steps
 
-1. Open the resize popup.
+1. Press R to open the size popup.
 2. Choose Centre and pull a face.
 3. Choose Opposite side and pull a face.
 

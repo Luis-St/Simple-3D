@@ -11,7 +11,7 @@ pub(crate) fn a_face_resize_snaps_the_face_it_pulls_onto_another_body() {
     // Issue 68: a resize is a drag too, and pulling a face onto a neighbour should snap like sliding.
     // Half a millimetre off the grid, so only a snap can join the faces.
     let (mut app, a, b) = two_boxes("snap-resize", Vec3::new(43.5, 0.0, 0.0));
-    app.run(Command::ModeResize);
+    app.run(Command::ModeSize);
     app.history.clear();
     app.reevaluate_for_test();
 
@@ -34,7 +34,7 @@ pub(crate) fn a_face_resize_snaps_the_face_it_pulls_onto_another_body() {
 #[test]
 pub(crate) fn a_resize_without_snapping_asked_for_keeps_to_the_grid() {
     let (mut app, a, b) = two_boxes("snap-resize-off", Vec3::new(43.5, 0.0, 0.0));
-    app.run(Command::ModeResize);
+    app.run(Command::ModeSize);
     app.history.clear();
     app.reevaluate_for_test();
     let (lo, _) = app.evaluated.node_meshes[&b].bounds().unwrap();

@@ -128,7 +128,7 @@ pub(crate) fn a_nudge_steps_by_the_snap_in_rotate_and_resize_too() {
 
     // A fresh box, since the rotation above would skew the world bounds.
     let mut f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let (axis, _) = nudge_axis(&gizmo, &f.view, Command::NudgeRight).unwrap();
     let extent = gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis);
     let step = nudge_step(&gizmo, &f.view, Command::NudgeRight, 2.5, 15.0).expect("a nudge command");
@@ -149,7 +149,7 @@ pub(crate) fn a_nudge_steps_by_the_snap_in_rotate_and_resize_too() {
 #[test]
 pub(crate) fn a_resize_nudge_on_an_ungoverned_axis_says_so() {
     let mut f = Fixture::new("sphere");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     // Find an axis with no driver, if this primitive has one.
     let ungoverned = (0..3).find(|&a| gizmo.drivers[a].is_none());
     let Some(axis) = ungoverned else { return };

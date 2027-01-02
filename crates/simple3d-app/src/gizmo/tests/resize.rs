@@ -10,7 +10,7 @@ pub(crate) fn dragging_the_right_face_changes_the_width_and_leaves_the_left_face
     let (lo_before, hi_before) = f.world_bounds();
     assert!((hi_before.x - lo_before.x - 20.0).abs() < 1e-9);
 
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeFace(0, true);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(&mut f, handle, start + Vec3::new(10.0, 0.0, 0.0), Mods::default(), 10.0);
@@ -27,7 +27,7 @@ pub(crate) fn dragging_the_right_face_changes_the_width_and_leaves_the_left_face
 pub(crate) fn dragging_the_left_face_leaves_the_right_face() {
     let mut f = Fixture::new("box");
     let (_, hi_before) = f.world_bounds();
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeFace(0, false);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(&mut f, handle, start + Vec3::new(-10.0, 0.0, 0.0), Mods::default(), 10.0);
@@ -40,7 +40,7 @@ pub(crate) fn dragging_the_left_face_leaves_the_right_face() {
 #[test]
 pub(crate) fn the_symmetry_modifier_grows_about_the_centre() {
     let mut f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeFace(0, true);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(&mut f, handle, start + Vec3::new(10.0, 0.0, 0.0), Mods { symmetric: true, ..Default::default() }, 10.0);
@@ -55,7 +55,7 @@ pub(crate) fn a_corner_drag_with_the_proportions_modifier_keeps_the_ratio() {
     // Spec acceptance criterion 25.
     let mut f = Fixture::new("plate");
     let ratio_before = f.param("width") / f.param("depth");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeCorner([true, true, true]);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(
@@ -76,7 +76,7 @@ pub(crate) fn a_corner_drag_with_the_proportions_modifier_keeps_the_ratio() {
 #[test]
 pub(crate) fn a_dimension_cannot_be_dragged_to_zero_or_negative() {
     let mut f = Fixture::new("box");
-    let gizmo = f.gizmo(Mode::Resize);
+    let gizmo = f.gizmo(Mode::Size);
     let handle = Handle::ResizeFace(0, true);
     let start = gizmo.handle_point(handle, &f.view);
     drag_to(&mut f, handle, start + Vec3::new(-500.0, 0.0, 0.0), Mods { free: true, ..Default::default() }, 10.0);

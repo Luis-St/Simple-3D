@@ -9,8 +9,9 @@ use simple3d_core::xform::Xform;
 impl Drag {
     /// Give every carried node the change the dragged one has made so far, read from the scene so a
     /// geometry snap is carried too. A move or turn moves them by the dragged node's world change (a
-    /// turn orbiting them about the same pivot and adding the angle to theirs); scale gives each the
-    /// same factor and resize the same change in millimetres, keeping the same side in place.
+    /// turn orbiting them about the same pivot and adding the angle to theirs); a size change gives each
+    /// the same millimetres, or the same factor where the dragged node is stretched by one, keeping the
+    /// same side in place.
     pub fn carry(&self, scene: &mut Scene) {
         if self.others.is_empty() {
             return;
@@ -55,17 +56,16 @@ impl Drag {
         params: &simple3d_core::primitive::Params,
     ) {
         let start = self.start_extent(axis);
-        let now = if self.gizmo.mode == Mode::Scale {
-            start * scale.get(axis) / self.start_scale.get(axis)
-        } else {
-            match self.drivable(axis) {
-                Some(driver) => params.num(driver.param) * driver.factor * self.gizmo.axis_scale[axis],
-                None => return,
-            }
+        // The dragged node's axis says how the others follow: a dimension by the same length, a factor by
+        // the same factor.
+        let driver = self.drivable(axis);
+        let now = match driver {
+            Some(driver) => params.num(driver.param) * driver.factor * self.gizmo.axis_scale[axis],
+            None => start * scale.get(axis) / self.start_scale.get(axis),
         };
         let halves = self.fixed(positive, self.symmetric).growth();
         for other in &self.others {
-            let outward = if self.gizmo.mode == Mode::Scale {
+            let outward = if driver.is_none() {
                 if start <= MIN_EXTENT {
                     continue;
                 }
