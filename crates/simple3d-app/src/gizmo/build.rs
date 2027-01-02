@@ -4,7 +4,7 @@ use super::*;
 use crate::view::View;
 use simple3d_core::config::SizeAnchor;
 use simple3d_core::eval::Evaluated;
-use simple3d_core::primitive::AxisDriver;
+use simple3d_core::primitive::{AxisDriver, ParamsExt};
 use simple3d_core::scene::{Node, NodeId, Scene};
 use simple3d_core::xform::Xform;
 use simple3d_geom::Vec3;
@@ -48,11 +48,26 @@ impl Gizmo {
             parent.compose(&Xform::from_pos_rot_scale(node.position, node.rotation, Node::sane_scale(node.scale)));
         // Always the node's own axes; the world-axes switch was removed (issue 100).
         let axes = [own.axis(0), own.axis(1), own.axis(2)];
-        let (local_lo, local_hi) = evaluated.node_local_bounds.get(&id).copied().unwrap_or((Vec3::ZERO, Vec3::ZERO));
+        let (mut local_lo, mut local_hi) =
+            evaluated.node_local_bounds.get(&id).copied().unwrap_or((Vec3::ZERO, Vec3::ZERO));
         let drivers = match (node.spec(), node.params()) {
             (Some(spec), Some(params)) => (spec.axes)(params),
             _ => [None, None, None],
         };
+        // The position is live and the box as last evaluated, which mixed put the held side off by half a
+        // step until the evaluation caught up. So the box is taken to the live dimensions, about the
+        // node's origin as a resize grows it.
+        if let (false, Some(params)) = (evaluated.has_dimensions_of(id, node), node.params()) {
+            for (axis, driver) in drivers.iter().enumerate() {
+                let Some(driver) = driver else { continue };
+                let extent = local_hi.get(axis) - local_lo.get(axis);
+                if extent > 1e-9 {
+                    let k = params.num(driver.param) * driver.factor / extent;
+                    local_lo.set(axis, local_lo.get(axis) * k);
+                    local_hi.set(axis, local_hi.get(axis) * k);
+                }
+            }
+        }
         let axis_scale = [0, 1, 2].map(|a| own.axis_vector(a).length().max(1e-9));
         // Measured on the last evaluation but placed with the live transform, so a group's handle keeps
         // up with a drag ahead of its evaluation.

@@ -209,6 +209,13 @@ pub(crate) fn hash_vec3(hasher: &mut Hasher64, v: Vec3) {
     hash_f64(hasher, v.z);
 }
 
+/// One number for a set of dimensions, to tell whether they have changed.
+pub fn dimensions_key(params: &crate::primitive::Params) -> u64 {
+    let mut hasher = Hasher64::new();
+    hash_params(&mut hasher, params);
+    hasher.finish()
+}
+
 pub(crate) fn hash_params(hasher: &mut Hasher64, params: &crate::primitive::Params) {
     for (key, value) in params {
         key.hash(&mut hasher.0);

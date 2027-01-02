@@ -44,6 +44,9 @@ impl Evaluator {
         let placement =
             Xform::from_pos_rot_scale(node.position, node.rotation, crate::scene::Node::sane_scale(node.scale));
         out.placements.insert(id, placement);
+        if let Some(params) = node.params() {
+            out.dimensions.insert(id, dimensions_key(params));
+        }
         let own = parent.compose(&placement);
         let shifted = own.compose(&Xform::from_translation(anchor_offset));
         match &node.body {

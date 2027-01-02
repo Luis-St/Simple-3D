@@ -115,6 +115,7 @@ pub(crate) struct Collected {
     pub(super) local_bounds: BTreeMap<NodeId, (Vec3, Vec3)>,
     pub(super) world_bounds: BTreeMap<NodeId, (Vec3, Vec3)>,
     pub(super) placements: BTreeMap<NodeId, Xform>,
+    pub(super) dimensions: BTreeMap<NodeId, u64>,
 }
 
 pub(crate) use simple3d_geom::aabb::bounds_of;

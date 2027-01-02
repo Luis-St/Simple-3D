@@ -56,6 +56,7 @@ pub(crate) use split::*;
 mod pieces;
 mod preview;
 mod repeat_duplicate;
+mod resize_preview;
 
 use super::*;
 use simple3d_core::eval::{Cancel, Evaluator};

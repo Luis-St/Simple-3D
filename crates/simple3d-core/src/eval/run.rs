@@ -82,6 +82,7 @@ impl Evaluator {
             node_world_bounds: collected.world_bounds,
             ranges,
             placements: collected.placements,
+            dimensions: collected.dimensions,
             smooth,
             errors: result.errors.clone(),
             cancelled: cancel.is_cancelled(),

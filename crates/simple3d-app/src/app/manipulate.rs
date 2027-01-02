@@ -181,14 +181,17 @@ impl App {
     pub(crate) fn live_drag(&self) -> Option<(NodeId, std::ops::Range<u32>, simple3d_core::xform::Xform)> {
         let drag = self.drag.as_ref()?;
         // Several bodies moving at once are left to evaluation.
-        if !drag.others.is_empty() {
-            return None;
-        }
-        let node = self.scene.get(drag.node)?;
-        if node.params().cloned().unwrap_or_default() != drag.start_params {
+        if !drag.others.is_empty() || self.resizing() {
             return None;
         }
         self.moved_since_evaluated(drag.node)
+    }
+
+    /// Whether the drag rewrites a dimension. Then the evaluation draws every step, the steps that
+    /// happen to leave the body as evaluated too: switching between the two made the picture jump.
+    pub(super) fn resizing(&self) -> bool {
+        let sizes = |drag: &Drag| matches!(drag.handle, Handle::ResizeFace(..) | Handle::ResizeCorner(_));
+        self.mode == Mode::Resize && self.drag.as_ref().is_some_and(sizes)
     }
 
     /// [`App::live_drag`], a shape being put onto a surface (issue 117), or a just-released body
@@ -219,9 +222,14 @@ impl App {
         Some((id, part.clone(), self.moved_by(id)?))
     }
 
-    /// How far `id` has moved since the last evaluation, in world space.
+    /// How far `id` has moved since the last evaluation, in world space. `None` once its dimensions have
+    /// changed: part of the move then only keeps a side of the new size in place, and the old shape
+    /// moved by it stands beside where it belongs.
     pub(crate) fn moved_by(&self, id: NodeId) -> Option<simple3d_core::xform::Xform> {
         let node = self.scene.get(id)?;
+        if !self.evaluated.has_dimensions_of(id, node) {
+            return None;
+        }
         let parent = self.evaluated.node_frames.get(&id)?;
         let then = self.evaluated.placements.get(&id)?;
         Some(parent.compose(&placement(node)).compose(&then.inverse()).compose(&parent.inverse()))

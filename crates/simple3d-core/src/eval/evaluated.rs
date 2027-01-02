@@ -35,6 +35,9 @@ pub struct Evaluated {
     /// Each node's placement in its parent's frame for this evaluation; with `node_frames`, tells how
     /// far a node has moved since.
     pub placements: BTreeMap<NodeId, Xform>,
+    /// Each primitive's [`super::dimensions_key`] for this evaluation, which tells whether its
+    /// dimensions have changed since.
+    pub dimensions: BTreeMap<NodeId, u64>,
     /// The triangle sources ([`source_of`]) drawn smooth-shaded: the mesh bodies'. A converted or
     /// imported surface is a tessellation of something curved, which flat shading shows facet by facet.
     pub smooth: BTreeSet<u32>,
@@ -47,6 +50,15 @@ pub struct Evaluated {
 impl Evaluated {
     pub fn error_for(&self, node: NodeId) -> Option<&NodeError> {
         self.errors.iter().find(|e| e.node == node)
+    }
+
+    /// Whether `node`'s dimensions are still those evaluated, so its evaluated shape only has to be
+    /// moved to stand where the node is now. Anything without dimensions always is.
+    pub fn has_dimensions_of(&self, id: NodeId, node: &crate::scene::Node) -> bool {
+        match (self.dimensions.get(&id), node.params()) {
+            (Some(&evaluated), Some(params)) => evaluated == super::dimensions_key(params),
+            _ => true,
+        }
     }
 
     /// A node's own result in world space, booleans and all, for the selection outline. Outlining a

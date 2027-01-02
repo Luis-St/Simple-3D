@@ -18,7 +18,7 @@ mod run;
 mod ranges;
 mod subtree;
 mod walk;
-pub use hash::source_of;
+pub use hash::{dimensions_key, source_of};
 pub(crate) use hash::*;
 mod parts;
 pub use parts::{body_meshes, part_meshes, Part};
