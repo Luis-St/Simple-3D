@@ -18,7 +18,7 @@ pub enum Nudge {
     /// Add this many degrees to the node's rotation about `axis`.
     Rotate { axis: usize, degrees: f64 },
     /// Rewrite `driver`'s parameter so the extent along `axis` becomes `extent`, and move the node by
-    /// `shift` (in its parent's frame) so its centre stays put (issue 120).
+    /// `shift` (in its parent's frame) so the side that does not move stays put (issue 120).
     Resize { axis: usize, driver: AxisDriver, extent: f64, shift: Vec3 },
     /// Set the node's own scale factor on `axis` to `factor`, and move it by `shift` likewise.
     Scale { axis: usize, factor: f64, shift: Vec3 },
@@ -92,6 +92,8 @@ pub fn nudge_axis(gizmo: &Gizmo, view: &View, command: Command) -> Option<(usize
 /// One nudge press. `move_snap` governs move and resize steps; `rotate_snap_deg` rotation.
 pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, rotate_snap_deg: f64) -> Option<Nudge> {
     let (axis, sign) = nudge_axis(gizmo, view, command)?;
+    // The moving side follows the key, so moving the - side along the axis shrinks the box.
+    let growing = if nudge_fixed(gizmo, axis) == Fixed::Hi { -sign } else { sign };
     Some(match gizmo.mode {
         // Push/pull has no handles of its own, so the arrow keys keep moving the selection.
         Mode::Move | Mode::PushPull | Mode::Revolve | Mode::Brush => {
@@ -101,7 +103,9 @@ pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, 
         Mode::Resize => match gizmo.drivers[axis] {
             Some(driver) => {
                 let extent = gizmo.local_hi.get(axis) - gizmo.local_lo.get(axis);
-                let target = (extent + move_snap * sign).max(MIN_EXTENT);
+                // The step is in world millimetres, the dimension in the node's own.
+                let scale = gizmo.axis_scale[axis];
+                let target = (extent * scale + move_snap * growing).max(MIN_EXTENT) / scale;
                 let shift = anchor_shift(gizmo, axis, if extent > MIN_EXTENT { target / extent } else { 1.0 });
                 Nudge::Resize { axis, driver, extent: target, shift }
             }
@@ -114,7 +118,7 @@ pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, 
             if world <= MIN_EXTENT {
                 Nudge::NoDimension { axis }
             } else {
-                let factor = ((world + move_snap * sign).max(MIN_EXTENT)) / world;
+                let factor = ((world + move_snap * growing).max(MIN_EXTENT)) / world;
                 let grown = Node::sane_factor(gizmo.own_scale.get(axis) * factor);
                 let shift = anchor_shift(gizmo, axis, grown / gizmo.own_scale.get(axis));
                 Nudge::Scale { axis, factor: grown, shift }
@@ -123,11 +127,15 @@ pub fn nudge_step(gizmo: &Gizmo, view: &View, command: Command, move_snap: f64, 
     })
 }
 
-/// How far a node must move, in its parent's frame, for its centre on `axis` to stay put when the
-/// box grows `k` times about the node's origin. A key pulls no side, so whatever the anchor, the
-/// centre holds (issue 120).
+/// What a key holds still on `axis`: the side across from the one chosen to move, or the centre.
+fn nudge_fixed(gizmo: &Gizmo, axis: usize) -> Fixed {
+    Fixed::of(gizmo.anchor, gizmo.moves_plus[axis], false)
+}
+
+/// How far a node must move, in its parent's frame, for what a key holds on `axis` to stay put when
+/// the box grows `k` times about the node's origin (issue 120).
 fn anchor_shift(gizmo: &Gizmo, axis: usize, k: f64) -> Vec3 {
-    let held = (gizmo.local_lo.get(axis) + gizmo.local_hi.get(axis)) / 2.0;
+    let held = nudge_fixed(gizmo, axis).held(gizmo.local_lo.get(axis), gizmo.local_hi.get(axis));
     gizmo.parent.inverse().vector(gizmo.own.axis_vector(axis) * (held * (1.0 - k)))
 }
 

@@ -1,6 +1,6 @@
 # Choose what stays put while resizing
 
-The resize and scale popup chooses what stays fixed, such as a side or the centre.
+The resize and scale popup chooses whether the side across from the moving one or the centre stays fixed.
 
 ## Preconditions
 
@@ -10,8 +10,10 @@ The resize and scale popup chooses what stays fixed, such as a side or the centr
 ## Steps
 
 1. Open the resize popup.
-2. Choose the centre as the anchor and resize.
+2. Choose Centre and pull a face.
+3. Choose Opposite side and pull a face.
 
 ## Expected result
 
-- The box grows symmetrically about the chosen anchor.
+- With Centre, both sides move by the same amount and the popup offers no side to move.
+- With Opposite side, only the pulled face moves.

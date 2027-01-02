@@ -33,6 +33,8 @@ pub struct Gizmo {
     pub axis_scale: [f64; 3],
     /// What stays put while sizing (issue 120); the app fills it from its settings.
     pub anchor: SizeAnchor,
+    /// Per axis, whether a typed size or a key moves the + side; the app fills it in too.
+    pub moves_plus: [bool; 3],
 }
 
 impl Gizmo {
@@ -72,6 +74,7 @@ impl Gizmo {
             own_scale: Node::sane_scale(node.scale),
             axis_scale,
             anchor: SizeAnchor::Opposite,
+            moves_plus: [true; 3],
         })
     }
 

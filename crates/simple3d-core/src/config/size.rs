@@ -6,8 +6,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SizeAnchor {
-    /// The side across from the pulled handle; a typed size or a key grows about the centre, since
-    /// neither pulls a side.
+    /// The side across from the pulled handle. A typed size or a key pulls no handle, so the side it
+    /// moves is chosen per axis (`AppSettings::size_moves_plus`).
     #[default]
     Opposite,
     Centre,
@@ -25,7 +25,7 @@ impl SizeAnchor {
 
     pub fn description(self) -> &'static str {
         match self {
-            SizeAnchor::Opposite => "Only the pulled side moves; the side across from it stays in place.",
+            SizeAnchor::Opposite => "Only one side moves; the side across from it stays in place.",
             SizeAnchor::Centre => "The centre stays in place; both sides move by the same amount.",
         }
     }

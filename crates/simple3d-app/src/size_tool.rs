@@ -41,13 +41,18 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
             let chosen = app.settings.size_anchor == anchor;
             if theme::choice(ui, chosen, anchor.label()).on_hover_text(anchor.description()).clicked() {
                 app.settings.size_anchor = anchor;
+                app.size_run = None;
             }
         }
     });
     ui.add_space(6.0);
-    egui::Grid::new("size-tool").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
+    let one_sided = app.settings.size_anchor == SizeAnchor::Opposite;
+    egui::Grid::new("size-tool").num_columns(3).spacing([10.0, 8.0]).show(ui, |ui| {
         ui.label("");
         popup::label(ui, &format!("Size ({})", unit.suffix()), "The object's extent along its own axis.");
+        if one_sided {
+            popup::label(ui, "Moves", "The side a typed size or an arrow key moves; the other one stays in place.");
+        }
         ui.end_row();
         for axis in 0..3 {
             theme::axis_chip(ui, ui.id().with(("size-axis", axis)), axis);
@@ -68,11 +73,14 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
                         .on_hover_text("No parameter governs this axis; the scale tool can still stretch it.");
                 }
             }
+            if one_sided && sizeable {
+                moving_side(app, ui, axis);
+            }
             ui.end_row();
         }
     });
     ui.add_space(4.0);
-    let hint = "Hold Ctrl while pulling a face to hold the centre. A typed size grows about the centre.";
+    let hint = "Hold Ctrl while pulling a face to hold the centre.";
     ui.add(egui::Label::new(theme::hint(hint)).selectable(false));
     let selected = app.top_level_selection();
     if selected.len() > 1 {
@@ -88,6 +96,27 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
             }
         }
     }
+}
+
+/// The chips choosing which side of `axis` a typed size moves.
+fn moving_side(app: &mut App, ui: &mut egui::Ui, axis: usize) {
+    const SIDES: [[&str; 2]; 3] = [["left", "right"], ["front", "back"], ["bottom", "top"]];
+    ui.horizontal(|ui| {
+        for plus in [false, true] {
+            let sign = if plus { "+" } else { "-" };
+            let name = crate::gizmo::axis_name(axis);
+            let hint = format!(
+                "The {sign}{name} side moves and the other stays; on an unturned object that is the {}.",
+                SIDES[axis][usize::from(plus)]
+            );
+            let chosen = app.settings.size_moves_plus[axis] == plus;
+            if theme::choice(ui, chosen, &format!("{sign}{name}")).on_hover_text(hint).clicked() {
+                app.settings.size_moves_plus[axis] = plus;
+                // The next size is measured from here, not from where the other side was held.
+                app.size_run = None;
+            }
+        }
+    });
 }
 
 /// Why the resize tool cannot size `id` on any axis, or `None` when it can on one.
@@ -146,11 +175,12 @@ impl App {
         }
     }
 
-    /// Give every selected object `extent` world millimetres along its own `axis`, about its centre,
-    /// since a typed size pulls no side; one undo step per axis while a field is scrubbed.
+    /// Give every selected object `extent` world millimetres along its own `axis`, moving the side
+    /// chosen in the popup or both about the centre; one undo step per axis while a field is scrubbed.
     pub(crate) fn set_size(&mut self, axis: usize, extent: f64) {
         let label = if self.mode == Mode::Scale { "Scale" } else { "Resize" };
         let targets: Vec<NodeId> = self.top_level_selection();
+        let plus = self.settings.size_moves_plus[axis];
         let current = self.size_run.take().filter(|run| run.axis == axis && self.size_run_current(run, &targets));
         let run = match current {
             Some(run) => run,
@@ -158,7 +188,7 @@ impl App {
                 let drags = targets
                     .iter()
                     .filter_map(|&id| {
-                        Drag::carried(&self.scene, &self.gizmo_for(id)?, id, Handle::ResizeFace(axis, true))
+                        Drag::carried(&self.scene, &self.gizmo_for(id)?, id, Handle::ResizeFace(axis, plus))
                     })
                     .collect();
                 SizeRun { axis, drags, wrote: Vec::new(), last: extent }
@@ -167,8 +197,9 @@ impl App {
         self.edit(label, Some(&format!("size:{axis}:{targets:?}")));
         let mut sized = 0;
         for drag in &run.drags {
-            let outward = (extent - drag.start_extent(axis)) / Fixed::Centre.growth();
-            if drag.size_axis(&mut self.scene, axis, outward, true, true).is_some() {
+            let outward =
+                (extent - drag.start_extent(axis)) / Fixed::of(self.settings.size_anchor, plus, false).growth();
+            if drag.size_axis(&mut self.scene, axis, outward, false, plus).is_some() {
                 sized += 1;
             }
         }

@@ -58,3 +58,44 @@ pub(crate) fn a_boolean_is_one_body_unless_one_of_its_parts_is_dragged() {
     // A dragged group carries its result, not its parts.
     assert_eq!(app.bodies_of(group).len(), 1);
 }
+
+/// A 20 mm box with its -Y quarter cut away by a negative box, both in `parent`.
+fn cut_by_a_negative(op: Option<GroupOp>) -> App {
+    let mut app = headless_app();
+    let root = app.scene.root();
+    for id in app.scene.descendants(root) {
+        app.scene.remove(id);
+    }
+    let parent = op.map_or(root, |op| app.scene.add_group(op, root, 0));
+    app.scene.add_primitive("box", parent, 0).unwrap();
+    let cutter = app.scene.add_primitive("box", parent, 1).unwrap();
+    let node = app.scene.get_mut(cutter).unwrap();
+    node.position = Vec3::new(0.0, -15.0, 0.0);
+    node.scale = Vec3::new(2.0, 1.0, 2.0);
+    node.negative = true;
+    app.scene.settings.grid_visible = false;
+    app.reevaluate_for_test();
+    app
+}
+
+#[test]
+pub(crate) fn measuring_catches_the_end_a_negative_part_leaves_wherever_it_is() {
+    // Regression: beside a negative part at the top level, or in an assembly, the uncut box was offered,
+    // so its visible end could not be caught and the one cut away was.
+    for op in [None, Some(GroupOp::Union), Some(GroupOp::Assembly)] {
+        let app = cut_by_a_negative(op);
+        let view = crate::view::View::new(app.scene.camera, app.viewport_rect);
+        let features: Vec<Vec3> = app
+            .snap_bodies(&[])
+            .iter()
+            .flat_map(|(id, mesh)| app.snaps_of(*id, mesh).features.iter().map(|f| f.point).collect::<Vec<_>>())
+            .collect();
+        let lowest = features.iter().map(|p| p.y).fold(f64::INFINITY, f64::min);
+        assert!((lowest + 5.0).abs() < 1e-6, "{op:?}: the body measured ends at y = {lowest}, not at the cut");
+        // The end's top corner, as a click there catches it.
+        let corner = Vec3::new(10.0, -5.0, 10.0);
+        let (screen, _) = view.project(corner).unwrap();
+        let caught = snapped_pick(&app, &view, screen).expect("the corner is under the cursor");
+        assert!((caught.at - corner).length() < 1e-6, "{op:?}: caught {caught:?}, not the corner of the cut");
+    }
+}

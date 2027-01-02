@@ -4,6 +4,10 @@ use super::*;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+fn plus_sides() -> [bool; 3] {
+    [true; 3]
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppSettings {
@@ -41,6 +45,10 @@ pub struct AppSettings {
     /// side opposite the pulled handle, as before.
     #[serde(default, deserialize_with = "SizeAnchor::lenient")]
     pub size_anchor: SizeAnchor,
+    /// Per axis, whether a typed size or an arrow key moves the + side, the - side staying put, or the
+    /// other way round. Older files read as the + side.
+    #[serde(default = "plus_sides")]
+    pub size_moves_plus: [bool; 3],
     /// Pin what the camera looks at, so pan and pointer zoom leave it alone. Older files read as unlocked.
     #[serde(default)]
     pub lock_view_centre: bool,
@@ -105,6 +113,7 @@ impl Default for AppSettings {
             placement: Placement::Origin,
             geometry_snap: SnapMode::default(),
             size_anchor: SizeAnchor::Opposite,
+            size_moves_plus: plus_sides(),
             lock_view_centre: false,
             open_target: OpenTarget::Tab,
             rotate_snap_deg: 15.0,

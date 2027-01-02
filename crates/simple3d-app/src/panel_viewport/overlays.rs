@@ -159,6 +159,10 @@ pub(crate) fn draw_gizmo(
     let highlight = |handle: Handle| active == Some(handle) || (active.is_none() && app.hover_handle == Some(handle));
 
     for handle in handles {
+        // Of two handles on one spot only the one that can be taken is drawn.
+        if active != Some(handle) && gizmo.facing_twin(view, handle) != handle {
+            continue;
+        }
         let axes = handle.axes();
         let colour = if axes.len() == 1 { gizmo::axis_colour(axes[0]) } else { egui::Color32::from_rgb(200, 200, 210) };
         let colour = if highlight(handle) { egui::Color32::from_rgb(255, 214, 96) } else { colour };

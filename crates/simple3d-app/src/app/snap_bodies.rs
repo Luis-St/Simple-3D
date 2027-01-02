@@ -3,7 +3,9 @@
 //! A boolean, a hull or a pattern is one body with its evaluated result, since its operands have
 //! corners and edges the result does not: a cutter's, and those of what it cut away (issue 70's
 //! path picking found this; snapping and measuring had the same fault). Assemblies and splits are
-//! their parts, which stay separate bodies.
+//! their parts, which stay separate bodies, unless a negative part cuts them: the cut is made in the
+//! result of everything beside it, so only that result has the ends it leaves. The scene itself is an
+//! assembly in this sense.
 
 use super::*;
 use simple3d_core::scene::{Body, GroupOp, NodeId};
@@ -16,10 +18,7 @@ impl App {
     /// catches; its result cannot be told apart from the dragged part's.
     pub(crate) fn snap_bodies(&self, exclude: &[NodeId]) -> Vec<(NodeId, Arc<Mesh>)> {
         let mut out = Vec::new();
-        let root = self.scene.root();
-        for &child in &self.scene.node(root).children {
-            self.collect_bodies(child, exclude, &mut out);
-        }
+        self.collect_bodies(self.scene.root(), exclude, &mut out);
         out
     }
 
@@ -36,9 +35,10 @@ impl App {
         if !node.adds() || exclude.contains(&id) {
             return;
         }
+        let cut = || node.children.iter().any(|&child| self.scene.node(child).cuts());
         let whole = match &node.body {
-            Body::Group { op } => *op != GroupOp::Assembly,
-            Body::Split { .. } => false,
+            Body::Group { op } => (*op != GroupOp::Assembly && id != self.scene.root()) || cut(),
+            Body::Split { .. } => cut(),
             Body::Primitive { .. }
             | Body::Mesh { .. }
             | Body::Component { .. }

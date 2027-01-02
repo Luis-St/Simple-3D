@@ -2,7 +2,7 @@
 
 use super::*;
 use simple3d_core::config::SizeAnchor;
-use simple3d_core::primitive::{AxisDriver, ParamValue};
+use simple3d_core::primitive::{AxisDriver, ParamValue, ParamsExt};
 use simple3d_core::scene::{Node, Scene};
 use simple3d_geom::Vec3;
 
@@ -43,6 +43,15 @@ impl Fixed {
             SizeAnchor::Opposite if positive => Fixed::Lo,
             SizeAnchor::Opposite => Fixed::Hi,
             SizeAnchor::Centre => Fixed::Centre,
+        }
+    }
+
+    /// Where the held point is between `lo` and `hi`.
+    pub(crate) fn held(self, lo: f64, hi: f64) -> f64 {
+        match self {
+            Fixed::Lo => lo,
+            Fixed::Hi => hi,
+            Fixed::Centre => (lo + hi) / 2.0,
         }
     }
 
@@ -89,7 +98,9 @@ impl Drag {
         // Clamped so the generator never produces inverted geometry.
         let target_extent = (start_extent + outward * fixed.growth()).max(MIN_EXTENT);
 
-        if scaling {
+        // What was really written, since a factor or a dimension can stop at a limit; shifting by what was
+        // asked for instead moved the held side.
+        let reached = if scaling {
             // An axis with no extent cannot be scaled into one.
             if start_extent <= MIN_EXTENT {
                 return None;
@@ -101,6 +112,7 @@ impl Drag {
             let grown = Node::sane_factor(self.start_scale.get(axis) * factor);
             scale.set(axis, grown);
             scene.get_mut(self.node)?.scale = scale;
+            start_extent * grown / self.start_scale.get(axis)
         } else {
             let driver = self.drivable(axis)?;
             if driver.factor.abs() < 1e-12 {
@@ -116,17 +128,14 @@ impl Drag {
                 params.insert(key.clone(), *value);
             }
             node.set_param(driver.param, ParamValue::Length(local_extent / driver.factor));
-        }
+            node.params()?.num(driver.param) * driver.factor * self.gizmo.axis_scale[axis]
+        };
 
         // The box grows about the node's origin, so the held point drifts from `held` to `held * k`
         // along the axis; the node is shifted back by that much. Covers off-centre origins too.
         let (lo, hi) = (self.start_local_lo.get(axis), self.start_local_hi.get(axis));
-        let held = match fixed {
-            Fixed::Lo => lo,
-            Fixed::Hi => hi,
-            Fixed::Centre => (lo + hi) / 2.0,
-        };
-        let k = if start_extent > MIN_EXTENT { target_extent / start_extent } else { 1.0 };
+        let held = fixed.held(lo, hi);
+        let k = if start_extent > MIN_EXTENT { reached / start_extent } else { 1.0 };
         let world_shift = self.gizmo.own.axis_vector(axis) * (held * (1.0 - k));
         // Only this axis's share of the shift is replaced, so a corner keeps the other axes' shares.
         let parent = self.gizmo.parent;
@@ -135,7 +144,7 @@ impl Drag {
         let along = self.gizmo.own.axis_vector(axis).normalized();
         let others = shifted - along * along.dot(shifted);
         node.position = self.start_position + parent.inverse().vector(others + world_shift);
-        Some(target_extent)
+        Some(reached)
     }
 
     /// Write a world-space movement back to `Node::position`, which lives in the parent's frame.

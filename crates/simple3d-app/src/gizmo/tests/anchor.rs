@@ -1,6 +1,7 @@
 //! What stays put while sizing (issue 120).
 
 use super::*;
+use crate::gizmo::CORNERS;
 use simple3d_core::config::SizeAnchor;
 use simple3d_core::scene::Anchor;
 
@@ -58,17 +59,73 @@ pub(crate) fn the_opposite_side_stays_for_an_object_standing_on_its_base() {
 }
 
 #[test]
-pub(crate) fn the_arrow_keys_hold_the_centre() {
+pub(crate) fn the_arrow_keys_hold_the_side_that_is_not_moving() {
+    use simple3d_core::keymap::Command;
+    for mode in [Mode::Resize, Mode::Scale] {
+        for (anchor, plus) in [(SizeAnchor::Opposite, true), (SizeAnchor::Opposite, false), (SizeAnchor::Centre, true)]
+        {
+            let mut f = Fixture::new("box");
+            f.scene.get_mut(f.node).unwrap().anchor = Anchor::Base;
+            // A step is in world millimetres on a scaled node too.
+            f.scene.get_mut(f.node).unwrap().scale = Vec3::new(2.0, 2.0, 2.0);
+            f.reevaluate();
+            let (lo, hi) = f.world_bounds();
+            let mut gizmo = f.gizmo(mode);
+            gizmo.anchor = anchor;
+            gizmo.moves_plus = [plus; 3];
+            // Up is +Z in this view: the moving side goes up by the step.
+            let step = nudge_step(&gizmo, &f.view, Command::NudgeUp, 5.0, 15.0).unwrap();
+            step.apply(&gizmo, &mut f.scene, f.node);
+            f.reevaluate();
+            let (lo_after, hi_after) = f.world_bounds();
+            let moved = (lo_after.z - lo.z, hi_after.z - hi.z);
+            let expected = match (anchor, plus) {
+                (SizeAnchor::Centre, _) => (-2.5, 2.5),
+                (_, true) => (0.0, 5.0),
+                (_, false) => (5.0, 0.0),
+            };
+            let off = (moved.0 - expected.0).abs().max((moved.1 - expected.1).abs());
+            assert!(off < 1e-9, "{mode:?} {anchor:?} {plus}: the sides moved by {moved:?}, not {expected:?}");
+        }
+    }
+}
+
+#[test]
+pub(crate) fn the_held_side_stays_when_a_factor_reaches_its_limit() {
     let mut f = Fixture::new("box");
-    f.scene.get_mut(f.node).unwrap().anchor = Anchor::Base;
+    // Tall enough that the smallest factor is reached before the smallest size.
+    let node = f.scene.get_mut(f.node).unwrap();
+    node.set_param("height", simple3d_core::primitive::ParamValue::Length(2000.0));
+    node.scale = Vec3::new(1.0, 1.0, 0.001);
     f.reevaluate();
-    let (lo, hi) = f.world_bounds();
+    let (lo, _) = f.world_bounds();
+    pull(&mut f, Mode::Scale, Handle::ResizeFace(2, true), Vec3::new(0.0, 0.0, -10.0), SizeAnchor::Opposite);
+    let (lo_after, _) = f.world_bounds();
+    assert!((lo_after.z - lo.z).abs() < 1e-9, "the bottom moved: {} -> {}", lo.z, lo_after.z);
+}
+
+#[test]
+pub(crate) fn a_thin_plate_is_taken_by_the_side_facing_the_eye() {
+    // Regression: both handles of a 0.6 mm plate fall on one spot, and the hidden bottom one was taken.
+    for mode in [Mode::Resize, Mode::Scale] {
+        let mut f = Fixture::new("box");
+        f.scene.get_mut(f.node).unwrap().scale = Vec3::new(1.0, 1.0, 0.03);
+        f.reevaluate();
+        let gizmo = f.gizmo(mode);
+        for positive in [true, false] {
+            let at = f.view.project(gizmo.handle_point(Handle::ResizeFace(2, positive), &f.view)).unwrap().0;
+            assert_eq!(gizmo.hit_test(&f.view, at, false), Some(Handle::ResizeFace(2, true)), "{mode:?} {positive}");
+        }
+        for corner in CORNERS {
+            let at = f.view.project(gizmo.handle_point(Handle::ResizeCorner(corner), &f.view)).unwrap().0;
+            let top = Handle::ResizeCorner([corner[0], corner[1], true]);
+            assert_eq!(gizmo.hit_test(&f.view, at, false), Some(top), "{mode:?} {corner:?}");
+        }
+    }
+    // On a tall box the two are apart, and each is its own.
+    let f = Fixture::new("box");
     let gizmo = f.gizmo(Mode::Resize);
-    let (axis, _) = nudge_axis(&gizmo, &f.view, simple3d_core::keymap::Command::NudgeRight).unwrap();
-    let step = nudge_step(&gizmo, &f.view, simple3d_core::keymap::Command::NudgeRight, 5.0, 15.0).unwrap();
-    step.apply(&gizmo, &mut f.scene, f.node);
-    f.reevaluate();
-    let (lo_after, hi_after) = f.world_bounds();
-    let (centre, centre_after) = ((lo.get(axis) + hi.get(axis)) / 2.0, (lo_after.get(axis) + hi_after.get(axis)) / 2.0);
-    assert!((centre_after - centre).abs() < 1e-9, "the centre moved on axis {axis}: {centre} -> {centre_after}");
+    let bottom = Handle::ResizeFace(2, false);
+    let at = f.view.project(gizmo.handle_point(bottom, &f.view)).unwrap().0;
+    assert_eq!(gizmo.hit_test(&f.view, at, false), Some(bottom));
 }

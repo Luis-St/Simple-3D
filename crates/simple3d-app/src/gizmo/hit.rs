@@ -69,7 +69,41 @@ impl Gizmo {
                 best = Some((distance, handle));
             }
         }
-        best.map(|(_, handle)| handle)
+        best.map(|(_, handle)| self.facing_twin(view, handle))
+    }
+
+    /// `handle`, or the one on the near side when the two sides of an axis fall on the same spot on
+    /// screen, as on a thin plate: the one behind the body was taken as often as the one in front, and
+    /// the underside moved where the top was pulled.
+    pub(crate) fn facing_twin(&self, view: &View, handle: Handle) -> Handle {
+        let screen = |handle| view.project(self.handle_point(handle, view)).map(|(at, _)| at);
+        let nearer = |axis: usize, positive: bool, twin: Handle| {
+            let away = self.axes[axis].dot(view.forward()) * if positive { 1.0 } else { -1.0 };
+            let close = screen(handle).zip(screen(twin)).is_some_and(|(a, b)| (a - b).length() <= GRAB_PIXELS);
+            away > 1e-9 && close
+        };
+        match handle {
+            Handle::ResizeFace(axis, positive) => {
+                let twin = Handle::ResizeFace(axis, !positive);
+                if nearer(axis, positive, twin) {
+                    twin
+                } else {
+                    handle
+                }
+            }
+            Handle::ResizeCorner(sides) => {
+                let mut facing = sides;
+                for axis in 0..3 {
+                    let mut flipped = sides;
+                    flipped[axis] = !sides[axis];
+                    if nearer(axis, sides[axis], Handle::ResizeCorner(flipped)) {
+                        facing[axis] = !sides[axis];
+                    }
+                }
+                Handle::ResizeCorner(facing)
+            }
+            other => other,
+        }
     }
 }
 
